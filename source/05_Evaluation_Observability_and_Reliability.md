@@ -1,5 +1,7 @@
 [TOC]
 
+![Agent Evaluation Flywheel, OpenTelemetry Distributed Tracing and CI Regression Gate](../assets/vol05-evals-otel.jpg)
+
 # Part 1: Why Agent Evaluation Is Hard
 
 Evaluating a single LLM completion is already difficult: outputs are open-ended, many answers are equally correct, and quality is partly subjective. Evaluating an *agent* is harder by at least an order of magnitude, because an agent is a stochastic program that makes a sequence of decisions, calls external tools with side effects, reads an environment that changes, and may take dozens or hundreds of steps before producing an outcome. This part builds the mental model you need before choosing any metric or tool.
@@ -672,4 +674,17 @@ A production agent scorecard typically includes:
 
 > [!TIP]
 > "Cost per successful task" is the efficiency metric that matters, not cost per run. A cheaper model that fails twice as often and triggers retries or human escalations is more expensive. Compute it as total spend (including retries and escalation cost) divided by successes.
+
+---
+
+# Further Reading & Official Resources
+
+| Resource | Maintainer / Org | Focus Area | Link |
+|---|---|---|---|
+| **OpenTelemetry GenAI Semantic Conventions** | OpenTelemetry | Standardized spans and attributes for LLMs, MCP, and A2A | [github.com/open-telemetry/semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) |
+| **SWE-bench** | Princeton NLP | Ground-truth software engineering issue resolution benchmark | [swebench.com](https://www.swebench.com/) |
+| **τ-bench (TAU Bench)** | Sierra / Princeton | Multi-turn tool-use, policy adherence, and pass^k reliability | [taubench.com](https://taubench.com/) |
+| **GAIA Benchmark** | Hugging Face / Meta | General AI assistant real-world multi-step reasoning tasks | [huggingface.co/spaces/gaia-benchmark/leaderboard](https://huggingface.co/spaces/gaia-benchmark/leaderboard) |
+| **Langfuse Documentation** | Langfuse | Open-source LLM tracing, prompt versioning, and eval pipelines | [langfuse.com/docs](https://langfuse.com/docs) |
+| **Arize Phoenix** | Arize AI | OpenTelemetry-native AI observability and trace evaluation | [docs.arize.com/phoenix](https://docs.arize.com/phoenix) |
 

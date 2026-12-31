@@ -4,33 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>03: Memory, Context Engineering &amp; Agentic RAG | Agentic AI Study Suite</title>
-    <!-- Fonts (lean weights, non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- KaTeX CSS for LaTeX Math Formulas (non-render-blocking) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" media="print" onload="this.media='all'">
-    <!-- Prism Syntax Highlighting (non-render-blocking) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" media="print" onload="this.media='all'">
     <style>
         :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-tertiary: #334155;
+            --bg-primary: #090d1a;
+            --bg-secondary: #111827;
+            --bg-elevated: #1e293b;
+            --bg-tertiary: #283548;
             --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
+            --text-secondary: #cbd5e1;
             --text-muted: #64748b;
             --accent: #38bdf8;
-            --accent-hover: #0ea5e9;
-            --border: #334155;
-            --code-bg: #090d16;
-            --callout-warn-bg: rgba(245, 158, 11, 0.12);
+            --accent-2: #a855f7;
+            --accent-glow: rgba(56, 189, 248, 0.22);
+            --border: #1e293b;
+            --border-strong: #334155;
+            --code-bg: #070b14;
+            --callout-warn-bg: rgba(245, 158, 11, 0.10);
             --callout-warn-border: #f59e0b;
-            --callout-tip-bg: rgba(16, 185, 129, 0.12);
+            --callout-tip-bg: rgba(16, 185, 129, 0.10);
             --callout-tip-border: #10b981;
-            --callout-imp-bg: rgba(168, 85, 247, 0.12);
+            --callout-imp-bg: rgba(168, 85, 247, 0.10);
             --callout-imp-border: #a855f7;
-            --callout-note-bg: rgba(56, 189, 248, 0.12);
+            --callout-note-bg: rgba(56, 189, 248, 0.10);
             --callout-note-border: #38bdf8;
             --sidebar-width: 290px;
             --toc-width: 250px;
@@ -39,14 +39,17 @@
         body.light-theme {
             --bg-primary: #ffffff;
             --bg-secondary: #f8fafc;
-            --bg-tertiary: #f1f5f9;
+            --bg-elevated: #f1f5f9;
+            --bg-tertiary: #e2e8f0;
             --text-primary: #0f172a;
             --text-secondary: #334155;
             --text-muted: #64748b;
             --accent: #0284c7;
-            --accent-hover: #0369a1;
+            --accent-2: #7e22ce;
+            --accent-glow: rgba(2, 132, 199, 0.15);
             --border: #e2e8f0;
-            --code-bg: #1e293b;
+            --border-strong: #cbd5e1;
+            --code-bg: #0f172a;
             --callout-warn-bg: #fffbeb;
             --callout-tip-bg: #ecfdf5;
             --callout-imp-bg: #faf5ff;
@@ -54,21 +57,88 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-primary);
             color: var(--text-primary);
-            line-height: 1.68;
-            font-size: 15px;
+            line-height: 1.7;
+            font-size: 15.5px;
             display: flex;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        /* Sidebar */
+        /* Top Reading Progress Bar */
+        #readingProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transform-origin: left center;
+            transform: scaleX(0);
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        /* Mobile Top Bar */
+        .mobile-topbar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: rgba(17, 24, 39, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-strong);
+            padding: 0 14px;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 150;
+        }
+        body.light-theme .mobile-topbar {
+            background: rgba(248, 250, 252, 0.92);
+        }
+        .mobile-menu-btn, .mobile-search-btn {
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .mobile-brand {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 10px;
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 190;
+        }
+        .sidebar-backdrop.open { display: block; }
+
+        /* Left Sidebar */
         aside.sidebar {
             width: var(--sidebar-width);
             background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border);
+            border-right: 1px solid var(--border-strong);
             height: 100vh;
             position: fixed;
             top: 0;
@@ -76,26 +146,23 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            z-index: 100;
+            z-index: 200;
             contain: layout style paint;
-        }
-        /* Virtualize off-screen sections for 60fps scrolling */
-        .doc-section {
-            content-visibility: auto;
-            contain-intrinsic-size: auto 500px;
+            transition: transform 0.25s ease;
         }
         .sidebar-header {
-            padding: 20px 18px;
-            border-bottom: 1px solid var(--border);
+            padding: 18px;
+            border-bottom: 1px solid var(--border-strong);
         }
         .sidebar-header h2 {
             font-size: 15px;
-            font-weight: 700;
-            color: var(--accent);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             display: flex;
             align-items: center;
             gap: 8px;
-            letter-spacing: -0.3px;
         }
         .sidebar-header p {
             font-size: 11px;
@@ -106,52 +173,78 @@
             font-weight: 600;
         }
         .sidebar-search {
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .quick-jump-trigger {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .quick-jump-trigger:hover { border-color: var(--accent); color: var(--text-primary); }
+        .kbd-hint {
+            font-family: 'Fira Code', monospace;
+            font-size: 10.5px;
+            background: var(--bg-elevated);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border-strong);
         }
         .sidebar-search input {
             width: 100%;
-            padding: 7px 12px;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
+            padding: 7px 11px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             border-radius: 6px;
             color: var(--text-primary);
-            font-size: 13px;
+            font-size: 12.5px;
             outline: none;
         }
-        .sidebar-search input:focus {
-            border-color: var(--accent);
-        }
-        nav.nav-container {
-            padding: 12px 8px;
-            flex: 1;
-        }
+        .sidebar-search input:focus { border-color: var(--accent); }
+        nav.nav-container { padding: 10px 8px; flex: 1; }
         .nav-links { list-style: none; }
         .nav-links li { margin-bottom: 3px; }
         .nav-links a {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
+            gap: 9px;
+            padding: 8px 11px;
             color: var(--text-secondary);
             text-decoration: none;
-            border-radius: 6px;
+            border-radius: 7px;
             font-size: 13px;
             font-weight: 500;
-            transition: all 0.15s ease;
+            transition: background-color 0.15s, color 0.15s;
         }
-        .nav-links a:hover {
-            background-color: var(--bg-tertiary);
-            color: var(--text-primary);
-        }
+        .nav-links a:hover { background-color: var(--bg-elevated); color: var(--text-primary); text-decoration: none; }
         .nav-links li.active a {
-            background-color: rgba(56, 189, 248, 0.15);
+            background-color: var(--accent-glow);
             color: var(--accent);
             font-weight: 600;
         }
+        .nav-title { flex: 1; }
+        .nav-done-dot {
+            display: none;
+            font-size: 11px;
+            color: #10b981;
+            font-weight: 700;
+        }
+        .nav-links li.completed .nav-done-dot { display: inline; }
         .sidebar-footer {
-            padding: 14px 18px;
-            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-strong);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -159,51 +252,118 @@
             color: var(--text-muted);
         }
         .theme-toggle {
-            background: none;
-            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             color: var(--text-secondary);
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 5px 10px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 12px;
+            font-weight: 600;
         }
+        .theme-toggle:hover { border-color: var(--accent); color: var(--text-primary); }
 
-        /* Main Content Layout */
+        /* Main Layout */
         main.main-wrapper {
             margin-left: var(--sidebar-width);
             flex: 1;
             display: flex;
             justify-content: center;
-            padding: 40px 48px 80px 48px;
-            max-width: 1500px;
+            padding: 36px 48px 80px 48px;
+            max-width: 1520px;
+            width: 100%;
         }
         article.content-area {
             flex: 1;
             max-width: 860px;
             min-width: 0;
         }
+        .doc-section {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 500px;
+        }
 
-        /* In-Page TOC (Right rail) */
+        /* Document Header */
+        .doc-header {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-strong);
+        }
+        .doc-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .doc-subtitle {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        .doc-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .meta-pill {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .meta-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+        .complete-btn {
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .complete-btn.is-done {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        h1.doc-title {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.22;
+            letter-spacing: -0.8px;
+            color: var(--text-primary);
+        }
+
+        /* Right TOC Rail */
         aside.toc-rail {
             width: var(--toc-width);
             margin-left: 40px;
             position: sticky;
-            top: 40px;
-            max-height: calc(100vh - 80px);
+            top: 36px;
+            max-height: calc(100vh - 72px);
             overflow-y: auto;
             font-size: 12px;
-            border-left: 1px solid var(--border);
+            border-left: 1px solid var(--border-strong);
             padding-left: 16px;
             display: none;
             contain: layout style paint;
         }
-        @media (min-width: 1240px) {
-            aside.toc-rail { display: block; }
-        }
+        @media (min-width: 1240px) { aside.toc-rail { display: block; } }
         .toc-header {
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             color: var(--text-muted);
             margin-bottom: 12px;
             font-size: 11px;
@@ -215,76 +375,125 @@
             text-decoration: none;
             display: block;
             line-height: 1.4;
+            padding: 2px 0;
             transition: color 0.15s;
         }
-        .toc-list a:hover { color: var(--accent); }
+        .toc-list a:hover, .toc-list a.toc-active { color: var(--accent); text-decoration: none; }
+        .toc-list a.toc-active { font-weight: 600; }
         .toc-level-1 { font-weight: 600; color: var(--text-secondary); }
         .toc-level-2 { padding-left: 10px; }
-        .toc-level-3 { padding-left: 20px; font-size: 11px; }
 
-        /* Typography */
-        h1.doc-title {
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1.25;
-            letter-spacing: -0.7px;
-            margin-bottom: 12px;
-            color: var(--text-primary);
-        }
-        .doc-subtitle {
-            font-size: 14px;
-            color: var(--accent);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border);
-        }
-        .doc-heading {
-            color: var(--text-primary);
-            font-weight: 700;
-            letter-spacing: -0.4px;
-            position: relative;
-        }
-        .doc-h1 { font-size: 24px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-        .doc-h2 { font-size: 19px; margin-top: 36px; margin-bottom: 14px; color: var(--accent); }
-        .doc-h3 { font-size: 16px; margin-top: 26px; margin-bottom: 10px; }
-        .doc-h4 { font-size: 14px; margin-top: 20px; margin-bottom: 8px; color: var(--text-secondary); }
-        .heading-anchor {
-            position: absolute;
-            left: -18px;
-            color: var(--text-muted);
-            opacity: 0;
-            text-decoration: none;
-            font-weight: 400;
-        }
+        /* Typography & Elements */
+        .doc-heading { color: var(--text-primary); font-weight: 700; letter-spacing: -0.4px; position: relative; scroll-margin-top: 70px; }
+        .doc-h1 { font-size: 24px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border-strong); }
+        .doc-h2 { font-size: 19px; margin-top: 34px; margin-bottom: 14px; color: var(--accent); }
+        .doc-h3 { font-size: 16px; margin-top: 24px; margin-bottom: 10px; }
+        .doc-h4 { font-size: 14px; margin-top: 18px; margin-bottom: 8px; color: var(--text-secondary); }
+        .heading-anchor { position: absolute; left: -18px; color: var(--text-muted); opacity: 0; text-decoration: none; font-weight: 400; }
         .doc-heading:hover .heading-anchor { opacity: 0.8; }
         p.doc-paragraph { margin-bottom: 16px; color: var(--text-secondary); }
         strong { color: var(--text-primary); font-weight: 600; }
         a { color: var(--accent); text-decoration: none; }
         a:hover { text-decoration: underline; }
-        hr.doc-divider { border: 0; border-top: 1px solid var(--border); margin: 36px 0; }
-
-        /* Lists */
-        ul.doc-list, ol.doc-list-ordered {
-            margin-bottom: 18px;
-            padding-left: 24px;
-            color: var(--text-secondary);
-        }
+        hr.doc-divider { border: 0; border-top: 1px solid var(--border-strong); margin: 36px 0; }
+        ul.doc-list, ol.doc-list-ordered { margin-bottom: 18px; padding-left: 24px; color: var(--text-secondary); }
         ul.doc-list li, ol.doc-list-ordered li { margin-bottom: 6px; }
+
+        /* Figures & Lightbox */
+        .doc-figure {
+            margin: 26px 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
+        }
+        .figure-frame {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+        .figure-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: zoom-in;
+            transition: transform 0.25s ease;
+        }
+        .figure-frame:hover img { transform: scale(1.015); }
+        .figure-zoom-hint {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            background: rgba(9, 13, 26, 0.8);
+            color: #f8fafc;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.15);
+            pointer-events: none;
+        }
+        .doc-figure figcaption {
+            padding: 10px 16px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 24px;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img {
+            max-width: 94vw;
+            max-height: 82vh;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+        }
+        #lightboxCaption {
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-top: 14px;
+            text-align: center;
+            max-width: 720px;
+        }
+        .lightbox-close {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            background: var(--bg-elevated);
+            color: #fff;
+            border: 1px solid var(--border-strong);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+        }
 
         /* Code Blocks */
         .code-container {
             background-color: var(--code-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
             margin: 20px 0;
             overflow: hidden;
         }
         .code-header {
             background-color: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--border-strong);
             padding: 6px 14px;
             display: flex;
             justify-content: space-between;
@@ -297,55 +506,28 @@
         }
         .copy-btn {
             background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-strong);
             border-radius: 4px;
             color: var(--text-secondary);
             font-size: 11px;
-            padding: 2px 8px;
+            padding: 3px 10px;
             cursor: pointer;
-            transition: all 0.15s;
         }
-        .copy-btn:hover {
-            background: var(--accent);
-            color: #000;
-            border-color: var(--accent);
-        }
-        pre {
-            padding: 16px;
-            overflow-x: auto;
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-        code {
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 13px;
-        }
+        .copy-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+        pre { padding: 16px; overflow-x: auto; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+        code { font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 13px; }
         p code, li code, td code {
-            background-color: var(--bg-tertiary);
-            color: #f43f5e;
+            background-color: var(--bg-elevated);
+            color: #fb7185;
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 12.5px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-strong);
         }
 
         /* Callouts */
-        .callout {
-            border-left: 4px solid;
-            border-radius: 6px;
-            padding: 16px 18px;
-            margin: 22px 0;
-            font-size: 14px;
-        }
-        .callout-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            letter-spacing: 0.3px;
-        }
+        .callout { border-left: 4px solid; border-radius: 8px; padding: 16px 18px; margin: 22px 0; font-size: 14px; }
+        .callout-header { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
         .callout-warning { background-color: var(--callout-warn-bg); border-color: var(--callout-warn-border); }
         .callout-warning .callout-title { color: var(--callout-warn-border); }
         .callout-tip { background-color: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
@@ -358,113 +540,251 @@
         .callout-content p:last-child { margin-bottom: 0; }
 
         /* Tables */
-        .table-responsive {
-            overflow-x: auto;
-            margin: 24px 0;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
-        table.doc-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13.5px;
-            text-align: left;
-        }
-        table.doc-table th {
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            font-weight: 600;
-            padding: 11px 14px;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-        table.doc-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--border);
-            color: var(--text-secondary);
-            line-height: 1.5;
-        }
+        .table-responsive { overflow-x: auto; margin: 24px 0; border: 1px solid var(--border-strong); border-radius: 9px; }
+        table.doc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+        table.doc-table th { background-color: var(--bg-secondary); color: var(--text-primary); font-weight: 600; padding: 11px 14px; border-bottom: 1px solid var(--border-strong); }
+        table.doc-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); line-height: 1.5; }
         table.doc-table tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.015); }
-        table.doc-table tr:hover { background-color: rgba(255, 255, 255, 0.03); }
+        table.doc-table tr:hover { background-color: rgba(56, 189, 248, 0.04); }
 
-        /* Math Styling */
-        .math-block {
-            overflow-x: auto;
-            padding: 14px 18px;
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border);
+        /* Math */
+        .math-block { overflow-x: auto; padding: 14px 18px; background-color: var(--bg-secondary); border: 1px solid var(--border-strong); border-radius: 8px; margin: 20px 0; text-align: center; }
+        .math-display { display: block; margin: 12px 0; overflow-x: auto; }
+
+        /* Quiz Mode (Vol 09) */
+        .quiz-toolbar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .quiz-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .quiz-mode-toggle {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .quiz-mode-toggle.active {
+            background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22));
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .quiz-count-badge { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .quiz-filter-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+        .quiz-filter-input:focus { border-color: var(--accent); }
+        .quiz-reveal-btn {
+            display: none;
+            width: 100%;
+            text-align: left;
+            padding: 11px 16px;
+            margin: 14px 0;
+            background: var(--bg-elevated);
+            border: 1px dashed var(--accent);
+            color: var(--accent);
             border-radius: 8px;
-            margin: 20px 0;
-            text-align: center;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
         }
-        .math-display {
-            display: block;
-            margin: 12px 0;
-            overflow-x: auto;
-        }
+        body.quiz-mode-on .quiz-reveal-btn { display: block; }
+        body.quiz-mode-on .quiz-answer-body { display: none; }
+        body.quiz-mode-on .quiz-answer-wrap.revealed .quiz-answer-body { display: block; }
 
-        /* Footer */
+        /* Quick-Jump Modal (Ctrl+K) */
+        .qk-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 950;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh;
+        }
+        .qk-modal.open { display: flex; }
+        .qk-panel {
+            width: 92%;
+            max-width: 620px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+        .qk-input-wrap {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qk-input-wrap input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+        .qk-results {
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .qk-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 7px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+        }
+        .qk-item:hover { background: var(--bg-elevated); color: var(--accent); text-decoration: none; }
+        .qk-item-tag { font-size: 11px; color: var(--text-muted); }
+
+        /* Footer & Prev/Next Pager */
+        .pager-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 48px;
+        }
+        .pager-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-decoration: none;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .pager-card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+        .pager-next { text-align: right; }
+        .pager-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .pager-title { font-size: 14.5px; color: var(--text-primary); font-weight: 700; }
         .doc-footer {
-            margin-top: 60px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-strong);
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-size: 13px;
             color: var(--text-muted);
         }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .mobile-topbar { display: flex; }
+            aside.sidebar { transform: translateX(-100%); }
+            aside.sidebar.open { transform: translateX(0); }
+            main.main-wrapper {
+                margin-left: 0;
+                padding: 76px 20px 64px 20px;
+            }
+            h1.doc-title { font-size: 26px; }
+            .pager-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
-<body>
+<body id="top">
+    <div id="readingProgress"></div>
+
+    <!-- Mobile Header -->
+    <header class="mobile-topbar">
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+        <div class="mobile-brand">03: Memory, Context Engineering &amp; Agentic RAG</div>
+        <button class="mobile-search-btn" onclick="openQuickJump()" aria-label="Search">🔍</button>
+    </header>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileMenu()"></div>
+
     <!-- Left Navigation Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="mainSidebar">
         <div class="sidebar-header">
             <a href="../index.html" style="text-decoration:none; color:inherit;">
                 <h2>⚡ Agentic AI Suite</h2>
-                <p>Senior · Staff · Lead Mastery &larr; Home</p>
+                <p>Senior · Staff · Lead &larr; Home</p>
             </a>
         </div>
         <div class="sidebar-search">
+            <button class="quick-jump-trigger" onclick="openQuickJump()">
+                <span>🔍 Quick Jump...</span>
+                <span class="kbd-hint">Ctrl+K</span>
+            </button>
             <input type="text" id="searchInput" placeholder="Filter volumes..." onkeyup="filterNav()">
         </div>
         <nav class="nav-container">
             <ul class="nav-links">
                 <li><a href="../index.html"><span class="nav-icon">🏠</span> <span class="nav-title">Home Portal</span></a></li>
             </ul>
-            <ul class="nav-links">
-<li class=""><a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html"><span class="nav-icon">📊</span> <span class="nav-title">00. Market Analysis & Syllabus</span></a></li>
-<li class=""><a href="01_Agent_Foundations_and_Cognitive_Architectures.html"><span class="nav-icon">🧠</span> <span class="nav-title">01. Foundations & Architectures</span></a></li>
-<li class=""><a href="02_Tool_Use_Function_Calling_and_Protocols.html"><span class="nav-icon">🔌</span> <span class="nav-title">02. Tool Use, MCP & Protocols</span></a></li>
-<li class="active"><a href="03_Memory_Context_Engineering_and_Agentic_RAG.html"><span class="nav-icon">💾</span> <span class="nav-title">03. Memory & Agentic RAG</span></a></li>
-<li class=""><a href="04_Multi_Agent_Systems_and_Orchestration.html"><span class="nav-icon">🤖</span> <span class="nav-title">04. Multi-Agent Orchestration</span></a></li>
-<li class=""><a href="05_Evaluation_Observability_and_Reliability.html"><span class="nav-icon">📈</span> <span class="nav-title">05. Evals & Observability</span></a></li>
-<li class=""><a href="06_Security_Guardrails_and_Enterprise_Governance.html"><span class="nav-icon">🛡️</span> <span class="nav-title">06. Security & Governance</span></a></li>
-<li class=""><a href="07_Production_Architecture_Deployment_and_LLMOps.html"><span class="nav-icon">⚙️</span> <span class="nav-title">07. Production & LLMOps</span></a></li>
-<li class=""><a href="08_System_Design_Blueprints_and_Case_Studies.html"><span class="nav-icon">📐</span> <span class="nav-title">08. System Design Case Studies</span></a></li>
-<li class=""><a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html"><span class="nav-icon">🎯</span> <span class="nav-title">09. Hard Question Bank (120 Qs)</span></a></li>
+            <ul class="nav-links" id="volumeNavList">
+<li class="" data-doc-id="00_Job_Market_Analysis_and_Master_Syllabus"><a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html"><span class="nav-icon">📊</span> <span class="nav-title">00. Market Analysis & Syllabus</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="01_Agent_Foundations_and_Cognitive_Architectures"><a href="01_Agent_Foundations_and_Cognitive_Architectures.html"><span class="nav-icon">🧠</span> <span class="nav-title">01. Foundations & Architectures</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="02_Tool_Use_Function_Calling_and_Protocols"><a href="02_Tool_Use_Function_Calling_and_Protocols.html"><span class="nav-icon">🔌</span> <span class="nav-title">02. Tool Use, MCP & Protocols</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="active" data-doc-id="03_Memory_Context_Engineering_and_Agentic_RAG"><a href="03_Memory_Context_Engineering_and_Agentic_RAG.html"><span class="nav-icon">💾</span> <span class="nav-title">03. Memory & Agentic RAG</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="04_Multi_Agent_Systems_and_Orchestration"><a href="04_Multi_Agent_Systems_and_Orchestration.html"><span class="nav-icon">🤖</span> <span class="nav-title">04. Multi-Agent Orchestration</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="05_Evaluation_Observability_and_Reliability"><a href="05_Evaluation_Observability_and_Reliability.html"><span class="nav-icon">📈</span> <span class="nav-title">05. Evals & Observability</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="06_Security_Guardrails_and_Enterprise_Governance"><a href="06_Security_Guardrails_and_Enterprise_Governance.html"><span class="nav-icon">🛡️</span> <span class="nav-title">06. Security & Governance</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="07_Production_Architecture_Deployment_and_LLMOps"><a href="07_Production_Architecture_Deployment_and_LLMOps.html"><span class="nav-icon">⚙️</span> <span class="nav-title">07. Production & LLMOps</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="08_System_Design_Blueprints_and_Case_Studies"><a href="08_System_Design_Blueprints_and_Case_Studies.html"><span class="nav-icon">📐</span> <span class="nav-title">08. System Design Case Studies</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="09_Agentic_AI_Hard_Question_Bank_and_Solutions"><a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html"><span class="nav-icon">🎯</span> <span class="nav-title">09. Hard Question Bank (120 Qs)</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
 </ul>
 
         </nav>
         <div class="sidebar-footer">
-            <span>Suite v2.5</span>
+            <span id="sidebarProgressText">0/10 Done</span>
             <button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
         </div>
     </aside>
 
-    <!-- Main Content Area -->
+    <!-- Main Content -->
     <main class="main-wrapper">
         <article class="content-area">
             <div class="doc-header">
-                <div class="doc-subtitle">Senior / Staff / Lead Agentic AI Engineer Study Suite</div>
+                <div class="doc-meta-row">
+                    <div class="doc-subtitle">Senior / Staff / Lead Agentic AI Engineer Study Suite</div>
+                    <div class="doc-badges">
+                        <span class="meta-pill">⏱️ ~38 min read</span>
+                        <a class="meta-pill" href="../out/03_Memory_Context_Engineering_and_Agentic_RAG.docx">📄 Download .docx</a>
+                        <button class="complete-btn" id="markCompleteBtn" onclick="toggleModuleComplete()">○ Mark Complete</button>
+                    </div>
+                </div>
                 <h1 class="doc-title">03: Memory, Context Engineering &amp; Agentic RAG</h1>
             </div>
 
-            <section class="doc-section">
-<h1 id="context-window-economics-and-failure-modes-2" class="doc-heading doc-h1"><a href="#context-window-economics-and-failure-modes-2" class="heading-anchor">#</a> Context Window Economics and Failure Modes</h1>
+            
+            <figure class="doc-figure"><div class="figure-frame"><img src="../assets/vol03-memory-rag.jpg" alt="Hierarchical Agent Memory and Hybrid Agentic RAG Retrieval Pipeline" loading="lazy" decoding="async" onclick="openLightbox(this)"><span class="figure-zoom-hint">Click to zoom</span></div><figcaption>Hierarchical Agent Memory and Hybrid Agentic RAG Retrieval Pipeline</figcaption></figure>
+<section class="doc-section">
+<h1 id="context-window-economics-and-failure-modes-4" class="doc-heading doc-h1"><a href="#context-window-economics-and-failure-modes-4" class="heading-anchor">#</a> Context Window Economics and Failure Modes</h1>
 </section>
 <section class="doc-section">
-<h2 id="why-context-is-the-scarcest-resource-in-an-agent-4" class="doc-heading doc-h2"><a href="#why-context-is-the-scarcest-resource-in-an-agent-4" class="heading-anchor">#</a> Why Context Is the Scarcest Resource in an Agent</h2>
+<h2 id="why-context-is-the-scarcest-resource-in-an-agent-6" class="doc-heading doc-h2"><a href="#why-context-is-the-scarcest-resource-in-an-agent-6" class="heading-anchor">#</a> Why Context Is the Scarcest Resource in an Agent</h2>
 <p class="doc-paragraph">An LLM agent is a stateless function called in a loop. Every turn, the model sees <em>only</em> what is inside its context window: system prompt, tool definitions, conversation history, tool results, retrieved documents, and scratchpad. Everything the agent &quot;knows&quot; about the task at hand must be re-serialized into tokens on every call. Context engineering is the discipline of deciding <strong>which tokens go into the window, in what order, in what form, at each step</strong>.</p>
 <p class="doc-paragraph">Late-2026 frontier models advertise windows from 200K to 1M+ tokens (some 2M). It is tempting to treat this as &quot;infinite memory&quot;. It is not, for three independent reasons:</p>
 <ol class="doc-list-ordered">
@@ -474,7 +794,7 @@
 </ol>
 </section>
 <section class="doc-section">
-<h2 id="the-cost-model-14" class="doc-heading doc-h2"><a href="#the-cost-model-14" class="heading-anchor">#</a> The Cost Model</h2>
+<h2 id="the-cost-model-16" class="doc-heading doc-h2"><a href="#the-cost-model-16" class="heading-anchor">#</a> The Cost Model</h2>
 <p class="doc-paragraph">A useful first-principles model for a single agent run:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Total cost  ~=  sum over steps t of:
                  (uncached_input_t * P_in)
@@ -522,7 +842,7 @@ Context at step t:  C_t = S + T + sum_{i&lt;t}(a_i + o_i)
 </div>
 </section>
 <section class="doc-section">
-<h2 id="reasoning-tokens-change-the-budget-43" class="doc-heading doc-h2"><a href="#reasoning-tokens-change-the-budget-43" class="heading-anchor">#</a> Reasoning Tokens Change the Budget</h2>
+<h2 id="reasoning-tokens-change-the-budget-45" class="doc-heading doc-h2"><a href="#reasoning-tokens-change-the-budget-45" class="heading-anchor">#</a> Reasoning Tokens Change the Budget</h2>
 <p class="doc-paragraph">Reasoning models (OpenAI o-series / GPT-5-class thinking modes, Claude extended thinking, Gemini thinking) spend hidden or summarized &quot;thinking&quot; tokens billed as output. Two implications for context engineering:</p>
 <ul class="doc-list">
 <li><strong>Output dominates cost</strong> for hard steps. Trimming input by 20K tokens may matter less than capping reasoning effort on easy steps (route easy steps to low effort or a smaller model).</li>
@@ -530,7 +850,7 @@ Context at step t:  C_t = S + T + sum_{i&lt;t}(a_i + o_i)
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="context-rot-and-lost-in-the-middle-50" class="doc-heading doc-h2"><a href="#context-rot-and-lost-in-the-middle-50" class="heading-anchor">#</a> Context Rot and Lost-in-the-Middle</h2>
+<h2 id="context-rot-and-lost-in-the-middle-52" class="doc-heading doc-h2"><a href="#context-rot-and-lost-in-the-middle-52" class="heading-anchor">#</a> Context Rot and Lost-in-the-Middle</h2>
 <p class="doc-paragraph"><strong>Lost in the middle</strong> (Liu et al., 2023) showed that on multi-document QA, accuracy is highest when the relevant document is at the beginning or end of the context and drops markedly when it is in the middle: a U-shaped curve. Newer models have flattened this curve on simple needle-in-a-haystack (NIAH) tests, but NIAH is a weak test: it requires lexical match of a single fact.</p>
 <p class="doc-paragraph"><strong>Context rot</strong> is the broader, 2025-popularized observation (e.g., Chroma's technical report on context rot, and benchmarks such as RULER, NoLiMa, LongBench v2, Michelangelo-style latent structure queries) that performance degrades as input length grows <em>even when the task difficulty is held constant</em>, and degrades faster when:</p>
 <ul class="doc-list">
@@ -561,7 +881,7 @@ Context at step t:  C_t = S + T + sum_{i&lt;t}(a_i + o_i)
 </div>
 </section>
 <section class="doc-section">
-<h2 id="effective-context-vs-advertised-context-81" class="doc-heading doc-h2"><a href="#effective-context-vs-advertised-context-81" class="heading-anchor">#</a> Effective Context vs Advertised Context</h2>
+<h2 id="effective-context-vs-advertised-context-83" class="doc-heading doc-h2"><a href="#effective-context-vs-advertised-context-83" class="heading-anchor">#</a> Effective Context vs Advertised Context</h2>
 <p class="doc-paragraph">Treat effective context as a measured property per model per task family. A practical approach:</p>
 <ol class="doc-list-ordered">
 <li>Build a synthetic eval from your own domain: insert the critical fact(s) at varying depths into realistic (not random) distractor content.</li>
@@ -571,7 +891,7 @@ Context at step t:  C_t = S + T + sum_{i&lt;t}(a_i + o_i)
 <p class="doc-paragraph">Many teams find that for multi-hop reasoning tasks, the operating budget is 20-40% of the advertised window.</p>
 </section>
 <section class="doc-section">
-<h2 id="where-to-put-what-position-heuristics-91" class="doc-heading doc-h2"><a href="#where-to-put-what-position-heuristics-91" class="heading-anchor">#</a> Where to Put What: Position Heuristics</h2>
+<h2 id="where-to-put-what-position-heuristics-93" class="doc-heading doc-h2"><a href="#where-to-put-what-position-heuristics-93" class="heading-anchor">#</a> Where to Put What: Position Heuristics</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Content</th>
@@ -618,10 +938,10 @@ Context at step t:  C_t = S + T + sum_{i&lt;t}(a_i + o_i)
 </div>
 </section>
 <section class="doc-section">
-<h1 id="context-engineering-strategies-write-select-compress-isolate-105" class="doc-heading doc-h1"><a href="#context-engineering-strategies-write-select-compress-isolate-105" class="heading-anchor">#</a> Context Engineering Strategies: Write, Select, Compress, Isolate</h1>
+<h1 id="context-engineering-strategies-write-select-compress-isolate-107" class="doc-heading doc-h1"><a href="#context-engineering-strategies-write-select-compress-isolate-107" class="heading-anchor">#</a> Context Engineering Strategies: Write, Select, Compress, Isolate</h1>
 </section>
 <section class="doc-section">
-<h2 id="the-four-strategy-framework-107" class="doc-heading doc-h2"><a href="#the-four-strategy-framework-107" class="heading-anchor">#</a> The Four-Strategy Framework</h2>
+<h2 id="the-four-strategy-framework-109" class="doc-heading doc-h2"><a href="#the-four-strategy-framework-109" class="heading-anchor">#</a> The Four-Strategy Framework</h2>
 <p class="doc-paragraph">A widely used taxonomy (popularized by LangChain's context engineering writeups, building on Anthropic's and Cognition's posts) groups techniques into four buckets:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -654,7 +974,7 @@ Context at step t:  C_t = S + T + sum_{i&lt;t}(a_i + o_i)
 <p class="doc-paragraph">The mental model: the context window is a <strong>CPU cache</strong>, external storage is <strong>RAM/disk</strong>, and context engineering is the <strong>memory management unit</strong> deciding what to page in and out. MemGPT made this analogy explicit.</p>
 </section>
 <section class="doc-section">
-<h2 id="write-externalizing-state-120" class="doc-heading doc-h2"><a href="#write-externalizing-state-120" class="heading-anchor">#</a> Write: Externalizing State</h2>
+<h2 id="write-externalizing-state-122" class="doc-heading doc-h2"><a href="#write-externalizing-state-122" class="heading-anchor">#</a> Write: Externalizing State</h2>
 <p class="doc-paragraph">Agents should write intermediate state somewhere durable rather than relying on it surviving in history:</p>
 <ul class="doc-list">
 <li><strong>Scratchpads / plan files.</strong> A <code>todo.md</code> or <code>PLAN.md</code> the agent rewrites as it progresses. Manus described rewriting a todo list at the end of the context each step so the global plan stays in the recency window: &quot;recitation&quot; to manipulate attention.</li>
@@ -690,7 +1010,7 @@ def record_observation(tool_name: str, output: str, count_tokens) -&gt; str:
 </div>
 </section>
 <section class="doc-section">
-<h2 id="select-pulling-the-right-tokens-in-155" class="doc-heading doc-h2"><a href="#select-pulling-the-right-tokens-in-155" class="heading-anchor">#</a> Select: Pulling the Right Tokens In</h2>
+<h2 id="select-pulling-the-right-tokens-in-157" class="doc-heading doc-h2"><a href="#select-pulling-the-right-tokens-in-157" class="heading-anchor">#</a> Select: Pulling the Right Tokens In</h2>
 <p class="doc-paragraph">Selection applies to more than documents:</p>
 <ul class="doc-list">
 <li><strong>Memories</strong>: retrieve relevant user facts / past episodes by embedding similarity, recency, and importance.</li>
@@ -706,7 +1026,7 @@ def record_observation(tool_name: str, output: str, count_tokens) -&gt; str:
 </div>
 </section>
 <section class="doc-section">
-<h2 id="compress-fewer-tokens-same-signal-167" class="doc-heading doc-h2"><a href="#compress-fewer-tokens-same-signal-167" class="heading-anchor">#</a> Compress: Fewer Tokens, Same Signal</h2>
+<h2 id="compress-fewer-tokens-same-signal-169" class="doc-heading doc-h2"><a href="#compress-fewer-tokens-same-signal-169" class="heading-anchor">#</a> Compress: Fewer Tokens, Same Signal</h2>
 <p class="doc-paragraph">Compression techniques, ordered from cheapest/safest to most lossy:</p>
 <ol class="doc-list-ordered">
 <li><strong>Format compression</strong>: strip HTML to Markdown, drop boilerplate, minify JSON, remove null fields, project only needed columns from SQL results.</li>
@@ -717,7 +1037,7 @@ def record_observation(tool_name: str, output: str, count_tokens) -&gt; str:
 </ol>
 </section>
 <section class="doc-section">
-<h2 id="isolate-separate-windows-for-separate-concerns-177" class="doc-heading doc-h2"><a href="#isolate-separate-windows-for-separate-concerns-177" class="heading-anchor">#</a> Isolate: Separate Windows for Separate Concerns</h2>
+<h2 id="isolate-separate-windows-for-separate-concerns-179" class="doc-heading doc-h2"><a href="#isolate-separate-windows-for-separate-concerns-179" class="heading-anchor">#</a> Isolate: Separate Windows for Separate Concerns</h2>
 <p class="doc-paragraph">Isolation splits work across multiple context windows:</p>
 <ul class="doc-list">
 <li><strong>Sub-agents</strong>: the orchestrator delegates &quot;research X&quot; to a sub-agent with its own fresh context; the sub-agent may consume 200K tokens exploring but returns a 1-2K token distilled result. Anthropic's multi-agent research system reported large gains on breadth-first research tasks using this pattern, at significantly higher total token cost (multi-agent runs used many times the tokens of single-agent chat).</li>
@@ -771,7 +1091,7 @@ def record_observation(tool_name: str, output: str, count_tokens) -&gt; str:
 </div>
 </section>
 <section class="doc-section">
-<h2 id="putting-it-together-a-context-assembly-pipeline-199" class="doc-heading doc-h2"><a href="#putting-it-together-a-context-assembly-pipeline-199" class="heading-anchor">#</a> Putting It Together: A Context Assembly Pipeline</h2>
+<h2 id="putting-it-together-a-context-assembly-pipeline-201" class="doc-heading doc-h2"><a href="#putting-it-together-a-context-assembly-pipeline-201" class="heading-anchor">#</a> Putting It Together: A Context Assembly Pipeline</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">                +--------------------+
  user turn ---&gt; |  Context Assembler |  (deterministic code, not the LLM)
                 +---------+----------+
@@ -823,10 +1143,10 @@ def assemble(sections: list[Section], budget: int, count) -&gt; str:
 </div>
 </section>
 <section class="doc-section">
-<h1 id="agent-memory-architecture-253" class="doc-heading doc-h1"><a href="#agent-memory-architecture-253" class="heading-anchor">#</a> Agent Memory Architecture</h1>
+<h1 id="agent-memory-architecture-255" class="doc-heading doc-h1"><a href="#agent-memory-architecture-255" class="heading-anchor">#</a> Agent Memory Architecture</h1>
 </section>
 <section class="doc-section">
-<h2 id="taxonomy-of-memory-255" class="doc-heading doc-h2"><a href="#taxonomy-of-memory-255" class="heading-anchor">#</a> Taxonomy of Memory</h2>
+<h2 id="taxonomy-of-memory-257" class="doc-heading doc-h2"><a href="#taxonomy-of-memory-257" class="heading-anchor">#</a> Taxonomy of Memory</h2>
 <p class="doc-paragraph">Borrowing from cognitive science (and the CoALA framework: Cognitive Architectures for Language Agents, Sumers et al.), agent memory divides into:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -868,7 +1188,7 @@ def assemble(sections: list[Section], budget: int, count) -&gt; str:
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="working-memory-and-scratchpads-271" class="doc-heading doc-h2"><a href="#working-memory-and-scratchpads-271" class="heading-anchor">#</a> Working Memory and Scratchpads</h2>
+<h2 id="working-memory-and-scratchpads-273" class="doc-heading doc-h2"><a href="#working-memory-and-scratchpads-273" class="heading-anchor">#</a> Working Memory and Scratchpads</h2>
 <p class="doc-paragraph">Working memory is everything the model can attend to right now. Its design questions:</p>
 <ul class="doc-list">
 <li><strong>What structure?</strong> Raw message list vs. structured state rendered to text. Structured rendering (sections with headers / XML tags) helps the model locate information.</li>
@@ -897,7 +1217,7 @@ SCRATCHPAD_TOOL = {
 </div>
 </section>
 <section class="doc-section">
-<h2 id="long-term-memory-episodic-300" class="doc-heading doc-h2"><a href="#long-term-memory-episodic-300" class="heading-anchor">#</a> Long-Term Memory: Episodic</h2>
+<h2 id="long-term-memory-episodic-302" class="doc-heading doc-h2"><a href="#long-term-memory-episodic-302" class="heading-anchor">#</a> Long-Term Memory: Episodic</h2>
 <p class="doc-paragraph">Episodic memory stores <em>what happened</em>: an interaction, its context, the actions taken, and the outcome. Uses:</p>
 <ul class="doc-list">
 <li><strong>Personalization</strong>: &quot;Last time we spoke, you were debugging the payments migration.&quot;</li>
@@ -927,7 +1247,7 @@ importance   = LLM-rated 1..10 at write time, normalized
 relevance    = cosine(embed(m), embed(query))</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="long-term-memory-semantic-337" class="doc-heading doc-h2"><a href="#long-term-memory-semantic-337" class="heading-anchor">#</a> Long-Term Memory: Semantic</h2>
+<h2 id="long-term-memory-semantic-339" class="doc-heading doc-h2"><a href="#long-term-memory-semantic-339" class="heading-anchor">#</a> Long-Term Memory: Semantic</h2>
 <p class="doc-paragraph">Semantic memory stores <em>facts</em>: user preferences, entity attributes, domain knowledge. Two representation choices:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -959,7 +1279,7 @@ relevance    = cosine(embed(m), embed(query))</code></pre></div>
 <p class="doc-paragraph">Frameworks: LangGraph's long-term memory store (namespaced key-value with optional semantic search) and LangMem; Mem0 (extract-then-update pipeline with ADD/UPDATE/DELETE/NOOP operations, plus a graph variant); Zep / Graphiti (temporal knowledge graph with bi-temporal edges: when a fact was true vs. when it was recorded); Letta (MemGPT successor) with memory blocks; OpenAI and Anthropic consumer products with user-visible memory; Claude's memory tool (a file-directory-based memory the agent reads/writes via tool calls).</p>
 </section>
 <section class="doc-section">
-<h2 id="long-term-memory-procedural-349" class="doc-heading doc-h2"><a href="#long-term-memory-procedural-349" class="heading-anchor">#</a> Long-Term Memory: Procedural</h2>
+<h2 id="long-term-memory-procedural-351" class="doc-heading doc-h2"><a href="#long-term-memory-procedural-351" class="heading-anchor">#</a> Long-Term Memory: Procedural</h2>
 <p class="doc-paragraph">Procedural memory is <em>how to act</em>. In agents it lives in:</p>
 <ul class="doc-list">
 <li><strong>System prompt / instructions</strong>, which can be updated by a reflection process (prompt optimization: e.g., LangMem's prompt optimizer, DSPy optimizers like MIPROv2/GEPA run offline).</li>
@@ -974,7 +1294,7 @@ relevance    = cosine(embed(m), embed(query))</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="memgpt-letta-style-hierarchical-memory-360" class="doc-heading doc-h2"><a href="#memgpt-letta-style-hierarchical-memory-360" class="heading-anchor">#</a> MemGPT / Letta-Style Hierarchical Memory</h2>
+<h2 id="memgpt-letta-style-hierarchical-memory-362" class="doc-heading doc-h2"><a href="#memgpt-letta-style-hierarchical-memory-362" class="heading-anchor">#</a> MemGPT / Letta-Style Hierarchical Memory</h2>
 <p class="doc-paragraph">MemGPT (Packer et al., 2023) framed the LLM as an operating system managing virtual memory:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">+------------------------------------------------------------+
 |                    MAIN CONTEXT (in window)                |
@@ -1048,7 +1368,7 @@ relevance    = cosine(embed(m), embed(query))</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="memory-scoping-and-namespaces-410" class="doc-heading doc-h2"><a href="#memory-scoping-and-namespaces-410" class="heading-anchor">#</a> Memory Scoping and Namespaces</h2>
+<h2 id="memory-scoping-and-namespaces-412" class="doc-heading doc-h2"><a href="#memory-scoping-and-namespaces-412" class="heading-anchor">#</a> Memory Scoping and Namespaces</h2>
 <p class="doc-paragraph">Every memory must have an explicit scope; most memory bugs are scope bugs.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">namespace = (tenant_id, scope, owner_id, [agent_id], [topic])
 
@@ -1066,10 +1386,10 @@ scope examples:
 </div>
 </section>
 <section class="doc-section">
-<h1 id="memory-policies-write-read-update-forget-429" class="doc-heading doc-h1"><a href="#memory-policies-write-read-update-forget-429" class="heading-anchor">#</a> Memory Policies: Write, Read, Update, Forget</h1>
+<h1 id="memory-policies-write-read-update-forget-431" class="doc-heading doc-h1"><a href="#memory-policies-write-read-update-forget-431" class="heading-anchor">#</a> Memory Policies: Write, Read, Update, Forget</h1>
 </section>
 <section class="doc-section">
-<h2 id="the-memory-lifecycle-431" class="doc-heading doc-h2"><a href="#the-memory-lifecycle-431" class="heading-anchor">#</a> The Memory Lifecycle</h2>
+<h2 id="the-memory-lifecycle-433" class="doc-heading doc-h2"><a href="#the-memory-lifecycle-433" class="heading-anchor">#</a> The Memory Lifecycle</h2>
 <p class="doc-paragraph">Memory is a data pipeline with a lifecycle, and each stage needs an explicit policy:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text"> transcript / events
         |
@@ -1086,7 +1406,7 @@ scope examples:
    [6] FORGET        -- TTL, decay, user deletion, compliance erasure</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="write-policy-what-is-worth-remembering-451" class="doc-heading doc-h2"><a href="#write-policy-what-is-worth-remembering-451" class="heading-anchor">#</a> Write Policy: What Is Worth Remembering</h2>
+<h2 id="write-policy-what-is-worth-remembering-453" class="doc-heading doc-h2"><a href="#write-policy-what-is-worth-remembering-453" class="heading-anchor">#</a> Write Policy: What Is Worth Remembering</h2>
 <p class="doc-paragraph">Bad write policies are the root cause of most &quot;creepy&quot; or &quot;dumb&quot; memory behaviors. Criteria:</p>
 <ul class="doc-list">
 <li><strong>Durability</strong>: Will this still be true and useful in a week? &quot;User is vegetarian&quot; yes; &quot;User is hungry&quot; no.</li>
@@ -1110,7 +1430,7 @@ Return JSON: {&quot;facts&quot;: [{&quot;text&quot;: str, &quot;category&quot;: 
 &quot;&quot;&quot;</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="consolidation-and-conflict-resolution-477" class="doc-heading doc-h2"><a href="#consolidation-and-conflict-resolution-477" class="heading-anchor">#</a> Consolidation and Conflict Resolution</h2>
+<h2 id="consolidation-and-conflict-resolution-479" class="doc-heading doc-h2"><a href="#consolidation-and-conflict-resolution-479" class="heading-anchor">#</a> Consolidation and Conflict Resolution</h2>
 <p class="doc-paragraph">When a new candidate fact arrives, compare it against similar existing memories and decide an operation. Mem0 popularized the four-operation scheme:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -1172,7 +1492,7 @@ def consolidate(candidate, store, llm, k=5):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="read-policy-when-and-what-to-retrieve-518" class="doc-heading doc-h2"><a href="#read-policy-when-and-what-to-retrieve-518" class="heading-anchor">#</a> Read Policy: When and What to Retrieve</h2>
+<h2 id="read-policy-when-and-what-to-retrieve-520" class="doc-heading doc-h2"><a href="#read-policy-when-and-what-to-retrieve-520" class="heading-anchor">#</a> Read Policy: When and What to Retrieve</h2>
 <p class="doc-paragraph">Options, from simplest to most agentic:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -1222,7 +1542,7 @@ Use these only if relevant to the current request. Do not mention them unprompte
 </div>
 </section>
 <section class="doc-section">
-<h2 id="update-and-reinforcement-543" class="doc-heading doc-h2"><a href="#update-and-reinforcement-543" class="heading-anchor">#</a> Update and Reinforcement</h2>
+<h2 id="update-and-reinforcement-545" class="doc-heading doc-h2"><a href="#update-and-reinforcement-545" class="heading-anchor">#</a> Update and Reinforcement</h2>
 <ul class="doc-list">
 <li><strong>Access-based reinforcement</strong>: bump <code>last_accessed_at</code> when a memory is retrieved <em>and used</em> (cited in the answer), which feeds recency scoring.</li>
 <li><strong>Confirmation</strong>: when a user's behavior is consistent with an inferred memory, raise confidence; when contradicted, lower it.</li>
@@ -1230,7 +1550,7 @@ Use these only if relevant to the current request. Do not mention them unprompte
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="forget-policy-549" class="doc-heading doc-h2"><a href="#forget-policy-549" class="heading-anchor">#</a> Forget Policy</h2>
+<h2 id="forget-policy-551" class="doc-heading doc-h2"><a href="#forget-policy-551" class="heading-anchor">#</a> Forget Policy</h2>
 <p class="doc-paragraph">Forgetting is required for quality, cost, and compliance:</p>
 <ul class="doc-list">
 <li><strong>TTL by category</strong>: session memories expire in hours, task context in days, preferences rarely.</li>
@@ -1247,14 +1567,14 @@ Use these only if relevant to the current request. Do not mention them unprompte
 </div>
 </section>
 <section class="doc-section">
-<h1 id="compaction-and-summarization-562" class="doc-heading doc-h1"><a href="#compaction-and-summarization-562" class="heading-anchor">#</a> Compaction and Summarization</h1>
+<h1 id="compaction-and-summarization-564" class="doc-heading doc-h1"><a href="#compaction-and-summarization-564" class="heading-anchor">#</a> Compaction and Summarization</h1>
 </section>
 <section class="doc-section">
-<h2 id="why-compaction-exists-564" class="doc-heading doc-h2"><a href="#why-compaction-exists-564" class="heading-anchor">#</a> Why Compaction Exists</h2>
+<h2 id="why-compaction-exists-566" class="doc-heading doc-h2"><a href="#why-compaction-exists-566" class="heading-anchor">#</a> Why Compaction Exists</h2>
 <p class="doc-paragraph">When history approaches the operating budget, you must shrink it. Compaction replaces a span of history with a shorter representation while preserving what future steps need. Claude Code's auto-compact, the Claude API's server-side context management features (context editing to clear old tool results, compaction), OpenAI's conversation state options and Responses API compaction, and LangGraph summarization nodes all implement variations.</p>
 </section>
 <section class="doc-section">
-<h2 id="compaction-strategies-568" class="doc-heading doc-h2"><a href="#compaction-strategies-568" class="heading-anchor">#</a> Compaction Strategies</h2>
+<h2 id="compaction-strategies-570" class="doc-heading doc-h2"><a href="#compaction-strategies-570" class="heading-anchor">#</a> Compaction Strategies</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Strategy</th>
@@ -1309,7 +1629,7 @@ Use these only if relevant to the current request. Do not mention them unprompte
 </tbody></table></div>
 </section>
 <section class="doc-section">
-<h2 id="what-a-good-compaction-summary-preserves-579" class="doc-heading doc-h2"><a href="#what-a-good-compaction-summary-preserves-579" class="heading-anchor">#</a> What a Good Compaction Summary Preserves</h2>
+<h2 id="what-a-good-compaction-summary-preserves-581" class="doc-heading doc-h2"><a href="#what-a-good-compaction-summary-preserves-581" class="heading-anchor">#</a> What a Good Compaction Summary Preserves</h2>
 <p class="doc-paragraph">A compaction prompt should be explicit about what must survive. For coding/ops agents:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Summarize the conversation so far for your own continuation. Preserve EXACTLY:
 1. The user's original request and all explicit constraints/preferences (quote them).
@@ -1329,7 +1649,7 @@ redundant tool output.</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="trigger-policies-599" class="doc-heading doc-h2"><a href="#trigger-policies-599" class="heading-anchor">#</a> Trigger Policies</h2>
+<h2 id="trigger-policies-601" class="doc-heading doc-h2"><a href="#trigger-policies-601" class="heading-anchor">#</a> Trigger Policies</h2>
 <ul class="doc-list">
 <li><strong>Threshold-based</strong>: compact when context reaches ~70-85% of the operating budget (not the advertised max), leaving headroom for the next tool result and reasoning.</li>
 <li><strong>Boundary-based</strong>: compact at natural task boundaries (sub-task completed, plan item checked off), which yields cleaner summaries than mid-thought compaction.</li>
@@ -1354,7 +1674,7 @@ redundant tool output.</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="summarization-for-memory-vs-compaction-622" class="doc-heading doc-h2"><a href="#summarization-for-memory-vs-compaction-622" class="heading-anchor">#</a> Summarization for Memory vs Compaction</h2>
+<h2 id="summarization-for-memory-vs-compaction-624" class="doc-heading doc-h2"><a href="#summarization-for-memory-vs-compaction-624" class="heading-anchor">#</a> Summarization for Memory vs Compaction</h2>
 <p class="doc-paragraph">These are different tasks often conflated:</p>
 <ul class="doc-list">
 <li><strong>Compaction</strong> optimizes for <em>continuing the current task</em>; it is short-lived and goal-specific.</li>
@@ -1363,10 +1683,10 @@ redundant tool output.</code></pre></div>
 <p class="doc-paragraph">Using a compaction summary as long-term memory produces memories full of task-specific scaffolding (&quot;next step: run tests again&quot;) that pollute future sessions.</p>
 </section>
 <section class="doc-section">
-<h1 id="prompt-caching-and-kv-cache-mechanics-631" class="doc-heading doc-h1"><a href="#prompt-caching-and-kv-cache-mechanics-631" class="heading-anchor">#</a> Prompt Caching and KV-Cache Mechanics</h1>
+<h1 id="prompt-caching-and-kv-cache-mechanics-633" class="doc-heading doc-h1"><a href="#prompt-caching-and-kv-cache-mechanics-633" class="heading-anchor">#</a> Prompt Caching and KV-Cache Mechanics</h1>
 </section>
 <section class="doc-section">
-<h2 id="what-is-being-cached-633" class="doc-heading doc-h2"><a href="#what-is-being-cached-633" class="heading-anchor">#</a> What Is Being Cached</h2>
+<h2 id="what-is-being-cached-635" class="doc-heading doc-h2"><a href="#what-is-being-cached-635" class="heading-anchor">#</a> What Is Being Cached</h2>
 <p class="doc-paragraph">In a transformer decoder, each layer computes Key and Value vectors for every token. During generation, the model reuses previously computed K/V for all earlier tokens (the <strong>KV cache</strong>) and only computes the new token. Prefill (processing the prompt) is the expensive, compute-bound phase; decode is memory-bandwidth-bound.</p>
 <p class="doc-paragraph"><strong>Prompt caching</strong> (also called prefix caching or context caching) persists the KV cache for a prompt prefix across requests. If a new request shares an identical token prefix with a cached one, prefill for that prefix is skipped.</p>
 <p class="doc-paragraph">KV cache size per token, which explains why caches are evicted quickly:</p>
@@ -1378,7 +1698,7 @@ Example (70B-class, GQA): 80 layers * 8 kv_heads * 128 dim * 2 * 2 bytes (fp16)
 <p class="doc-paragraph">This is why providers tier storage (HBM, host RAM, SSD), charge for cache writes, and evict after minutes. Techniques like GQA/MQA, MLA (DeepSeek's multi-head latent attention), KV quantization (FP8), and paged attention (vLLM's PagedAttention) all exist to shrink or manage this memory.</p>
 </section>
 <section class="doc-section">
-<h2 id="prefix-matching-semantics-651" class="doc-heading doc-h2"><a href="#prefix-matching-semantics-651" class="heading-anchor">#</a> Prefix Matching Semantics</h2>
+<h2 id="prefix-matching-semantics-653" class="doc-heading doc-h2"><a href="#prefix-matching-semantics-653" class="heading-anchor">#</a> Prefix Matching Semantics</h2>
 <p class="doc-paragraph">Cache hits require an <strong>exact token-prefix match</strong> from the start of the prompt. Implications:</p>
 <ul class="doc-list">
 <li>Any change at position <code>i</code> invalidates the cache for every token after <code>i</code>.</li>
@@ -1387,7 +1707,7 @@ Example (70B-class, GQA): 80 layers * 8 kv_heads * 128 dim * 2 * 2 bytes (fp16)
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="provider-models-as-of-late-2026-verify-current-docs-659" class="doc-heading doc-h2"><a href="#provider-models-as-of-late-2026-verify-current-docs-659" class="heading-anchor">#</a> Provider Models (as of late 2026; verify current docs)</h2>
+<h2 id="provider-models-as-of-late-2026-verify-current-docs-661" class="doc-heading doc-h2"><a href="#provider-models-as-of-late-2026-verify-current-docs-661" class="heading-anchor">#</a> Provider Models (as of late 2026; verify current docs)</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Provider</th>
@@ -1443,7 +1763,7 @@ u = resp.usage
 print(u.cache_creation_input_tokens, u.cache_read_input_tokens, u.input_tokens)</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="cache-friendly-prompt-layout-692" class="doc-heading doc-h2"><a href="#cache-friendly-prompt-layout-692" class="heading-anchor">#</a> Cache-Friendly Prompt Layout</h2>
+<h2 id="cache-friendly-prompt-layout-694" class="doc-heading doc-h2"><a href="#cache-friendly-prompt-layout-694" class="heading-anchor">#</a> Cache-Friendly Prompt Layout</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">+------------------------------------------------------+  &lt;- most stable
 | Tool definitions (deterministically ordered)          |
 | System prompt: role, policies, output format          |
@@ -1475,7 +1795,7 @@ print(u.cache_creation_input_tokens, u.cache_read_input_tokens, u.input_tokens)<
 </div>
 </section>
 <section class="doc-section">
-<h2 id="cache-economics-723" class="doc-heading doc-h2"><a href="#cache-economics-723" class="heading-anchor">#</a> Cache Economics</h2>
+<h2 id="cache-economics-725" class="doc-heading doc-h2"><a href="#cache-economics-725" class="heading-anchor">#</a> Cache Economics</h2>
 <p class="doc-paragraph">Break-even for explicit caching (Anthropic-style write premium W relative to base, read price R relative to base):</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Without caching: n requests * P tokens * 1.0
 With caching:    P * W  +  (n - 1) * P * R        (assuming all hits within TTL)
@@ -1490,7 +1810,7 @@ Example W = 1.25, R = 0.1:  caching wins once n &gt;= 2
 </div>
 </section>
 <section class="doc-section">
-<h2 id="kv-cache-aware-agent-design-739" class="doc-heading doc-h2"><a href="#kv-cache-aware-agent-design-739" class="heading-anchor">#</a> KV-Cache-Aware Agent Design</h2>
+<h2 id="kv-cache-aware-agent-design-741" class="doc-heading doc-h2"><a href="#kv-cache-aware-agent-design-741" class="heading-anchor">#</a> KV-Cache-Aware Agent Design</h2>
 <p class="doc-paragraph">Manus's widely cited lessons for agent loops are KV-cache-centric: keep the prefix stable, make context append-only, mask tools instead of removing them, use the filesystem as externalized memory, and recite goals at the tail. Additional patterns:</p>
 <ul class="doc-list">
 <li><strong>Fork-friendly sub-agents</strong>: sub-agents that share the orchestrator's system prompt and tool block get cache hits on that shared prefix.</li>
@@ -1499,10 +1819,10 @@ Example W = 1.25, R = 0.1:  caching wins once n &gt;= 2
 </ul>
 </section>
 <section class="doc-section">
-<h1 id="rag-fundamentals-747" class="doc-heading doc-h1"><a href="#rag-fundamentals-747" class="heading-anchor">#</a> RAG Fundamentals</h1>
+<h1 id="rag-fundamentals-749" class="doc-heading doc-h1"><a href="#rag-fundamentals-749" class="heading-anchor">#</a> RAG Fundamentals</h1>
 </section>
 <section class="doc-section">
-<h2 id="the-retrieval-problem-749" class="doc-heading doc-h2"><a href="#the-retrieval-problem-749" class="heading-anchor">#</a> The Retrieval Problem</h2>
+<h2 id="the-retrieval-problem-751" class="doc-heading doc-h2"><a href="#the-retrieval-problem-751" class="heading-anchor">#</a> The Retrieval Problem</h2>
 <p class="doc-paragraph">Retrieval-Augmented Generation grounds a model's output in an external corpus at inference time. RAG addresses: knowledge cutoff, private data, verifiability (citations), and reducing hallucination. The canonical pipeline:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">INGESTION (offline / streaming)
  sources -&gt; connectors -&gt; parse (PDF/HTML/Office/OCR) -&gt; clean -&gt; chunk
@@ -1514,7 +1834,7 @@ QUERY (online)
 <p class="doc-paragraph">Retrieval quality bounds generation quality: if the right passage is not in the context, the best model cannot answer faithfully. Most RAG failures in production are <strong>retrieval and parsing failures</strong>, not generation failures.</p>
 </section>
 <section class="doc-section">
-<h2 id="parsing-the-unglamorous-foundation-765" class="doc-heading doc-h2"><a href="#parsing-the-unglamorous-foundation-765" class="heading-anchor">#</a> Parsing: The Unglamorous Foundation</h2>
+<h2 id="parsing-the-unglamorous-foundation-767" class="doc-heading doc-h2"><a href="#parsing-the-unglamorous-foundation-767" class="heading-anchor">#</a> Parsing: The Unglamorous Foundation</h2>
 <ul class="doc-list">
 <li>PDFs: layout-aware parsing (tables, multi-column, headers/footers). Options include vision-language-model-based parsing (rendering pages as images and asking a VLM to transcribe to Markdown), layout models (e.g., Docling, Unstructured, LlamaParse-class services), and OCR for scans.</li>
 <li>Tables: preserve as Markdown or HTML-like structure, or convert to row-wise sentences (&quot;Q3 revenue for EMEA was $12.4M&quot;); chunking through the middle of a table destroys meaning.</li>
@@ -1528,7 +1848,7 @@ QUERY (online)
 </div>
 </section>
 <section class="doc-section">
-<h2 id="chunking-774" class="doc-heading doc-h2"><a href="#chunking-774" class="heading-anchor">#</a> Chunking</h2>
+<h2 id="chunking-776" class="doc-heading doc-h2"><a href="#chunking-776" class="heading-anchor">#</a> Chunking</h2>
 <p class="doc-paragraph">Chunking trades <strong>retrieval precision</strong> (small chunks match queries tightly) against <strong>context sufficiency</strong> (large chunks contain enough to answer).</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -1603,7 +1923,7 @@ def contextualize(doc_text, chunks, llm):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="embeddings-808" class="doc-heading doc-h2"><a href="#embeddings-808" class="heading-anchor">#</a> Embeddings</h2>
+<h2 id="embeddings-810" class="doc-heading doc-h2"><a href="#embeddings-810" class="heading-anchor">#</a> Embeddings</h2>
 <p class="doc-paragraph">A bi-encoder maps text to a dense vector such that semantic similarity corresponds to geometric closeness (cosine / dot product). Key properties when choosing a model:</p>
 <ul class="doc-list">
 <li><strong>Domain and language fit</strong>: check MTEB/MMTEB retrieval scores, but validate on your own data; leaderboard ranks often do not transfer.</li>
@@ -1620,9 +1940,9 @@ def contextualize(doc_text, chunks, llm):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="approximate-nearest-neighbor-indexes-821" class="doc-heading doc-h2"><a href="#approximate-nearest-neighbor-indexes-821" class="heading-anchor">#</a> Approximate Nearest Neighbor Indexes</h2>
+<h2 id="approximate-nearest-neighbor-indexes-823" class="doc-heading doc-h2"><a href="#approximate-nearest-neighbor-indexes-823" class="heading-anchor">#</a> Approximate Nearest Neighbor Indexes</h2>
 <p class="doc-paragraph">Exact kNN over N vectors of dimension d costs O(N*d) per query; at 100M vectors this is too slow. ANN indexes trade a little recall for orders-of-magnitude speedups.</p>
-<h3 id="hnsw-hierarchical-navigable-small-world-825" class="doc-heading doc-h3"><a href="#hnsw-hierarchical-navigable-small-world-825" class="heading-anchor">#</a> HNSW (Hierarchical Navigable Small World)</h3>
+<h3 id="hnsw-hierarchical-navigable-small-world-827" class="doc-heading doc-h3"><a href="#hnsw-hierarchical-navigable-small-world-827" class="heading-anchor">#</a> HNSW (Hierarchical Navigable Small World)</h3>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Layer 2:   o-----------------o                 (few nodes, long-range links)
            |                 |
 Layer 1:   o-----o-----o-----o-----o           (more nodes)
@@ -1636,19 +1956,19 @@ at layer 0 do a beam search of width ef_search.</code></pre></div>
 <li>Pros: excellent recall/latency, supports incremental inserts.</li>
 <li>Cons: memory-hungry (full vectors + graph in RAM), deletes are awkward (tombstones, degrade graph), heavy filtering can break graph connectivity.</li>
 </ul>
-<h3 id="ivf-inverted-file-index-842" class="doc-heading doc-h3"><a href="#ivf-inverted-file-index-842" class="heading-anchor">#</a> IVF (Inverted File Index)</h3>
+<h3 id="ivf-inverted-file-index-844" class="doc-heading doc-h3"><a href="#ivf-inverted-file-index-844" class="heading-anchor">#</a> IVF (Inverted File Index)</h3>
 <ul class="doc-list">
 <li>Cluster vectors with k-means into <code>nlist</code> centroids. At query time, probe the <code>nprobe</code> nearest centroids and scan their lists.</li>
 <li>Pros: lower memory than HNSW, simple, good with compression, fast to build at scale.</li>
 <li>Cons: recall depends on <code>nprobe</code>; clusters drift as data changes (periodic retraining needed).</li>
 </ul>
-<h3 id="pq-product-quantization-848" class="doc-heading doc-h3"><a href="#pq-product-quantization-848" class="heading-anchor">#</a> PQ (Product Quantization)</h3>
+<h3 id="pq-product-quantization-850" class="doc-heading doc-h3"><a href="#pq-product-quantization-850" class="heading-anchor">#</a> PQ (Product Quantization)</h3>
 <ul class="doc-list">
 <li>Split each vector into m sub-vectors; quantize each to one of 256 centroids (1 byte). A 768-dim float32 vector (3072 bytes) becomes e.g. 96 bytes.</li>
 <li>Distances computed via lookup tables (asymmetric distance computation).</li>
 <li>Typically combined: <strong>IVF-PQ</strong> (FAISS), or HNSW over PQ-compressed vectors, with <strong>re-ranking</strong> using full-precision vectors for the top candidates.</li>
 </ul>
-<h3 id="diskann-and-others-854" class="doc-heading doc-h3"><a href="#diskann-and-others-854" class="heading-anchor">#</a> DiskANN and Others</h3>
+<h3 id="diskann-and-others-856" class="doc-heading doc-h3"><a href="#diskann-and-others-856" class="heading-anchor">#</a> DiskANN and Others</h3>
 <ul class="doc-list">
 <li>DiskANN / Vamana: graph index on SSD with compressed vectors in RAM; billion-scale on a single node. Used in several managed services and databases.</li>
 <li>ScaNN (Google): anisotropic quantization, strong on recall/throughput.</li>
@@ -1722,75 +2042,134 @@ at layer 0 do a beam search of width ef_search.</code></pre></div>
 <p>Vector database choice is rarely the bottleneck. pgvector (with HNSW and iterative index scans) inside an existing Postgres often wins on operational simplicity, transactional consistency with ACL tables, and joins up to tens of millions of vectors. Dedicated engines (Qdrant, Weaviate, Milvus, Pinecone, Vespa, Elasticsearch/OpenSearch, Turbopuffer) win at larger scale, with heavy hybrid/filtering requirements, or serverless economics. Choose by filtering, hybrid support, update patterns, and ops model, not by ANN benchmark charts.</p>
 </div>
 </div>
+<hr class="doc-divider">
+</section>
+<section class="doc-section">
+<h1 id="further-reading-official-resources-877" class="doc-heading doc-h1"><a href="#further-reading-official-resources-877" class="heading-anchor">#</a> Further Reading &amp; Official Resources</h1>
+<div class="table-responsive"><table class="doc-table">
+<thead><tr>
+<th>Resource</th>
+<th>Authors / Org</th>
+<th>Core Contribution</th>
+<th>Link</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>MemGPT: Towards LLMs as Operating Systems</strong></td>
+<td>Packer et al. (2023)</td>
+<td>Hierarchical RAM/Disk memory paging for unbounded agent context</td>
+<td><a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">arxiv.org/abs/2310.08560</a></td>
+</tr>
+<tr>
+<td><strong>Self-RAG: Learning to Retrieve, Generate, Critique</strong></td>
+<td>Asai et al. (2023)</td>
+<td>Reflection tokens for adaptive retrieval and factual grounding</td>
+<td><a href="https://arxiv.org/abs/2310.11511" target="_blank" rel="noopener">arxiv.org/abs/2310.11511</a></td>
+</tr>
+<tr>
+<td><strong>Corrective Retrieval Augmented Generation (CRAG)</strong></td>
+<td>Yan et al. (2024)</td>
+<td>Retrieval quality evaluator with web fallback and knowledge stripping</td>
+<td><a href="https://arxiv.org/abs/2401.15884" target="_blank" rel="noopener">arxiv.org/abs/2401.15884</a></td>
+</tr>
+<tr>
+<td><strong>GraphRAG: Local to Global Query Focused Summarization</strong></td>
+<td>Edge et al. / Microsoft (2024)</td>
+<td>Entity knowledge graphs and Leiden community summaries</td>
+<td><a href="https://arxiv.org/abs/2404.16130" target="_blank" rel="noopener">arxiv.org/abs/2404.16130</a></td>
+</tr>
+</tbody></table></div>
 </section>
 
 
+            <div class="pager-grid">
+                <a href="02_Tool_Use_Function_Calling_and_Protocols.html" class="pager-card pager-prev"><span class="pager-label">← Previous Module</span><span class="pager-title">🔌 02. Tool Use, MCP & Protocols</span></a>
+                <a href="04_Multi_Agent_Systems_and_Orchestration.html" class="pager-card pager-next"><span class="pager-label">Next Module →</span><span class="pager-title">🤖 04. Multi-Agent Orchestration</span></a>
+            </div>
+
             <div class="doc-footer">
-                <span>Agentic AI Study Material · Production Engineering</span>
+                <span>Agentic AI Mastery Suite · Production Engineering</span>
                 <a href="#top">↑ Back to top</a>
             </div>
         </article>
 
-        <!-- Right In-Page TOC Rail -->
         <aside class="toc-rail">
             <nav class="toc-nav"><div class="toc-header">On This Page</div><ul class="toc-list">
-<li class="toc-level-1"><a href="#context-window-economics-and-failure-modes-2">Context Window Economics and Failure Modes</a></li>
-<li class="toc-level-2"><a href="#why-context-is-the-scarcest-resource-in-an-agent-4">Why Context Is the Scarcest Resource in an Agent</a></li>
-<li class="toc-level-2"><a href="#the-cost-model-14">The Cost Model</a></li>
-<li class="toc-level-2"><a href="#reasoning-tokens-change-the-budget-43">Reasoning Tokens Change the Budget</a></li>
-<li class="toc-level-2"><a href="#context-rot-and-lost-in-the-middle-50">Context Rot and Lost-in-the-Middle</a></li>
-<li class="toc-level-2"><a href="#effective-context-vs-advertised-context-81">Effective Context vs Advertised Context</a></li>
-<li class="toc-level-2"><a href="#where-to-put-what-position-heuristics-91">Where to Put What: Position Heuristics</a></li>
-<li class="toc-level-1"><a href="#context-engineering-strategies-write-select-compress-isolate-105">Context Engineering Strategies: Write, Select, Compress, Isolate</a></li>
-<li class="toc-level-2"><a href="#the-four-strategy-framework-107">The Four-Strategy Framework</a></li>
-<li class="toc-level-2"><a href="#write-externalizing-state-120">Write: Externalizing State</a></li>
-<li class="toc-level-2"><a href="#select-pulling-the-right-tokens-in-155">Select: Pulling the Right Tokens In</a></li>
-<li class="toc-level-2"><a href="#compress-fewer-tokens-same-signal-167">Compress: Fewer Tokens, Same Signal</a></li>
-<li class="toc-level-2"><a href="#isolate-separate-windows-for-separate-concerns-177">Isolate: Separate Windows for Separate Concerns</a></li>
-<li class="toc-level-2"><a href="#putting-it-together-a-context-assembly-pipeline-199">Putting It Together: A Context Assembly Pipeline</a></li>
-<li class="toc-level-1"><a href="#agent-memory-architecture-253">Agent Memory Architecture</a></li>
-<li class="toc-level-2"><a href="#taxonomy-of-memory-255">Taxonomy of Memory</a></li>
-<li class="toc-level-2"><a href="#working-memory-and-scratchpads-271">Working Memory and Scratchpads</a></li>
-<li class="toc-level-2"><a href="#long-term-memory-episodic-300">Long-Term Memory: Episodic</a></li>
-<li class="toc-level-2"><a href="#long-term-memory-semantic-337">Long-Term Memory: Semantic</a></li>
-<li class="toc-level-2"><a href="#long-term-memory-procedural-349">Long-Term Memory: Procedural</a></li>
-<li class="toc-level-2"><a href="#memgpt-letta-style-hierarchical-memory-360">MemGPT / Letta-Style Hierarchical Memory</a></li>
-<li class="toc-level-2"><a href="#memory-scoping-and-namespaces-410">Memory Scoping and Namespaces</a></li>
-<li class="toc-level-1"><a href="#memory-policies-write-read-update-forget-429">Memory Policies: Write, Read, Update, Forget</a></li>
-<li class="toc-level-2"><a href="#the-memory-lifecycle-431">The Memory Lifecycle</a></li>
-<li class="toc-level-2"><a href="#write-policy-what-is-worth-remembering-451">Write Policy: What Is Worth Remembering</a></li>
-<li class="toc-level-2"><a href="#consolidation-and-conflict-resolution-477">Consolidation and Conflict Resolution</a></li>
-<li class="toc-level-2"><a href="#read-policy-when-and-what-to-retrieve-518">Read Policy: When and What to Retrieve</a></li>
-<li class="toc-level-2"><a href="#update-and-reinforcement-543">Update and Reinforcement</a></li>
-<li class="toc-level-2"><a href="#forget-policy-549">Forget Policy</a></li>
-<li class="toc-level-1"><a href="#compaction-and-summarization-562">Compaction and Summarization</a></li>
-<li class="toc-level-2"><a href="#why-compaction-exists-564">Why Compaction Exists</a></li>
-<li class="toc-level-2"><a href="#compaction-strategies-568">Compaction Strategies</a></li>
-<li class="toc-level-2"><a href="#what-a-good-compaction-summary-preserves-579">What a Good Compaction Summary Preserves</a></li>
-<li class="toc-level-2"><a href="#trigger-policies-599">Trigger Policies</a></li>
-<li class="toc-level-2"><a href="#summarization-for-memory-vs-compaction-622">Summarization for Memory vs Compaction</a></li>
-<li class="toc-level-1"><a href="#prompt-caching-and-kv-cache-mechanics-631">Prompt Caching and KV-Cache Mechanics</a></li>
-<li class="toc-level-2"><a href="#what-is-being-cached-633">What Is Being Cached</a></li>
-<li class="toc-level-2"><a href="#prefix-matching-semantics-651">Prefix Matching Semantics</a></li>
-<li class="toc-level-2"><a href="#provider-models-as-of-late-2026-verify-current-docs-659">Provider Models (as of late 2026; verify current docs)</a></li>
-<li class="toc-level-2"><a href="#cache-friendly-prompt-layout-692">Cache-Friendly Prompt Layout</a></li>
-<li class="toc-level-2"><a href="#cache-economics-723">Cache Economics</a></li>
-<li class="toc-level-2"><a href="#kv-cache-aware-agent-design-739">KV-Cache-Aware Agent Design</a></li>
-<li class="toc-level-1"><a href="#rag-fundamentals-747">RAG Fundamentals</a></li>
-<li class="toc-level-2"><a href="#the-retrieval-problem-749">The Retrieval Problem</a></li>
-<li class="toc-level-2"><a href="#parsing-the-unglamorous-foundation-765">Parsing: The Unglamorous Foundation</a></li>
-<li class="toc-level-2"><a href="#chunking-774">Chunking</a></li>
-<li class="toc-level-2"><a href="#embeddings-808">Embeddings</a></li>
-<li class="toc-level-2"><a href="#approximate-nearest-neighbor-indexes-821">Approximate Nearest Neighbor Indexes</a></li>
+<li class="toc-level-1"><a href="#context-window-economics-and-failure-modes-4" data-toc-id="context-window-economics-and-failure-modes-4">Context Window Economics and Failure Modes</a></li>
+<li class="toc-level-2"><a href="#why-context-is-the-scarcest-resource-in-an-agent-6" data-toc-id="why-context-is-the-scarcest-resource-in-an-agent-6">Why Context Is the Scarcest Resource in an Agent</a></li>
+<li class="toc-level-2"><a href="#the-cost-model-16" data-toc-id="the-cost-model-16">The Cost Model</a></li>
+<li class="toc-level-2"><a href="#reasoning-tokens-change-the-budget-45" data-toc-id="reasoning-tokens-change-the-budget-45">Reasoning Tokens Change the Budget</a></li>
+<li class="toc-level-2"><a href="#context-rot-and-lost-in-the-middle-52" data-toc-id="context-rot-and-lost-in-the-middle-52">Context Rot and Lost-in-the-Middle</a></li>
+<li class="toc-level-2"><a href="#effective-context-vs-advertised-context-83" data-toc-id="effective-context-vs-advertised-context-83">Effective Context vs Advertised Context</a></li>
+<li class="toc-level-2"><a href="#where-to-put-what-position-heuristics-93" data-toc-id="where-to-put-what-position-heuristics-93">Where to Put What: Position Heuristics</a></li>
+<li class="toc-level-1"><a href="#context-engineering-strategies-write-select-compress-isolate-107" data-toc-id="context-engineering-strategies-write-select-compress-isolate-107">Context Engineering Strategies: Write, Select, Compress, Isolate</a></li>
+<li class="toc-level-2"><a href="#the-four-strategy-framework-109" data-toc-id="the-four-strategy-framework-109">The Four-Strategy Framework</a></li>
+<li class="toc-level-2"><a href="#write-externalizing-state-122" data-toc-id="write-externalizing-state-122">Write: Externalizing State</a></li>
+<li class="toc-level-2"><a href="#select-pulling-the-right-tokens-in-157" data-toc-id="select-pulling-the-right-tokens-in-157">Select: Pulling the Right Tokens In</a></li>
+<li class="toc-level-2"><a href="#compress-fewer-tokens-same-signal-169" data-toc-id="compress-fewer-tokens-same-signal-169">Compress: Fewer Tokens, Same Signal</a></li>
+<li class="toc-level-2"><a href="#isolate-separate-windows-for-separate-concerns-179" data-toc-id="isolate-separate-windows-for-separate-concerns-179">Isolate: Separate Windows for Separate Concerns</a></li>
+<li class="toc-level-2"><a href="#putting-it-together-a-context-assembly-pipeline-201" data-toc-id="putting-it-together-a-context-assembly-pipeline-201">Putting It Together: A Context Assembly Pipeline</a></li>
+<li class="toc-level-1"><a href="#agent-memory-architecture-255" data-toc-id="agent-memory-architecture-255">Agent Memory Architecture</a></li>
+<li class="toc-level-2"><a href="#taxonomy-of-memory-257" data-toc-id="taxonomy-of-memory-257">Taxonomy of Memory</a></li>
+<li class="toc-level-2"><a href="#working-memory-and-scratchpads-273" data-toc-id="working-memory-and-scratchpads-273">Working Memory and Scratchpads</a></li>
+<li class="toc-level-2"><a href="#long-term-memory-episodic-302" data-toc-id="long-term-memory-episodic-302">Long-Term Memory: Episodic</a></li>
+<li class="toc-level-2"><a href="#long-term-memory-semantic-339" data-toc-id="long-term-memory-semantic-339">Long-Term Memory: Semantic</a></li>
+<li class="toc-level-2"><a href="#long-term-memory-procedural-351" data-toc-id="long-term-memory-procedural-351">Long-Term Memory: Procedural</a></li>
+<li class="toc-level-2"><a href="#memgpt-letta-style-hierarchical-memory-362" data-toc-id="memgpt-letta-style-hierarchical-memory-362">MemGPT / Letta-Style Hierarchical Memory</a></li>
+<li class="toc-level-2"><a href="#memory-scoping-and-namespaces-412" data-toc-id="memory-scoping-and-namespaces-412">Memory Scoping and Namespaces</a></li>
+<li class="toc-level-1"><a href="#memory-policies-write-read-update-forget-431" data-toc-id="memory-policies-write-read-update-forget-431">Memory Policies: Write, Read, Update, Forget</a></li>
+<li class="toc-level-2"><a href="#the-memory-lifecycle-433" data-toc-id="the-memory-lifecycle-433">The Memory Lifecycle</a></li>
+<li class="toc-level-2"><a href="#write-policy-what-is-worth-remembering-453" data-toc-id="write-policy-what-is-worth-remembering-453">Write Policy: What Is Worth Remembering</a></li>
+<li class="toc-level-2"><a href="#consolidation-and-conflict-resolution-479" data-toc-id="consolidation-and-conflict-resolution-479">Consolidation and Conflict Resolution</a></li>
+<li class="toc-level-2"><a href="#read-policy-when-and-what-to-retrieve-520" data-toc-id="read-policy-when-and-what-to-retrieve-520">Read Policy: When and What to Retrieve</a></li>
+<li class="toc-level-2"><a href="#update-and-reinforcement-545" data-toc-id="update-and-reinforcement-545">Update and Reinforcement</a></li>
+<li class="toc-level-2"><a href="#forget-policy-551" data-toc-id="forget-policy-551">Forget Policy</a></li>
+<li class="toc-level-1"><a href="#compaction-and-summarization-564" data-toc-id="compaction-and-summarization-564">Compaction and Summarization</a></li>
+<li class="toc-level-2"><a href="#why-compaction-exists-566" data-toc-id="why-compaction-exists-566">Why Compaction Exists</a></li>
+<li class="toc-level-2"><a href="#compaction-strategies-570" data-toc-id="compaction-strategies-570">Compaction Strategies</a></li>
+<li class="toc-level-2"><a href="#what-a-good-compaction-summary-preserves-581" data-toc-id="what-a-good-compaction-summary-preserves-581">What a Good Compaction Summary Preserves</a></li>
+<li class="toc-level-2"><a href="#trigger-policies-601" data-toc-id="trigger-policies-601">Trigger Policies</a></li>
+<li class="toc-level-2"><a href="#summarization-for-memory-vs-compaction-624" data-toc-id="summarization-for-memory-vs-compaction-624">Summarization for Memory vs Compaction</a></li>
+<li class="toc-level-1"><a href="#prompt-caching-and-kv-cache-mechanics-633" data-toc-id="prompt-caching-and-kv-cache-mechanics-633">Prompt Caching and KV-Cache Mechanics</a></li>
+<li class="toc-level-2"><a href="#what-is-being-cached-635" data-toc-id="what-is-being-cached-635">What Is Being Cached</a></li>
+<li class="toc-level-2"><a href="#prefix-matching-semantics-653" data-toc-id="prefix-matching-semantics-653">Prefix Matching Semantics</a></li>
+<li class="toc-level-2"><a href="#provider-models-as-of-late-2026-verify-current-docs-661" data-toc-id="provider-models-as-of-late-2026-verify-current-docs-661">Provider Models (as of late 2026; verify current docs)</a></li>
+<li class="toc-level-2"><a href="#cache-friendly-prompt-layout-694" data-toc-id="cache-friendly-prompt-layout-694">Cache-Friendly Prompt Layout</a></li>
+<li class="toc-level-2"><a href="#cache-economics-725" data-toc-id="cache-economics-725">Cache Economics</a></li>
+<li class="toc-level-2"><a href="#kv-cache-aware-agent-design-741" data-toc-id="kv-cache-aware-agent-design-741">KV-Cache-Aware Agent Design</a></li>
+<li class="toc-level-1"><a href="#rag-fundamentals-749" data-toc-id="rag-fundamentals-749">RAG Fundamentals</a></li>
+<li class="toc-level-2"><a href="#the-retrieval-problem-751" data-toc-id="the-retrieval-problem-751">The Retrieval Problem</a></li>
+<li class="toc-level-2"><a href="#parsing-the-unglamorous-foundation-767" data-toc-id="parsing-the-unglamorous-foundation-767">Parsing: The Unglamorous Foundation</a></li>
+<li class="toc-level-2"><a href="#chunking-776" data-toc-id="chunking-776">Chunking</a></li>
+<li class="toc-level-2"><a href="#embeddings-810" data-toc-id="embeddings-810">Embeddings</a></li>
+<li class="toc-level-2"><a href="#approximate-nearest-neighbor-indexes-823" data-toc-id="approximate-nearest-neighbor-indexes-823">Approximate Nearest Neighbor Indexes</a></li>
+<li class="toc-level-1"><a href="#further-reading-official-resources-877" data-toc-id="further-reading-official-resources-877">Further Reading &amp; Official Resources</a></li>
 </ul></nav>
 
         </aside>
     </main>
 
-    <!-- KaTeX Scripts (deferred, lazy per-element rendering) -->
+    <!-- Lightbox Modal -->
+    <div id="imgLightbox" class="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
+        <img id="lightboxImg" src="" alt="">
+        <div id="lightboxCaption"></div>
+    </div>
+
+    <!-- Quick-Jump Modal -->
+    <div id="quickJumpModal" class="qk-modal" onclick="if(event.target===this)closeQuickJump()">
+        <div class="qk-panel">
+            <div class="qk-input-wrap">
+                <span>🔍</span>
+                <input type="text" id="qkInput" placeholder="Jump to any volume or heading on this page..." oninput="renderQuickJump()">
+                <span class="kbd-hint">ESC</span>
+            </div>
+            <div class="qk-results" id="qkResults"></div>
+        </div>
+    </div>
+
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-    <!-- Prism Syntax Highlighting (deferred + manual lazy highlighting) -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
@@ -1798,7 +2177,26 @@ at layer 0 do a beam search of width ef_search.</code></pre></div>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
 
     <script>
+        const CURRENT_DOC_ID = "03_Memory_Context_Engineering_and_Agentic_RAG";
+        const PAGE_HEADINGS = [{"id":"context-window-economics-and-failure-modes-4","title":"Context Window Economics and Failure Modes"},{"id":"why-context-is-the-scarcest-resource-in-an-agent-6","title":"Why Context Is the Scarcest Resource in an Agent"},{"id":"the-cost-model-16","title":"The Cost Model"},{"id":"reasoning-tokens-change-the-budget-45","title":"Reasoning Tokens Change the Budget"},{"id":"context-rot-and-lost-in-the-middle-52","title":"Context Rot and Lost-in-the-Middle"},{"id":"effective-context-vs-advertised-context-83","title":"Effective Context vs Advertised Context"},{"id":"where-to-put-what-position-heuristics-93","title":"Where to Put What: Position Heuristics"},{"id":"context-engineering-strategies-write-select-compress-isolate-107","title":"Context Engineering Strategies: Write, Select, Compress, Isolate"},{"id":"the-four-strategy-framework-109","title":"The Four-Strategy Framework"},{"id":"write-externalizing-state-122","title":"Write: Externalizing State"},{"id":"select-pulling-the-right-tokens-in-157","title":"Select: Pulling the Right Tokens In"},{"id":"compress-fewer-tokens-same-signal-169","title":"Compress: Fewer Tokens, Same Signal"},{"id":"isolate-separate-windows-for-separate-concerns-179","title":"Isolate: Separate Windows for Separate Concerns"},{"id":"putting-it-together-a-context-assembly-pipeline-201","title":"Putting It Together: A Context Assembly Pipeline"},{"id":"agent-memory-architecture-255","title":"Agent Memory Architecture"},{"id":"taxonomy-of-memory-257","title":"Taxonomy of Memory"},{"id":"working-memory-and-scratchpads-273","title":"Working Memory and Scratchpads"},{"id":"long-term-memory-episodic-302","title":"Long-Term Memory: Episodic"},{"id":"long-term-memory-semantic-339","title":"Long-Term Memory: Semantic"},{"id":"long-term-memory-procedural-351","title":"Long-Term Memory: Procedural"},{"id":"memgpt-letta-style-hierarchical-memory-362","title":"MemGPT / Letta-Style Hierarchical Memory"},{"id":"memory-scoping-and-namespaces-412","title":"Memory Scoping and Namespaces"},{"id":"memory-policies-write-read-update-forget-431","title":"Memory Policies: Write, Read, Update, Forget"},{"id":"the-memory-lifecycle-433","title":"The Memory Lifecycle"},{"id":"write-policy-what-is-worth-remembering-453","title":"Write Policy: What Is Worth Remembering"},{"id":"consolidation-and-conflict-resolution-479","title":"Consolidation and Conflict Resolution"},{"id":"read-policy-when-and-what-to-retrieve-520","title":"Read Policy: When and What to Retrieve"},{"id":"update-and-reinforcement-545","title":"Update and Reinforcement"},{"id":"forget-policy-551","title":"Forget Policy"},{"id":"compaction-and-summarization-564","title":"Compaction and Summarization"},{"id":"why-compaction-exists-566","title":"Why Compaction Exists"},{"id":"compaction-strategies-570","title":"Compaction Strategies"},{"id":"what-a-good-compaction-summary-preserves-581","title":"What a Good Compaction Summary Preserves"},{"id":"trigger-policies-601","title":"Trigger Policies"},{"id":"summarization-for-memory-vs-compaction-624","title":"Summarization for Memory vs Compaction"},{"id":"prompt-caching-and-kv-cache-mechanics-633","title":"Prompt Caching and KV-Cache Mechanics"},{"id":"what-is-being-cached-635","title":"What Is Being Cached"},{"id":"prefix-matching-semantics-653","title":"Prefix Matching Semantics"},{"id":"provider-models-as-of-late-2026-verify-current-docs-661","title":"Provider Models (as of late 2026; verify current docs)"},{"id":"cache-friendly-prompt-layout-694","title":"Cache-Friendly Prompt Layout"},{"id":"cache-economics-725","title":"Cache Economics"},{"id":"kv-cache-aware-agent-design-741","title":"KV-Cache-Aware Agent Design"},{"id":"rag-fundamentals-749","title":"RAG Fundamentals"},{"id":"the-retrieval-problem-751","title":"The Retrieval Problem"},{"id":"parsing-the-unglamorous-foundation-767","title":"Parsing: The Unglamorous Foundation"},{"id":"chunking-776","title":"Chunking"},{"id":"embeddings-810","title":"Embeddings"},{"id":"approximate-nearest-neighbor-indexes-823","title":"Approximate Nearest Neighbor Indexes"},{"id":"further-reading-official-resources-877","title":"Further Reading & Official Resources"}];
+        const ALL_VOLUMES = [
+            { title: "Home Portal Dashboard", url: "../index.html", tag: "Portal" },
+            { title: "00. Market Analysis & Syllabus", url: "00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html", tag: "Volume" },
+            { title: "01. Foundations & Architectures", url: "01_Agent_Foundations_and_Cognitive_Architectures.html", tag: "Volume" },
+            { title: "02. Tool Use, MCP & Protocols", url: "02_Tool_Use_Function_Calling_and_Protocols.html", tag: "Volume" },
+            { title: "03. Memory & Agentic RAG", url: "03_Memory_Context_Engineering_and_Agentic_RAG.html", tag: "Volume" },
+            { title: "04. Multi-Agent Orchestration", url: "04_Multi_Agent_Systems_and_Orchestration.html", tag: "Volume" },
+            { title: "05. Evals & Observability", url: "05_Evaluation_Observability_and_Reliability.html", tag: "Volume" },
+            { title: "06. Security & Governance", url: "06_Security_Guardrails_and_Enterprise_Governance.html", tag: "Volume" },
+            { title: "07. Production & LLMOps", url: "07_Production_Architecture_Deployment_and_LLMOps.html", tag: "Volume" },
+            { title: "08. System Design Case Studies", url: "08_System_Design_Blueprints_and_Case_Studies.html", tag: "Volume" },
+            { title: "09. Hard Question Bank (120 Qs)", url: "09_Agentic_AI_Hard_Question_Bank_and_Solutions.html", tag: "Volume" }
+        ];
+
         document.addEventListener("DOMContentLoaded", function() {
+            syncProgressUI();
+
+            // Lazy KaTeX & Prism rendering via IntersectionObserver
             const katexOpts = {
                 delimiters: [
                     {left: '', right: '', display: true},
@@ -1808,84 +2206,191 @@ at layer 0 do a beam search of width ef_search.</code></pre></div>
                 ],
                 throwOnError: false
             };
-
-            function renderMathEl(el) {
-                if (el.dataset.mathDone || typeof renderMathInElement === 'undefined') return;
-                el.dataset.mathDone = '1';
-                renderMathInElement(el, katexOpts);
-            }
-
-            function highlightCodeEl(el) {
-                if (el.dataset.prismDone || typeof Prism === 'undefined') return;
-                if (el.classList.contains('language-text')) return;
-                el.dataset.prismDone = '1';
-                Prism.highlightElement(el);
-            }
-
             const mathEls = document.querySelectorAll('.math-block, .math-display, .math-inline');
             const codeEls = document.querySelectorAll('pre code[class*="language-"]');
 
             if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries, obs) => {
+                const lazyObs = new IntersectionObserver((entries, obs) => {
                     entries.forEach(entry => {
                         if (!entry.isIntersecting) return;
                         const el = entry.target;
                         if (el.tagName === 'CODE') {
-                            highlightCodeEl(el);
+                            if (!el.dataset.prismDone && typeof Prism !== 'undefined' && !el.classList.contains('language-text')) {
+                                el.dataset.prismDone = '1';
+                                Prism.highlightElement(el);
+                            }
                         } else {
-                            renderMathEl(el);
+                            if (!el.dataset.mathDone && typeof renderMathInElement !== 'undefined') {
+                                el.dataset.mathDone = '1';
+                                renderMathInElement(el, katexOpts);
+                            }
                         }
                         obs.unobserve(el);
                     });
                 }, { rootMargin: '500px 0px' });
 
-                mathEls.forEach(el => observer.observe(el));
-                codeEls.forEach(el => {
-                    if (!el.classList.contains('language-text')) observer.observe(el);
-                });
-            } else {
-                mathEls.forEach(renderMathEl);
-                codeEls.forEach(highlightCodeEl);
+                mathEls.forEach(el => lazyObs.observe(el));
+                codeEls.forEach(el => { if (!el.classList.contains('language-text')) lazyObs.observe(el); });
+
+                // Scroll-Spy for Right-Rail TOC
+                const tocLinks = document.querySelectorAll('.toc-list a[data-toc-id]');
+                const tocMap = {};
+                tocLinks.forEach(a => { tocMap[a.dataset.tocId] = a; });
+                const spyObs = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            tocLinks.forEach(l => l.classList.remove('toc-active'));
+                            const active = tocMap[entry.target.id];
+                            if (active) active.classList.add('toc-active');
+                        }
+                    });
+                }, { rootMargin: '-80px 0px -75% 0px' });
+                document.querySelectorAll('.doc-h1, .doc-h2').forEach(h => spyObs.observe(h));
             }
+
+            // Reading Progress Bar (rAF throttled)
+            const progBar = document.getElementById('readingProgress');
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        const docH = document.documentElement.scrollHeight - window.innerHeight;
+                        const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+                        progBar.style.transform = 'scaleX(' + pct + ')';
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }, { passive: true });
         });
 
-        // Copy Code Functionality
+        // Progress Tracker
+        function getCompletedSet() {
+            try { return new Set(JSON.parse(localStorage.getItem('agentic_study_progress') || '[]')); }
+            catch { return new Set(); }
+        }
+        function toggleModuleComplete() {
+            const done = getCompletedSet();
+            if (done.has(CURRENT_DOC_ID)) done.delete(CURRENT_DOC_ID);
+            else done.add(CURRENT_DOC_ID);
+            localStorage.setItem('agentic_study_progress', JSON.stringify([...done]));
+            syncProgressUI();
+        }
+        function syncProgressUI() {
+            const done = getCompletedSet();
+            const btn = document.getElementById('markCompleteBtn');
+            if (btn) {
+                if (done.has(CURRENT_DOC_ID)) {
+                    btn.classList.add('is-done');
+                    btn.textContent = '✓ Completed';
+                } else {
+                    btn.classList.remove('is-done');
+                    btn.textContent = '○ Mark Complete';
+                }
+            }
+            document.querySelectorAll('#volumeNavList li[data-doc-id]').forEach(li => {
+                li.classList.toggle('completed', done.has(li.dataset.docId));
+            });
+            const txt = document.getElementById('sidebarProgressText');
+            if (txt) txt.textContent = done.size + '/10 Done';
+        }
+
+        // Mobile Drawer
+        function toggleMobileMenu() {
+            document.getElementById('mainSidebar').classList.toggle('open');
+            document.getElementById('sidebarBackdrop').classList.toggle('open');
+        }
+
+        // Lightbox
+        function openLightbox(img) {
+            document.getElementById('lightboxImg').src = img.src;
+            document.getElementById('lightboxCaption').textContent = img.alt || '';
+            document.getElementById('imgLightbox').classList.add('open');
+        }
+        function closeLightbox() {
+            document.getElementById('imgLightbox').classList.remove('open');
+        }
+
+        // Quick-Jump Modal
+        function openQuickJump() {
+            const modal = document.getElementById('quickJumpModal');
+            modal.classList.add('open');
+            const inp = document.getElementById('qkInput');
+            inp.value = '';
+            renderQuickJump();
+            setTimeout(() => inp.focus(), 40);
+        }
+        function closeQuickJump() {
+            document.getElementById('quickJumpModal').classList.remove('open');
+        }
+        function renderQuickJump() {
+            const q = document.getElementById('qkInput').value.toLowerCase().trim();
+            const resEl = document.getElementById('qkResults');
+            const items = [];
+            PAGE_HEADINGS.forEach(h => {
+                if (!q || h.title.toLowerCase().includes(q)) items.push({ title: h.title, url: '#' + h.id, tag: 'On This Page' });
+            });
+            ALL_VOLUMES.forEach(v => {
+                if (!q || v.title.toLowerCase().includes(q)) items.push(v);
+            });
+            resEl.innerHTML = items.slice(0, 25).map(it =>
+                '<a class="qk-item" href="' + it.url + '" onclick="closeQuickJump()"><span>' + it.title.replace(/</g,'&lt;') + '</span><span class="qk-item-tag">' + it.tag + '</span></a>'
+            ).join('') || '<div class="qk-item"><span>No matches found</span></div>';
+        }
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickJump(); }
+            else if (e.key === 'Escape') { closeQuickJump(); closeLightbox(); }
+        });
+
+        // Copy Code
         function copyCode(button) {
             const pre = button.parentElement.nextElementSibling;
             const code = pre.querySelector('code').innerText;
             navigator.clipboard.writeText(code).then(() => {
-                const originalText = button.innerText;
+                const orig = button.innerText;
                 button.innerText = 'Copied!';
                 button.style.background = '#10b981';
                 button.style.color = '#fff';
-                setTimeout(() => {
-                    button.innerText = originalText;
-                    button.style.background = '';
-                    button.style.color = '';
-                }, 2000);
+                setTimeout(() => { button.innerText = orig; button.style.background = ''; button.style.color = ''; }, 1800);
             });
         }
 
-        // Filter Nav Links in Sidebar
+        // Sidebar Filter
         function filterNav() {
-            const input = document.getElementById('searchInput');
-            const filter = input.value.toLowerCase();
-            const lis = document.querySelectorAll('.nav-links li');
-            lis.forEach(li => {
-                const text = li.innerText.toLowerCase();
-                if (text.includes(filter)) {
-                    li.style.display = '';
-                } else {
-                    li.style.display = 'none';
-                }
+            const filter = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#volumeNavList li').forEach(li => {
+                li.style.display = li.innerText.toLowerCase().includes(filter) ? '' : 'none';
             });
         }
 
-        // Theme Toggle (Dark/Light)
+        // Vol 09 Quiz Mode & Question Filter
+        function toggleQuizMode() {
+            document.body.classList.toggle('quiz-mode-on');
+            const btn = document.getElementById('quizModeBtn');
+            const isOn = document.body.classList.contains('quiz-mode-on');
+            btn.classList.toggle('active', isOn);
+            btn.textContent = isOn ? '🎯 Quiz Mode: ON (Answers Hidden)' : '🎯 Quiz Mode: OFF (Show All Answers)';
+        }
+        function toggleQuizAnswer(btn) {
+            const wrap = btn.parentElement;
+            const revealed = wrap.classList.toggle('revealed');
+            btn.textContent = revealed ? '🙈 Hide Model Answer' : '👁️ Reveal Staff-Level Model Answer';
+        }
+        function filterQuestions() {
+            const q = document.getElementById('quizSearchInput').value.toLowerCase().trim();
+            let shown = 0;
+            document.querySelectorAll('.question-card').forEach(card => {
+                const match = !q || card.innerText.toLowerCase().includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) shown++;
+            });
+            document.getElementById('quizCountBadge').textContent = shown + ' Questions Shown';
+        }
+
+        // Theme Toggle
         function toggleTheme() {
             document.body.classList.toggle('light-theme');
-            const isLight = document.body.classList.contains('light-theme');
-            localStorage.setItem('agentic_study_theme', isLight ? 'light' : 'dark');
+            localStorage.setItem('agentic_study_theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
         }
         if (localStorage.getItem('agentic_study_theme') === 'light') {
             document.body.classList.add('light-theme');

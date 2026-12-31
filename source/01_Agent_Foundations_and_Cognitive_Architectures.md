@@ -1,5 +1,7 @@
 [TOC]
 
+![Agent Cognitive Loop: ReAct, Plan-and-Execute, Reflection and Test-Time Reasoning](../assets/vol01-cognitive-loop.jpg)
+
 # 1. What Makes a System Agentic
 
 ## 1.1 A First-Principles Definition
@@ -868,4 +870,15 @@ Provider mechanics (verify against current docs):
 | External verifiers (tests, validators) | Essential | Essential |
 
 The general lesson, consistent with Sutton's "bitter lesson": scaffolds that substitute for model capability decay as models improve; scaffolds that add **information** (tools, retrieval, verifiers, environment feedback) or **control** (budgets, permissions, approvals) remain valuable. Design accordingly, and re-evaluate your scaffolds with every model upgrade.
+
+---
+
+# 7. Further Reading & Official Resources
+
+| Resource | Authors / Org | Core Contribution | Link |
+|---|---|---|---|
+| **Building Effective Agents** | Anthropic Engineering | Taxonomy of workflows vs. autonomous agents and minimal scaffolding | [anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents) |
+| **ReAct: Synergizing Reasoning and Acting** | Yao et al. (2022) | Interleaving chain-of-thought reasoning traces with tool actions | [arxiv.org/abs/2210.03629](https://arxiv.org/abs/2210.03629) |
+| **Reflexion: Verbal Reinforcement Learning** | Shinn et al. (2023) | Episodic self-reflection memory without weight updates | [arxiv.org/abs/2303.11366](https://arxiv.org/abs/2303.11366) |
+| **DeepSeek-R1: Incentivizing Reasoning via RL** | DeepSeek-AI (2025) | Test-time compute scaling and RLVR/GRPO reasoning emergent behavior | [arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948) |
 

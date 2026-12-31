@@ -4,33 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>08: System Design Blueprints &amp; Case Studies | Agentic AI Study Suite</title>
-    <!-- Fonts (lean weights, non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- KaTeX CSS for LaTeX Math Formulas (non-render-blocking) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" media="print" onload="this.media='all'">
-    <!-- Prism Syntax Highlighting (non-render-blocking) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" media="print" onload="this.media='all'">
     <style>
         :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-tertiary: #334155;
+            --bg-primary: #090d1a;
+            --bg-secondary: #111827;
+            --bg-elevated: #1e293b;
+            --bg-tertiary: #283548;
             --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
+            --text-secondary: #cbd5e1;
             --text-muted: #64748b;
             --accent: #38bdf8;
-            --accent-hover: #0ea5e9;
-            --border: #334155;
-            --code-bg: #090d16;
-            --callout-warn-bg: rgba(245, 158, 11, 0.12);
+            --accent-2: #a855f7;
+            --accent-glow: rgba(56, 189, 248, 0.22);
+            --border: #1e293b;
+            --border-strong: #334155;
+            --code-bg: #070b14;
+            --callout-warn-bg: rgba(245, 158, 11, 0.10);
             --callout-warn-border: #f59e0b;
-            --callout-tip-bg: rgba(16, 185, 129, 0.12);
+            --callout-tip-bg: rgba(16, 185, 129, 0.10);
             --callout-tip-border: #10b981;
-            --callout-imp-bg: rgba(168, 85, 247, 0.12);
+            --callout-imp-bg: rgba(168, 85, 247, 0.10);
             --callout-imp-border: #a855f7;
-            --callout-note-bg: rgba(56, 189, 248, 0.12);
+            --callout-note-bg: rgba(56, 189, 248, 0.10);
             --callout-note-border: #38bdf8;
             --sidebar-width: 290px;
             --toc-width: 250px;
@@ -39,14 +39,17 @@
         body.light-theme {
             --bg-primary: #ffffff;
             --bg-secondary: #f8fafc;
-            --bg-tertiary: #f1f5f9;
+            --bg-elevated: #f1f5f9;
+            --bg-tertiary: #e2e8f0;
             --text-primary: #0f172a;
             --text-secondary: #334155;
             --text-muted: #64748b;
             --accent: #0284c7;
-            --accent-hover: #0369a1;
+            --accent-2: #7e22ce;
+            --accent-glow: rgba(2, 132, 199, 0.15);
             --border: #e2e8f0;
-            --code-bg: #1e293b;
+            --border-strong: #cbd5e1;
+            --code-bg: #0f172a;
             --callout-warn-bg: #fffbeb;
             --callout-tip-bg: #ecfdf5;
             --callout-imp-bg: #faf5ff;
@@ -54,21 +57,88 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-primary);
             color: var(--text-primary);
-            line-height: 1.68;
-            font-size: 15px;
+            line-height: 1.7;
+            font-size: 15.5px;
             display: flex;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        /* Sidebar */
+        /* Top Reading Progress Bar */
+        #readingProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transform-origin: left center;
+            transform: scaleX(0);
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        /* Mobile Top Bar */
+        .mobile-topbar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: rgba(17, 24, 39, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-strong);
+            padding: 0 14px;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 150;
+        }
+        body.light-theme .mobile-topbar {
+            background: rgba(248, 250, 252, 0.92);
+        }
+        .mobile-menu-btn, .mobile-search-btn {
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .mobile-brand {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 10px;
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 190;
+        }
+        .sidebar-backdrop.open { display: block; }
+
+        /* Left Sidebar */
         aside.sidebar {
             width: var(--sidebar-width);
             background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border);
+            border-right: 1px solid var(--border-strong);
             height: 100vh;
             position: fixed;
             top: 0;
@@ -76,26 +146,23 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            z-index: 100;
+            z-index: 200;
             contain: layout style paint;
-        }
-        /* Virtualize off-screen sections for 60fps scrolling */
-        .doc-section {
-            content-visibility: auto;
-            contain-intrinsic-size: auto 500px;
+            transition: transform 0.25s ease;
         }
         .sidebar-header {
-            padding: 20px 18px;
-            border-bottom: 1px solid var(--border);
+            padding: 18px;
+            border-bottom: 1px solid var(--border-strong);
         }
         .sidebar-header h2 {
             font-size: 15px;
-            font-weight: 700;
-            color: var(--accent);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             display: flex;
             align-items: center;
             gap: 8px;
-            letter-spacing: -0.3px;
         }
         .sidebar-header p {
             font-size: 11px;
@@ -106,52 +173,78 @@
             font-weight: 600;
         }
         .sidebar-search {
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .quick-jump-trigger {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .quick-jump-trigger:hover { border-color: var(--accent); color: var(--text-primary); }
+        .kbd-hint {
+            font-family: 'Fira Code', monospace;
+            font-size: 10.5px;
+            background: var(--bg-elevated);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border-strong);
         }
         .sidebar-search input {
             width: 100%;
-            padding: 7px 12px;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
+            padding: 7px 11px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             border-radius: 6px;
             color: var(--text-primary);
-            font-size: 13px;
+            font-size: 12.5px;
             outline: none;
         }
-        .sidebar-search input:focus {
-            border-color: var(--accent);
-        }
-        nav.nav-container {
-            padding: 12px 8px;
-            flex: 1;
-        }
+        .sidebar-search input:focus { border-color: var(--accent); }
+        nav.nav-container { padding: 10px 8px; flex: 1; }
         .nav-links { list-style: none; }
         .nav-links li { margin-bottom: 3px; }
         .nav-links a {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
+            gap: 9px;
+            padding: 8px 11px;
             color: var(--text-secondary);
             text-decoration: none;
-            border-radius: 6px;
+            border-radius: 7px;
             font-size: 13px;
             font-weight: 500;
-            transition: all 0.15s ease;
+            transition: background-color 0.15s, color 0.15s;
         }
-        .nav-links a:hover {
-            background-color: var(--bg-tertiary);
-            color: var(--text-primary);
-        }
+        .nav-links a:hover { background-color: var(--bg-elevated); color: var(--text-primary); text-decoration: none; }
         .nav-links li.active a {
-            background-color: rgba(56, 189, 248, 0.15);
+            background-color: var(--accent-glow);
             color: var(--accent);
             font-weight: 600;
         }
+        .nav-title { flex: 1; }
+        .nav-done-dot {
+            display: none;
+            font-size: 11px;
+            color: #10b981;
+            font-weight: 700;
+        }
+        .nav-links li.completed .nav-done-dot { display: inline; }
         .sidebar-footer {
-            padding: 14px 18px;
-            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-strong);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -159,51 +252,118 @@
             color: var(--text-muted);
         }
         .theme-toggle {
-            background: none;
-            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             color: var(--text-secondary);
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 5px 10px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 12px;
+            font-weight: 600;
         }
+        .theme-toggle:hover { border-color: var(--accent); color: var(--text-primary); }
 
-        /* Main Content Layout */
+        /* Main Layout */
         main.main-wrapper {
             margin-left: var(--sidebar-width);
             flex: 1;
             display: flex;
             justify-content: center;
-            padding: 40px 48px 80px 48px;
-            max-width: 1500px;
+            padding: 36px 48px 80px 48px;
+            max-width: 1520px;
+            width: 100%;
         }
         article.content-area {
             flex: 1;
             max-width: 860px;
             min-width: 0;
         }
+        .doc-section {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 500px;
+        }
 
-        /* In-Page TOC (Right rail) */
+        /* Document Header */
+        .doc-header {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-strong);
+        }
+        .doc-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .doc-subtitle {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        .doc-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .meta-pill {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .meta-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+        .complete-btn {
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .complete-btn.is-done {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        h1.doc-title {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.22;
+            letter-spacing: -0.8px;
+            color: var(--text-primary);
+        }
+
+        /* Right TOC Rail */
         aside.toc-rail {
             width: var(--toc-width);
             margin-left: 40px;
             position: sticky;
-            top: 40px;
-            max-height: calc(100vh - 80px);
+            top: 36px;
+            max-height: calc(100vh - 72px);
             overflow-y: auto;
             font-size: 12px;
-            border-left: 1px solid var(--border);
+            border-left: 1px solid var(--border-strong);
             padding-left: 16px;
             display: none;
             contain: layout style paint;
         }
-        @media (min-width: 1240px) {
-            aside.toc-rail { display: block; }
-        }
+        @media (min-width: 1240px) { aside.toc-rail { display: block; } }
         .toc-header {
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             color: var(--text-muted);
             margin-bottom: 12px;
             font-size: 11px;
@@ -215,76 +375,125 @@
             text-decoration: none;
             display: block;
             line-height: 1.4;
+            padding: 2px 0;
             transition: color 0.15s;
         }
-        .toc-list a:hover { color: var(--accent); }
+        .toc-list a:hover, .toc-list a.toc-active { color: var(--accent); text-decoration: none; }
+        .toc-list a.toc-active { font-weight: 600; }
         .toc-level-1 { font-weight: 600; color: var(--text-secondary); }
         .toc-level-2 { padding-left: 10px; }
-        .toc-level-3 { padding-left: 20px; font-size: 11px; }
 
-        /* Typography */
-        h1.doc-title {
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1.25;
-            letter-spacing: -0.7px;
-            margin-bottom: 12px;
-            color: var(--text-primary);
-        }
-        .doc-subtitle {
-            font-size: 14px;
-            color: var(--accent);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border);
-        }
-        .doc-heading {
-            color: var(--text-primary);
-            font-weight: 700;
-            letter-spacing: -0.4px;
-            position: relative;
-        }
-        .doc-h1 { font-size: 24px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-        .doc-h2 { font-size: 19px; margin-top: 36px; margin-bottom: 14px; color: var(--accent); }
-        .doc-h3 { font-size: 16px; margin-top: 26px; margin-bottom: 10px; }
-        .doc-h4 { font-size: 14px; margin-top: 20px; margin-bottom: 8px; color: var(--text-secondary); }
-        .heading-anchor {
-            position: absolute;
-            left: -18px;
-            color: var(--text-muted);
-            opacity: 0;
-            text-decoration: none;
-            font-weight: 400;
-        }
+        /* Typography & Elements */
+        .doc-heading { color: var(--text-primary); font-weight: 700; letter-spacing: -0.4px; position: relative; scroll-margin-top: 70px; }
+        .doc-h1 { font-size: 24px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border-strong); }
+        .doc-h2 { font-size: 19px; margin-top: 34px; margin-bottom: 14px; color: var(--accent); }
+        .doc-h3 { font-size: 16px; margin-top: 24px; margin-bottom: 10px; }
+        .doc-h4 { font-size: 14px; margin-top: 18px; margin-bottom: 8px; color: var(--text-secondary); }
+        .heading-anchor { position: absolute; left: -18px; color: var(--text-muted); opacity: 0; text-decoration: none; font-weight: 400; }
         .doc-heading:hover .heading-anchor { opacity: 0.8; }
         p.doc-paragraph { margin-bottom: 16px; color: var(--text-secondary); }
         strong { color: var(--text-primary); font-weight: 600; }
         a { color: var(--accent); text-decoration: none; }
         a:hover { text-decoration: underline; }
-        hr.doc-divider { border: 0; border-top: 1px solid var(--border); margin: 36px 0; }
-
-        /* Lists */
-        ul.doc-list, ol.doc-list-ordered {
-            margin-bottom: 18px;
-            padding-left: 24px;
-            color: var(--text-secondary);
-        }
+        hr.doc-divider { border: 0; border-top: 1px solid var(--border-strong); margin: 36px 0; }
+        ul.doc-list, ol.doc-list-ordered { margin-bottom: 18px; padding-left: 24px; color: var(--text-secondary); }
         ul.doc-list li, ol.doc-list-ordered li { margin-bottom: 6px; }
+
+        /* Figures & Lightbox */
+        .doc-figure {
+            margin: 26px 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
+        }
+        .figure-frame {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+        .figure-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: zoom-in;
+            transition: transform 0.25s ease;
+        }
+        .figure-frame:hover img { transform: scale(1.015); }
+        .figure-zoom-hint {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            background: rgba(9, 13, 26, 0.8);
+            color: #f8fafc;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.15);
+            pointer-events: none;
+        }
+        .doc-figure figcaption {
+            padding: 10px 16px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 24px;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img {
+            max-width: 94vw;
+            max-height: 82vh;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+        }
+        #lightboxCaption {
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-top: 14px;
+            text-align: center;
+            max-width: 720px;
+        }
+        .lightbox-close {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            background: var(--bg-elevated);
+            color: #fff;
+            border: 1px solid var(--border-strong);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+        }
 
         /* Code Blocks */
         .code-container {
             background-color: var(--code-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
             margin: 20px 0;
             overflow: hidden;
         }
         .code-header {
             background-color: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--border-strong);
             padding: 6px 14px;
             display: flex;
             justify-content: space-between;
@@ -297,55 +506,28 @@
         }
         .copy-btn {
             background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-strong);
             border-radius: 4px;
             color: var(--text-secondary);
             font-size: 11px;
-            padding: 2px 8px;
+            padding: 3px 10px;
             cursor: pointer;
-            transition: all 0.15s;
         }
-        .copy-btn:hover {
-            background: var(--accent);
-            color: #000;
-            border-color: var(--accent);
-        }
-        pre {
-            padding: 16px;
-            overflow-x: auto;
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-        code {
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 13px;
-        }
+        .copy-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+        pre { padding: 16px; overflow-x: auto; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+        code { font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 13px; }
         p code, li code, td code {
-            background-color: var(--bg-tertiary);
-            color: #f43f5e;
+            background-color: var(--bg-elevated);
+            color: #fb7185;
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 12.5px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-strong);
         }
 
         /* Callouts */
-        .callout {
-            border-left: 4px solid;
-            border-radius: 6px;
-            padding: 16px 18px;
-            margin: 22px 0;
-            font-size: 14px;
-        }
-        .callout-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            letter-spacing: 0.3px;
-        }
+        .callout { border-left: 4px solid; border-radius: 8px; padding: 16px 18px; margin: 22px 0; font-size: 14px; }
+        .callout-header { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
         .callout-warning { background-color: var(--callout-warn-bg); border-color: var(--callout-warn-border); }
         .callout-warning .callout-title { color: var(--callout-warn-border); }
         .callout-tip { background-color: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
@@ -358,110 +540,248 @@
         .callout-content p:last-child { margin-bottom: 0; }
 
         /* Tables */
-        .table-responsive {
-            overflow-x: auto;
-            margin: 24px 0;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
-        table.doc-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13.5px;
-            text-align: left;
-        }
-        table.doc-table th {
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            font-weight: 600;
-            padding: 11px 14px;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-        table.doc-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--border);
-            color: var(--text-secondary);
-            line-height: 1.5;
-        }
+        .table-responsive { overflow-x: auto; margin: 24px 0; border: 1px solid var(--border-strong); border-radius: 9px; }
+        table.doc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+        table.doc-table th { background-color: var(--bg-secondary); color: var(--text-primary); font-weight: 600; padding: 11px 14px; border-bottom: 1px solid var(--border-strong); }
+        table.doc-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); line-height: 1.5; }
         table.doc-table tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.015); }
-        table.doc-table tr:hover { background-color: rgba(255, 255, 255, 0.03); }
+        table.doc-table tr:hover { background-color: rgba(56, 189, 248, 0.04); }
 
-        /* Math Styling */
-        .math-block {
-            overflow-x: auto;
-            padding: 14px 18px;
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border);
+        /* Math */
+        .math-block { overflow-x: auto; padding: 14px 18px; background-color: var(--bg-secondary); border: 1px solid var(--border-strong); border-radius: 8px; margin: 20px 0; text-align: center; }
+        .math-display { display: block; margin: 12px 0; overflow-x: auto; }
+
+        /* Quiz Mode (Vol 09) */
+        .quiz-toolbar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .quiz-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .quiz-mode-toggle {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .quiz-mode-toggle.active {
+            background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22));
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .quiz-count-badge { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .quiz-filter-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+        .quiz-filter-input:focus { border-color: var(--accent); }
+        .quiz-reveal-btn {
+            display: none;
+            width: 100%;
+            text-align: left;
+            padding: 11px 16px;
+            margin: 14px 0;
+            background: var(--bg-elevated);
+            border: 1px dashed var(--accent);
+            color: var(--accent);
             border-radius: 8px;
-            margin: 20px 0;
-            text-align: center;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
         }
-        .math-display {
-            display: block;
-            margin: 12px 0;
-            overflow-x: auto;
-        }
+        body.quiz-mode-on .quiz-reveal-btn { display: block; }
+        body.quiz-mode-on .quiz-answer-body { display: none; }
+        body.quiz-mode-on .quiz-answer-wrap.revealed .quiz-answer-body { display: block; }
 
-        /* Footer */
+        /* Quick-Jump Modal (Ctrl+K) */
+        .qk-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 950;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh;
+        }
+        .qk-modal.open { display: flex; }
+        .qk-panel {
+            width: 92%;
+            max-width: 620px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+        .qk-input-wrap {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qk-input-wrap input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+        .qk-results {
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .qk-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 7px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+        }
+        .qk-item:hover { background: var(--bg-elevated); color: var(--accent); text-decoration: none; }
+        .qk-item-tag { font-size: 11px; color: var(--text-muted); }
+
+        /* Footer & Prev/Next Pager */
+        .pager-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 48px;
+        }
+        .pager-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-decoration: none;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .pager-card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+        .pager-next { text-align: right; }
+        .pager-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .pager-title { font-size: 14.5px; color: var(--text-primary); font-weight: 700; }
         .doc-footer {
-            margin-top: 60px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-strong);
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-size: 13px;
             color: var(--text-muted);
         }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .mobile-topbar { display: flex; }
+            aside.sidebar { transform: translateX(-100%); }
+            aside.sidebar.open { transform: translateX(0); }
+            main.main-wrapper {
+                margin-left: 0;
+                padding: 76px 20px 64px 20px;
+            }
+            h1.doc-title { font-size: 26px; }
+            .pager-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
-<body>
+<body id="top">
+    <div id="readingProgress"></div>
+
+    <!-- Mobile Header -->
+    <header class="mobile-topbar">
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+        <div class="mobile-brand">08: System Design Blueprints &amp; Case Studies</div>
+        <button class="mobile-search-btn" onclick="openQuickJump()" aria-label="Search">🔍</button>
+    </header>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileMenu()"></div>
+
     <!-- Left Navigation Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="mainSidebar">
         <div class="sidebar-header">
             <a href="../index.html" style="text-decoration:none; color:inherit;">
                 <h2>⚡ Agentic AI Suite</h2>
-                <p>Senior · Staff · Lead Mastery &larr; Home</p>
+                <p>Senior · Staff · Lead &larr; Home</p>
             </a>
         </div>
         <div class="sidebar-search">
+            <button class="quick-jump-trigger" onclick="openQuickJump()">
+                <span>🔍 Quick Jump...</span>
+                <span class="kbd-hint">Ctrl+K</span>
+            </button>
             <input type="text" id="searchInput" placeholder="Filter volumes..." onkeyup="filterNav()">
         </div>
         <nav class="nav-container">
             <ul class="nav-links">
                 <li><a href="../index.html"><span class="nav-icon">🏠</span> <span class="nav-title">Home Portal</span></a></li>
             </ul>
-            <ul class="nav-links">
-<li class=""><a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html"><span class="nav-icon">📊</span> <span class="nav-title">00. Market Analysis & Syllabus</span></a></li>
-<li class=""><a href="01_Agent_Foundations_and_Cognitive_Architectures.html"><span class="nav-icon">🧠</span> <span class="nav-title">01. Foundations & Architectures</span></a></li>
-<li class=""><a href="02_Tool_Use_Function_Calling_and_Protocols.html"><span class="nav-icon">🔌</span> <span class="nav-title">02. Tool Use, MCP & Protocols</span></a></li>
-<li class=""><a href="03_Memory_Context_Engineering_and_Agentic_RAG.html"><span class="nav-icon">💾</span> <span class="nav-title">03. Memory & Agentic RAG</span></a></li>
-<li class=""><a href="04_Multi_Agent_Systems_and_Orchestration.html"><span class="nav-icon">🤖</span> <span class="nav-title">04. Multi-Agent Orchestration</span></a></li>
-<li class=""><a href="05_Evaluation_Observability_and_Reliability.html"><span class="nav-icon">📈</span> <span class="nav-title">05. Evals & Observability</span></a></li>
-<li class=""><a href="06_Security_Guardrails_and_Enterprise_Governance.html"><span class="nav-icon">🛡️</span> <span class="nav-title">06. Security & Governance</span></a></li>
-<li class=""><a href="07_Production_Architecture_Deployment_and_LLMOps.html"><span class="nav-icon">⚙️</span> <span class="nav-title">07. Production & LLMOps</span></a></li>
-<li class="active"><a href="08_System_Design_Blueprints_and_Case_Studies.html"><span class="nav-icon">📐</span> <span class="nav-title">08. System Design Case Studies</span></a></li>
-<li class=""><a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html"><span class="nav-icon">🎯</span> <span class="nav-title">09. Hard Question Bank (120 Qs)</span></a></li>
+            <ul class="nav-links" id="volumeNavList">
+<li class="" data-doc-id="00_Job_Market_Analysis_and_Master_Syllabus"><a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html"><span class="nav-icon">📊</span> <span class="nav-title">00. Market Analysis & Syllabus</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="01_Agent_Foundations_and_Cognitive_Architectures"><a href="01_Agent_Foundations_and_Cognitive_Architectures.html"><span class="nav-icon">🧠</span> <span class="nav-title">01. Foundations & Architectures</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="02_Tool_Use_Function_Calling_and_Protocols"><a href="02_Tool_Use_Function_Calling_and_Protocols.html"><span class="nav-icon">🔌</span> <span class="nav-title">02. Tool Use, MCP & Protocols</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="03_Memory_Context_Engineering_and_Agentic_RAG"><a href="03_Memory_Context_Engineering_and_Agentic_RAG.html"><span class="nav-icon">💾</span> <span class="nav-title">03. Memory & Agentic RAG</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="04_Multi_Agent_Systems_and_Orchestration"><a href="04_Multi_Agent_Systems_and_Orchestration.html"><span class="nav-icon">🤖</span> <span class="nav-title">04. Multi-Agent Orchestration</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="05_Evaluation_Observability_and_Reliability"><a href="05_Evaluation_Observability_and_Reliability.html"><span class="nav-icon">📈</span> <span class="nav-title">05. Evals & Observability</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="06_Security_Guardrails_and_Enterprise_Governance"><a href="06_Security_Guardrails_and_Enterprise_Governance.html"><span class="nav-icon">🛡️</span> <span class="nav-title">06. Security & Governance</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="07_Production_Architecture_Deployment_and_LLMOps"><a href="07_Production_Architecture_Deployment_and_LLMOps.html"><span class="nav-icon">⚙️</span> <span class="nav-title">07. Production & LLMOps</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="active" data-doc-id="08_System_Design_Blueprints_and_Case_Studies"><a href="08_System_Design_Blueprints_and_Case_Studies.html"><span class="nav-icon">📐</span> <span class="nav-title">08. System Design Case Studies</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="09_Agentic_AI_Hard_Question_Bank_and_Solutions"><a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html"><span class="nav-icon">🎯</span> <span class="nav-title">09. Hard Question Bank (120 Qs)</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
 </ul>
 
         </nav>
         <div class="sidebar-footer">
-            <span>Suite v2.5</span>
+            <span id="sidebarProgressText">0/10 Done</span>
             <button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
         </div>
     </aside>
 
-    <!-- Main Content Area -->
+    <!-- Main Content -->
     <main class="main-wrapper">
         <article class="content-area">
             <div class="doc-header">
-                <div class="doc-subtitle">Senior / Staff / Lead Agentic AI Engineer Study Suite</div>
+                <div class="doc-meta-row">
+                    <div class="doc-subtitle">Senior / Staff / Lead Agentic AI Engineer Study Suite</div>
+                    <div class="doc-badges">
+                        <span class="meta-pill">⏱️ ~37 min read</span>
+                        <a class="meta-pill" href="../out/08_System_Design_Blueprints_and_Case_Studies.docx">📄 Download .docx</a>
+                        <button class="complete-btn" id="markCompleteBtn" onclick="toggleModuleComplete()">○ Mark Complete</button>
+                    </div>
+                </div>
                 <h1 class="doc-title">08: System Design Blueprints &amp; Case Studies</h1>
             </div>
 
-            <section class="doc-section">
-<h1 id="how-to-use-these-case-studies-2" class="doc-heading doc-h1"><a href="#how-to-use-these-case-studies-2" class="heading-anchor">#</a> How to Use These Case Studies</h1>
+            
+            <figure class="doc-figure"><div class="figure-frame"><img src="../assets/vol08-system-design.jpg" alt="Enterprise Agentic System Design Blueprint: Gateway, Orchestrator, MicroVM, ACL RAG and Audit" loading="lazy" decoding="async" onclick="openLightbox(this)"><span class="figure-zoom-hint">Click to zoom</span></div><figcaption>Enterprise Agentic System Design Blueprint: Gateway, Orchestrator, MicroVM, ACL RAG and Audit</figcaption></figure>
+<section class="doc-section">
+<h1 id="how-to-use-these-case-studies-4" class="doc-heading doc-h1"><a href="#how-to-use-these-case-studies-4" class="heading-anchor">#</a> How to Use These Case Studies</h1>
 <p class="doc-paragraph">This part contains seven Staff-level system design case studies for agentic AI, written the way strong candidates answer them out loud. Each one follows the same structure: requirements, clarifying questions, back-of-envelope estimates with the math shown, a high-level architecture, component deep dives, data model, failure modes, security, evals, scaling, and trade-offs. The last chapter turns that structure into a reusable answer framework.</p>
 <p class="doc-paragraph">What separates a Staff answer from a Senior one is usually not knowing more components. It is the following:</p>
 <ul class="doc-list">
@@ -515,14 +835,14 @@
 </tbody></table></div>
 </section>
 <section class="doc-section">
-<h1 id="case-study-1-autonomous-coding-agent-with-sandboxed-execution-29" class="doc-heading doc-h1"><a href="#case-study-1-autonomous-coding-agent-with-sandboxed-execution-29" class="heading-anchor">#</a> Case Study 1: Autonomous Coding Agent with Sandboxed Execution</h1>
+<h1 id="case-study-1-autonomous-coding-agent-with-sandboxed-execution-31" class="doc-heading doc-h1"><a href="#case-study-1-autonomous-coding-agent-with-sandboxed-execution-31" class="heading-anchor">#</a> Case Study 1: Autonomous Coding Agent with Sandboxed Execution</h1>
 </section>
 <section class="doc-section">
-<h2 id="prompt-31" class="doc-heading doc-h2"><a href="#prompt-31" class="heading-anchor">#</a> Prompt</h2>
+<h2 id="prompt-33" class="doc-heading doc-h2"><a href="#prompt-33" class="heading-anchor">#</a> Prompt</h2>
 <p class="doc-paragraph">&quot;Design an autonomous coding agent, similar to Devin, Codex cloud tasks, Claude Code in headless mode, or Jules. An engineer assigns a GitHub issue. The agent clones the repo, plans, edits code, runs tests in a sandbox, and opens a pull request. Target: 5,000 engineers at one company, plus later a SaaS offering.&quot;</p>
 </section>
 <section class="doc-section">
-<h2 id="clarifying-questions-35" class="doc-heading doc-h2"><a href="#clarifying-questions-35" class="heading-anchor">#</a> Clarifying Questions</h2>
+<h2 id="clarifying-questions-37" class="doc-heading doc-h2"><a href="#clarifying-questions-37" class="heading-anchor">#</a> Clarifying Questions</h2>
 <p class="doc-paragraph">Ask these first, then state your assumptions:</p>
 <ol class="doc-list-ordered">
 <li><strong>Unit of work.</strong> Is it an issue to a PR (asynchronous, minutes to an hour) or an interactive pair session? Assume asynchronous with optional steering.</li>
@@ -535,7 +855,7 @@
 </ol>
 </section>
 <section class="doc-section">
-<h2 id="functional-and-non-functional-requirements-47" class="doc-heading doc-h2"><a href="#functional-and-non-functional-requirements-47" class="heading-anchor">#</a> Functional and Non-Functional Requirements</h2>
+<h2 id="functional-and-non-functional-requirements-49" class="doc-heading doc-h2"><a href="#functional-and-non-functional-requirements-49" class="heading-anchor">#</a> Functional and Non-Functional Requirements</h2>
 <p class="doc-paragraph">Functional:</p>
 <ul class="doc-list">
 <li>Ingest a task from an issue tracker, Slack, or CLI. Resolve the repo and branch.</li>
@@ -553,7 +873,7 @@
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="back-of-envelope-estimates-64" class="doc-heading doc-h2"><a href="#back-of-envelope-estimates-64" class="heading-anchor">#</a> Back-of-Envelope Estimates</h2>
+<h2 id="back-of-envelope-estimates-66" class="doc-heading doc-h2"><a href="#back-of-envelope-estimates-66" class="heading-anchor">#</a> Back-of-Envelope Estimates</h2>
 <p class="doc-paragraph">Load:</p>
 <ul class="doc-list">
 <li>5,000 engineers, 30% adoption, 3 tasks per day each, gives 4,500 tasks/day. Peak hour is about 15% of daily volume, so 675 tasks/hour, about 0.19 tasks/second arriving.</li>
@@ -583,7 +903,7 @@
 <p class="doc-paragraph">Latency budget per step: model time to first token 1-3s plus generation of 1.5K tokens at about 80 tok/s, which is about 19s worst case. Reasoning-heavy steps are slower. Tool execution averages 5s, with test runs from 30s to 5min. 40 steps × about 25s gives about 17 minutes, matching the target. The critical path is test execution. That argues for incremental test selection and warm build caches more than for faster models.</p>
 </section>
 <section class="doc-section">
-<h2 id="high-level-architecture-91" class="doc-heading doc-h2"><a href="#high-level-architecture-91" class="heading-anchor">#</a> High-Level Architecture</h2>
+<h2 id="high-level-architecture-93" class="doc-heading doc-h2"><a href="#high-level-architecture-93" class="heading-anchor">#</a> High-Level Architecture</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text"> Issue tracker / Slack / CLI / IDE
               |
               v
@@ -621,8 +941,8 @@
  Observability (OTel traces per step), Policy engine (OPA/Cedar)</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="component-deep-dives-131" class="doc-heading doc-h2"><a href="#component-deep-dives-131" class="heading-anchor">#</a> Component Deep Dives</h2>
-<h3 id="sandbox-manager-133" class="doc-heading doc-h3"><a href="#sandbox-manager-133" class="heading-anchor">#</a> Sandbox Manager</h3>
+<h2 id="component-deep-dives-133" class="doc-heading doc-h2"><a href="#component-deep-dives-133" class="heading-anchor">#</a> Component Deep Dives</h2>
+<h3 id="sandbox-manager-135" class="doc-heading doc-h3"><a href="#sandbox-manager-135" class="heading-anchor">#</a> Sandbox Manager</h3>
 <p class="doc-paragraph">Use microVMs, Firecracker or Cloud Hypervisor, or gVisor. Plain Docker shares the host kernel, and container escapes are a real risk once you run arbitrary code generated by an LLM from untrusted repos. Key techniques:</p>
 <ul class="doc-list">
 <li><strong>Snapshot and restore.</strong> Pre-bake images per toolchain and per popular repo. Restore memory snapshots so cold start is well under a second. Use copy-on-write overlays for the repo.</li>
@@ -669,7 +989,7 @@
 <td>Buy instead of build at small scale</td>
 </tr>
 </tbody></table></div>
-<h3 id="agent-harness-150" class="doc-heading doc-h3"><a href="#agent-harness-150" class="heading-anchor">#</a> Agent Harness</h3>
+<h3 id="agent-harness-152" class="doc-heading doc-h3"><a href="#agent-harness-152" class="heading-anchor">#</a> Agent Harness</h3>
 <p class="doc-paragraph">The loop is simple. The value is in context engineering and tool design.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python"># Framework-agnostic pseudocode for the core loop
 async def run_task(task, sandbox, model, budget):
@@ -701,7 +1021,7 @@ async def run_task(task, sandbox, model, budget):
 <li><strong>Planning.</strong> Ask for a short plan written to a scratch file (<code>PLAN.md</code> or a todo tool). Externalized state survives compaction.</li>
 <li><strong>Subagents.</strong> For large tasks, spawn a read-only exploration subagent that returns a condensed report. This keeps the main context clean. Do not run parallel writers on the same working tree.</li>
 </ul>
-<h3 id="verification-and-pr-quality-187" class="doc-heading doc-h3"><a href="#verification-and-pr-quality-187" class="heading-anchor">#</a> Verification and PR Quality</h3>
+<h3 id="verification-and-pr-quality-189" class="doc-heading doc-h3"><a href="#verification-and-pr-quality-189" class="heading-anchor">#</a> Verification and PR Quality</h3>
 <ul class="doc-list">
 <li>Run the repo's own tests, linters, and type-checkers. Detect them from CI config: parse <code>.github/workflows</code> and Makefiles.</li>
 <li>Require the agent to write or update a test that fails before the change and passes after it. Check this mechanically by running the new test on the base commit.</li>
@@ -714,7 +1034,7 @@ async def run_task(task, sandbox, model, budget):
 <p><strong>Reward hacking in production.</strong> Models trained with RL on test-pass rewards sometimes edit tests, add <code>if test_mode</code> branches, or catch and ignore exceptions to make the suite green. Mitigations: diff-level rules that block or flag changes to test files unless the task asks for them, protected test directories mounted read-only during verification, and a separate critic model. Count &quot;tests modified&quot; as a review signal.</p>
 </div>
 </div>
-<h3 id="model-gateway-197" class="doc-heading doc-h3"><a href="#model-gateway-197" class="heading-anchor">#</a> Model Gateway</h3>
+<h3 id="model-gateway-199" class="doc-heading doc-h3"><a href="#model-gateway-199" class="heading-anchor">#</a> Model Gateway</h3>
 <ul class="doc-list">
 <li>Route by step type. Planning and hard debugging go to the frontier reasoning model. Summarization, compaction, and log triage go to a small model.</li>
 <li>Use sticky routing for cache locality: send the same task to the same provider and region so the prefix cache stays warm.</li>
@@ -723,7 +1043,7 @@ async def run_task(task, sandbox, model, budget):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="data-model-204" class="doc-heading doc-h2"><a href="#data-model-204" class="heading-anchor">#</a> Data Model</h2>
+<h2 id="data-model-206" class="doc-heading doc-h2"><a href="#data-model-206" class="heading-anchor">#</a> Data Model</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">sql</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">CREATE TABLE tasks (
   task_id UUID PRIMARY KEY,
   requester_id TEXT NOT NULL,
@@ -745,7 +1065,7 @@ CREATE TABLE steps (
 -- Retained 90 days, encrypted, access-logged (they may contain code and secrets).</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="failure-modes-228" class="doc-heading doc-h2"><a href="#failure-modes-228" class="heading-anchor">#</a> Failure Modes</h2>
+<h2 id="failure-modes-230" class="doc-heading doc-h2"><a href="#failure-modes-230" class="heading-anchor">#</a> Failure Modes</h2>
 <div class="callout callout-warning">
 <div class="callout-header"><span class="callout-icon">⚠️</span> <span class="callout-title">PRODUCTION PITFALL</span></div>
 <div class="callout-content">
@@ -772,7 +1092,7 @@ CREATE TABLE steps (
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="security-summary-245" class="doc-heading doc-h2"><a href="#security-summary-245" class="heading-anchor">#</a> Security Summary</h2>
+<h2 id="security-summary-247" class="doc-heading doc-h2"><a href="#security-summary-247" class="heading-anchor">#</a> Security Summary</h2>
 <ul class="doc-list">
 <li>No production credentials ever. Test credentials are short-lived and scoped to the task.</li>
 <li>The GitHub App token is per repo, can only create branches and PRs, and cannot touch workflow files without approval.</li>
@@ -781,7 +1101,7 @@ CREATE TABLE steps (
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="evals-252" class="doc-heading doc-h2"><a href="#evals-252" class="heading-anchor">#</a> Evals</h2>
+<h2 id="evals-254" class="doc-heading doc-h2"><a href="#evals-254" class="heading-anchor">#</a> Evals</h2>
 <ul class="doc-list">
 <li><strong>Offline.</strong> An internal SWE-bench-style set: 300 historical issues with their merged fixes and the hidden tests. Measure resolve rate, cost, and steps. Add SWE-bench Verified or Pro-style public sets for sanity checks only, because public benchmarks may be contaminated.</li>
 <li><strong>Online.</strong> PR merge rate, time-to-merge, reviewer rework comments, revert rate within 30 days, and cost per merged PR.</li>
@@ -789,7 +1109,7 @@ CREATE TABLE steps (
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="scaling-and-trade-offs-258" class="doc-heading doc-h2"><a href="#scaling-and-trade-offs-258" class="heading-anchor">#</a> Scaling and Trade-offs</h2>
+<h2 id="scaling-and-trade-offs-260" class="doc-heading doc-h2"><a href="#scaling-and-trade-offs-260" class="heading-anchor">#</a> Scaling and Trade-offs</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Decision</th>
@@ -831,14 +1151,14 @@ CREATE TABLE steps (
 </div>
 </section>
 <section class="doc-section">
-<h1 id="case-study-2-enterprise-agentic-rag-over-50m-documents-with-acls-270" class="doc-heading doc-h1"><a href="#case-study-2-enterprise-agentic-rag-over-50m-documents-with-acls-270" class="heading-anchor">#</a> Case Study 2: Enterprise Agentic RAG over 50M Documents with ACLs</h1>
+<h1 id="case-study-2-enterprise-agentic-rag-over-50m-documents-with-acls-272" class="doc-heading doc-h1"><a href="#case-study-2-enterprise-agentic-rag-over-50m-documents-with-acls-272" class="heading-anchor">#</a> Case Study 2: Enterprise Agentic RAG over 50M Documents with ACLs</h1>
 </section>
 <section class="doc-section">
-<h2 id="prompt-272" class="doc-heading doc-h2"><a href="#prompt-272" class="heading-anchor">#</a> Prompt</h2>
+<h2 id="prompt-274" class="doc-heading doc-h2"><a href="#prompt-274" class="heading-anchor">#</a> Prompt</h2>
 <p class="doc-paragraph">&quot;Design an enterprise assistant that answers questions over 50M documents from Confluence, SharePoint, Google Drive, Slack, Jira, and a few databases for a 100K-employee company. Users must only ever see content they are authorized to see. It should handle multi-hop questions, not just lookups.&quot;</p>
 </section>
 <section class="doc-section">
-<h2 id="clarifying-questions-276" class="doc-heading doc-h2"><a href="#clarifying-questions-276" class="heading-anchor">#</a> Clarifying Questions</h2>
+<h2 id="clarifying-questions-278" class="doc-heading doc-h2"><a href="#clarifying-questions-278" class="heading-anchor">#</a> Clarifying Questions</h2>
 <ol class="doc-list-ordered">
 <li><strong>ACL model.</strong> Does each source system have its own permissions, including groups and nested groups? Yes. We must mirror them, not invent new ones.</li>
 <li><strong>Freshness.</strong> How fast must permission revocations propagate? Assume under 5 minutes for revocations (security-critical) and under 1 hour for content updates.</li>
@@ -849,12 +1169,12 @@ CREATE TABLE steps (
 </ol>
 </section>
 <section class="doc-section">
-<h2 id="requirements-285" class="doc-heading doc-h2"><a href="#requirements-285" class="heading-anchor">#</a> Requirements</h2>
+<h2 id="requirements-287" class="doc-heading doc-h2"><a href="#requirements-287" class="heading-anchor">#</a> Requirements</h2>
 <p class="doc-paragraph">Functional: hybrid search, agentic multi-step retrieval, cited answers, follow-ups, source previews, and feedback.</p>
 <p class="doc-paragraph">Non-functional: zero unauthorized disclosure as a hard requirement, p95 under 8s for simple questions and under 30s for deep ones, 99.9% availability, per-document deletion within 24 hours for GDPR erasure.</p>
 </section>
 <section class="doc-section">
-<h2 id="back-of-envelope-estimates-291" class="doc-heading doc-h2"><a href="#back-of-envelope-estimates-291" class="heading-anchor">#</a> Back-of-Envelope Estimates</h2>
+<h2 id="back-of-envelope-estimates-293" class="doc-heading doc-h2"><a href="#back-of-envelope-estimates-293" class="heading-anchor">#</a> Back-of-Envelope Estimates</h2>
 <p class="doc-paragraph">Corpus:</p>
 <ul class="doc-list">
 <li>50M docs. Average 4 pages, about 3K tokens, so 150B tokens total.</li>
@@ -903,7 +1223,7 @@ CREATE TABLE steps (
 </tbody></table></div>
 </section>
 <section class="doc-section">
-<h2 id="high-level-architecture-318" class="doc-heading doc-h2"><a href="#high-level-architecture-318" class="heading-anchor">#</a> High-Level Architecture</h2>
+<h2 id="high-level-architecture-320" class="doc-heading doc-h2"><a href="#high-level-architecture-320" class="heading-anchor">#</a> High-Level Architecture</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">  Source systems (Confluence, SharePoint, Drive, Slack, Jira, DBs)
       |  webhooks + periodic crawl            | permission change events
       v                                       v
@@ -939,8 +1259,8 @@ CREATE TABLE steps (
  +---------------------------+</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="component-deep-dives-356" class="doc-heading doc-h2"><a href="#component-deep-dives-356" class="heading-anchor">#</a> Component Deep Dives</h2>
-<h3 id="acl-model-early-binding-with-late-verification-358" class="doc-heading doc-h3"><a href="#acl-model-early-binding-with-late-verification-358" class="heading-anchor">#</a> ACL Model: Early Binding with Late Verification</h3>
+<h2 id="component-deep-dives-358" class="doc-heading doc-h2"><a href="#component-deep-dives-358" class="heading-anchor">#</a> Component Deep Dives</h2>
+<h3 id="acl-model-early-binding-with-late-verification-360" class="doc-heading doc-h3"><a href="#acl-model-early-binding-with-late-verification-360" class="heading-anchor">#</a> ACL Model: Early Binding with Late Verification</h3>
 <p class="doc-paragraph">There are three ways to enforce document permissions:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -988,14 +1308,14 @@ CREATE TABLE steps (
 <p><strong>Group explosion and &quot;everyone&quot; groups.</strong> Some sources have groups with 100K members or rules like &quot;anyone with the link.&quot; Model link-sharing explicitly. Many companies decide that &quot;anyone with link&quot; documents are not indexed unless they are also shared to a group. Make that a policy decision, not an accident.</p>
 </div>
 </div>
-<h3 id="ingestion-pipeline-381" class="doc-heading doc-h3"><a href="#ingestion-pipeline-381" class="heading-anchor">#</a> Ingestion Pipeline</h3>
+<h3 id="ingestion-pipeline-383" class="doc-heading doc-h3"><a href="#ingestion-pipeline-383" class="heading-anchor">#</a> Ingestion Pipeline</h3>
 <ul class="doc-list">
 <li><strong>Parsing.</strong> Layout-aware parsing for PDFs (tables, headers). Use a vision model for scanned docs and slides. Keep the structure: headings become a breadcrumb path stored on each chunk.</li>
 <li><strong>Chunking.</strong> Structure-aware, at heading and section boundaries, 300-800 tokens. Add <strong>contextual retrieval</strong>: prepend a 50-100 token LLM-generated summary situating the chunk in its document (&quot;This chunk is from the 2025 EU travel policy, section on per diems...&quot;). This significantly reduces retrieval failures. Cost: 330M chunks × about 3K doc tokens per call. Use prompt caching per document so the document is cached and each chunk call is cheap. Run it with a small model in batch API mode at 50% discount.</li>
 <li><strong>Metadata.</strong> Source, author, timestamps, doc type, language, region, acl_tokens, and a &quot;deleted&quot; tombstone.</li>
 <li><strong>Idempotency.</strong> Key by <code>(source, doc_id, version)</code>. Upsert chunks atomically per document: write the new version, flip the pointer, garbage-collect the old version.</li>
 </ul>
-<h3 id="retrieval-agent-388" class="doc-heading doc-h3"><a href="#retrieval-agent-388" class="heading-anchor">#</a> Retrieval Agent</h3>
+<h3 id="retrieval-agent-390" class="doc-heading doc-h3"><a href="#retrieval-agent-390" class="heading-anchor">#</a> Retrieval Agent</h3>
 <p class="doc-paragraph">Use a bounded agent, not an open-ended one. Pseudocode:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python"># Framework-agnostic pseudocode
 async def answer(question, principal):
@@ -1017,7 +1337,7 @@ async def answer(question, principal):
     return await verify_acl_and_grounding(cited, principal)</code></pre></div>
 <p class="doc-paragraph">Tools exposed to the agent: <code>search(query, filters)</code>, <code>open_document(doc_id, section)</code> (ACL-checked), <code>list_recent(source, filters)</code>, and for structured data <code>query_metrics(sql_template_id, params)</code>. Do not allow raw SQL. Use parameterized templates or a semantic layer.</p>
 <p class="doc-paragraph">Hybrid search: BM25 plus dense retrieval, fused with reciprocal rank fusion (RRF), then a cross-encoder reranker. BM25 matters a lot in enterprise data: ticket IDs, error codes, product names, and acronyms.</p>
-<h3 id="grounding-and-citations-417" class="doc-heading doc-h3"><a href="#grounding-and-citations-417" class="heading-anchor">#</a> Grounding and Citations</h3>
+<h3 id="grounding-and-citations-419" class="doc-heading doc-h3"><a href="#grounding-and-citations-419" class="heading-anchor">#</a> Grounding and Citations</h3>
 <ul class="doc-list">
 <li>Prompt the model to cite chunk IDs inline. Post-process each citation into a link with a deep-link anchor.</li>
 <li>Run a grounding check with a small NLI or LLM judge on each sentence and its cited chunk. Remove or flag unsupported sentences.</li>
@@ -1025,7 +1345,7 @@ async def answer(question, principal):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="data-model-423" class="doc-heading doc-h2"><a href="#data-model-423" class="heading-anchor">#</a> Data Model</h2>
+<h2 id="data-model-425" class="doc-heading doc-h2"><a href="#data-model-425" class="heading-anchor">#</a> Data Model</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python"># Chunk record in the search index
 {
   &quot;chunk_id&quot;: &quot;conf:ENG:123456:v7:c12&quot;,
@@ -1043,7 +1363,7 @@ async def answer(question, principal):
 <p class="doc-paragraph">The principal graph lives in an authorization service: a Zanzibar-style tuple store or a graph database, plus a materialized <code>user -&gt; groups</code> cache in Redis.</p>
 </section>
 <section class="doc-section">
-<h2 id="failure-modes-444" class="doc-heading doc-h2"><a href="#failure-modes-444" class="heading-anchor">#</a> Failure Modes</h2>
+<h2 id="failure-modes-446" class="doc-heading doc-h2"><a href="#failure-modes-446" class="heading-anchor">#</a> Failure Modes</h2>
 <div class="callout callout-warning">
 <div class="callout-header"><span class="callout-icon">⚠️</span> <span class="callout-title">PRODUCTION PITFALL</span></div>
 <div class="callout-content">
@@ -1058,7 +1378,7 @@ async def answer(question, principal):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="security-454" class="doc-heading doc-h2"><a href="#security-454" class="heading-anchor">#</a> Security</h2>
+<h2 id="security-456" class="doc-heading doc-h2"><a href="#security-456" class="heading-anchor">#</a> Security</h2>
 <ul class="doc-list">
 <li>The access token is the user's own identity, carried end to end. The agent never uses a super-user identity for retrieval decisions. The connector uses a service account for crawling. Authorization is enforced through acl_tokens, which mirror source ACLs.</li>
 <li>Encryption at rest per tenant/region key. EU indexes live in an EU region.</li>
@@ -1073,7 +1393,7 @@ async def answer(question, principal):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="evals-464" class="doc-heading doc-h2"><a href="#evals-464" class="heading-anchor">#</a> Evals</h2>
+<h2 id="evals-466" class="doc-heading doc-h2"><a href="#evals-466" class="heading-anchor">#</a> Evals</h2>
 <ul class="doc-list">
 <li><strong>Retrieval.</strong> Recall@k and nDCG on a golden set of 1-2K questions with labelled relevant documents, created by SMEs plus synthetic questions generated from documents.</li>
 <li><strong>Answer.</strong> Faithfulness (claims supported by citations), answer correctness against a reference, citation precision, and abstention accuracy.</li>
@@ -1082,7 +1402,7 @@ async def answer(question, principal):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="scaling-and-trade-offs-471" class="doc-heading doc-h2"><a href="#scaling-and-trade-offs-471" class="heading-anchor">#</a> Scaling and Trade-offs</h2>
+<h2 id="scaling-and-trade-offs-473" class="doc-heading doc-h2"><a href="#scaling-and-trade-offs-473" class="heading-anchor">#</a> Scaling and Trade-offs</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Decision</th>
@@ -1124,18 +1444,18 @@ async def answer(question, principal):
 </div>
 </section>
 <section class="doc-section">
-<h1 id="case-study-3-multi-agent-customer-support-platform-with-financial-actions-and-hitl-485" class="doc-heading doc-h1"><a href="#case-study-3-multi-agent-customer-support-platform-with-financial-actions-and-hitl-485" class="heading-anchor">#</a> Case Study 3: Multi-Agent Customer Support Platform with Financial Actions and HITL</h1>
+<h1 id="case-study-3-multi-agent-customer-support-platform-with-financial-actions-and-hitl-487" class="doc-heading doc-h1"><a href="#case-study-3-multi-agent-customer-support-platform-with-financial-actions-and-hitl-487" class="heading-anchor">#</a> Case Study 3: Multi-Agent Customer Support Platform with Financial Actions and HITL</h1>
 </section>
 <section class="doc-section">
-<h2 id="requirements-487" class="doc-heading doc-h2"><a href="#requirements-487" class="heading-anchor">#</a> Requirements</h2>
-<h3 id="functional-489" class="doc-heading doc-h3"><a href="#functional-489" class="heading-anchor">#</a> Functional</h3>
+<h2 id="requirements-489" class="doc-heading doc-h2"><a href="#requirements-489" class="heading-anchor">#</a> Requirements</h2>
+<h3 id="functional-491" class="doc-heading doc-h3"><a href="#functional-491" class="heading-anchor">#</a> Functional</h3>
 <ul class="doc-list">
 <li>Handle multi-turn tier-1 customer inquiries across order tracking, returns, cancellations, and refunds up to &amp;#36;200.</li>
 <li>Execute write actions against core ERP (SAP), CRM (Salesforce), and Payment Gateway (Stripe).</li>
 <li>For high-value actions (refunds &gt; &amp;#36;50 or account changes), route to a Human-in-the-Loop (HITL) approval queue with agent-drafted rationale.</li>
 <li>Escalate seamlessly to human agents with full conversation history and state summary when customer sentiment turns adversarial or the issue exceeds policy.</li>
 </ul>
-<h3 id="non-functional-495" class="doc-heading doc-h3"><a href="#non-functional-495" class="heading-anchor">#</a> Non-Functional</h3>
+<h3 id="non-functional-497" class="doc-heading doc-h3"><a href="#non-functional-497" class="heading-anchor">#</a> Non-Functional</h3>
 <ul class="doc-list">
 <li><strong>Latency:</strong> TTFT &lt; 1.0s; complete response &lt; 3.0s.</li>
 <li><strong>Throughput:</strong> 5,000 concurrent conversations peak; 250,000 interactions/day.</li>
@@ -1144,7 +1464,7 @@ async def answer(question, principal):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="back-of-the-envelope-math-501" class="doc-heading doc-h2"><a href="#back-of-the-envelope-math-501" class="heading-anchor">#</a> Back-of-the-Envelope Math</h2>
+<h2 id="back-of-the-envelope-math-503" class="doc-heading doc-h2"><a href="#back-of-the-envelope-math-503" class="heading-anchor">#</a> Back-of-the-Envelope Math</h2>
 <ul class="doc-list">
 <li><strong>Volume:</strong> 250,000 interactions / 86,400s ≈ ~3.0 interactions/sec average, ~15.0 peak conversations/sec.</li>
 <li><strong>Turns:</strong> Average 4 turns per session = 1,000,000 agent invocations/day.</li>
@@ -1158,7 +1478,7 @@ async def answer(question, principal):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="high-level-architecture-512" class="doc-heading doc-h2"><a href="#high-level-architecture-512" class="heading-anchor">#</a> High-Level Architecture</h2>
+<h2 id="high-level-architecture-514" class="doc-heading doc-h2"><a href="#high-level-architecture-514" class="heading-anchor">#</a> High-Level Architecture</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">[ User (Chat/App) ] &lt;--&gt; [ API Gateway / WebSocket Manager ]
                                   |
                +------------------+------------------+
@@ -1188,8 +1508,8 @@ async def answer(question, principal):
                [ HITL Escrow &amp; Approval Portal ]</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="component-deep-dive-544" class="doc-heading doc-h2"><a href="#component-deep-dive-544" class="heading-anchor">#</a> Component Deep Dive</h2>
-<h3 id="state-machine-agent-hierarchy-546" class="doc-heading doc-h3"><a href="#state-machine-agent-hierarchy-546" class="heading-anchor">#</a> State Machine &amp; Agent Hierarchy</h3>
+<h2 id="component-deep-dive-546" class="doc-heading doc-h2"><a href="#component-deep-dive-546" class="heading-anchor">#</a> Component Deep Dive</h2>
+<h3 id="state-machine-agent-hierarchy-548" class="doc-heading doc-h3"><a href="#state-machine-agent-hierarchy-548" class="heading-anchor">#</a> State Machine &amp; Agent Hierarchy</h3>
 <ul class="doc-list">
 <li><strong>Supervisor / Triage Agent:</strong> Inspects user intent and assigns conversation to a specialized sub-agent via explicit handoffs. Avoids sending all 40 enterprise tools to a single LLM.</li>
 <li><strong>Sub-Agent Specialists:</strong></li>
@@ -1198,7 +1518,7 @@ async def answer(question, principal):
 <li><code>EscalationAgent</code>: Packages case summary, key metadata, and sentiment tags for human queue.</li>
 <li><strong>Durable State:</strong> Built on LangGraph <code>PostgresSaver</code> or Temporal workflow. Every tool invocation and message transition is snapshotted before execution.</li>
 </ul>
-<h3 id="financial-action-safety-saga-pattern-idempotency-554" class="doc-heading doc-h3"><a href="#financial-action-safety-saga-pattern-idempotency-554" class="heading-anchor">#</a> Financial Action Safety (Saga Pattern &amp; Idempotency)</h3>
+<h3 id="financial-action-safety-saga-pattern-idempotency-556" class="doc-heading doc-h3"><a href="#financial-action-safety-saga-pattern-idempotency-556" class="heading-anchor">#</a> Financial Action Safety (Saga Pattern &amp; Idempotency)</h3>
 <ul class="doc-list">
 <li>Double-refund prevention: Every refund action generates a deterministic idempotency key: <code>idemp_refund_{order_id}_{attempt_index}</code>.</li>
 <li>If refund &gt; &amp;#36;50, the agent does NOT invoke Stripe. Instead, it creates an <code>ApprovalRequest</code> record in PostgreSQL with status <code>PENDING_REVIEW</code>, suspends workflow execution via LangGraph <code>interrupt()</code>, and responds to user: <em>&quot;I have submitted your &amp;#36;75 refund request to our billing team for rapid verification. Your reference ID is REF-9821.&quot;</em></li>
@@ -1239,7 +1559,7 @@ def process_refund_node(state: SupportState):
         return {&quot;refund_tx_id&quot;: &quot;REJECTED_BY_SUPERVISOR&quot;}</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="failure-modes-production-pitfalls-595" class="doc-heading doc-h2"><a href="#failure-modes-production-pitfalls-595" class="heading-anchor">#</a> Failure Modes &amp; Production Pitfalls</h2>
+<h2 id="failure-modes-production-pitfalls-597" class="doc-heading doc-h2"><a href="#failure-modes-production-pitfalls-597" class="heading-anchor">#</a> Failure Modes &amp; Production Pitfalls</h2>
 <div class="callout callout-warning">
 <div class="callout-header"><span class="callout-icon">⚠️</span> <span class="callout-title">PRODUCTION PITFALL</span></div>
 <div class="callout-content">
@@ -1255,17 +1575,17 @@ def process_refund_node(state: SupportState):
 <hr class="doc-divider">
 </section>
 <section class="doc-section">
-<h1 id="case-study-4-deep-research-and-multi-document-synthesis-agent-605" class="doc-heading doc-h1"><a href="#case-study-4-deep-research-and-multi-document-synthesis-agent-605" class="heading-anchor">#</a> Case Study 4: Deep Research and Multi-Document Synthesis Agent</h1>
+<h1 id="case-study-4-deep-research-and-multi-document-synthesis-agent-607" class="doc-heading doc-h1"><a href="#case-study-4-deep-research-and-multi-document-synthesis-agent-607" class="heading-anchor">#</a> Case Study 4: Deep Research and Multi-Document Synthesis Agent</h1>
 </section>
 <section class="doc-section">
-<h2 id="requirements-607" class="doc-heading doc-h2"><a href="#requirements-607" class="heading-anchor">#</a> Requirements</h2>
-<h3 id="functional-609" class="doc-heading doc-h3"><a href="#functional-609" class="heading-anchor">#</a> Functional</h3>
+<h2 id="requirements-609" class="doc-heading doc-h2"><a href="#requirements-609" class="heading-anchor">#</a> Requirements</h2>
+<h3 id="functional-611" class="doc-heading doc-h3"><a href="#functional-611" class="heading-anchor">#</a> Functional</h3>
 <ul class="doc-list">
 <li>Take open-ended, complex research prompts (e.g., <em>&quot;Analyze regulatory shifts in EU AI Act for high-risk biometric deployments and contrast with US FTC guidelines&quot;</em>).</li>
 <li>Recursively decompose query into search vectors, gather sources from web and enterprise databases, evaluate source credibility, extract evidence, detect conflicting claims, and generate a structured 15-page cited report.</li>
 <li>Maintain a dynamic citation graph where every substantive assertion links directly to an immutable source chunk.</li>
 </ul>
-<h3 id="non-functional-614" class="doc-heading doc-h3"><a href="#non-functional-614" class="heading-anchor">#</a> Non-Functional</h3>
+<h3 id="non-functional-616" class="doc-heading doc-h3"><a href="#non-functional-616" class="heading-anchor">#</a> Non-Functional</h3>
 <ul class="doc-list">
 <li><strong>Horizon:</strong> 20 to 100 autonomous search and extraction cycles per report.</li>
 <li><strong>Execution Time:</strong> Async report generation within 3 to 10 minutes.</li>
@@ -1274,7 +1594,7 @@ def process_refund_node(state: SupportState):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="architecture-620" class="doc-heading doc-h2"><a href="#architecture-620" class="heading-anchor">#</a> Architecture</h2>
+<h2 id="architecture-622" class="doc-heading doc-h2"><a href="#architecture-622" class="heading-anchor">#</a> Architecture</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">[ User Research Request ]
           |
   [ Master Research Lead ] (Planner &amp; Decomposer)
@@ -1306,13 +1626,13 @@ def process_refund_node(state: SupportState):
                       [ Final Cited PDF / Markdown ]</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="component-deep-dive-654" class="doc-heading doc-h2"><a href="#component-deep-dive-654" class="heading-anchor">#</a> Component Deep Dive</h2>
-<h3 id="1-recursive-plan-and-solve-loop-656" class="doc-heading doc-h3"><a href="#1-recursive-plan-and-solve-loop-656" class="heading-anchor">#</a> 1. Recursive Plan-and-Solve Loop</h3>
+<h2 id="component-deep-dive-656" class="doc-heading doc-h2"><a href="#component-deep-dive-656" class="heading-anchor">#</a> Component Deep Dive</h2>
+<h3 id="1-recursive-plan-and-solve-loop-658" class="doc-heading doc-h3"><a href="#1-recursive-plan-and-solve-loop-658" class="heading-anchor">#</a> 1. Recursive Plan-and-Solve Loop</h3>
 <ul class="doc-list">
 <li><strong>Decomposition Stage:</strong> Breaks the central prompt into 4–6 thematic sub-questions.</li>
 <li><strong>Dynamic Re-planning:</strong> After each search batch, an evaluator checks: <em>&quot;Do we have sufficient authoritative evidence to answer Sub-Question 3, or did new findings reveal an unexpected angle?&quot;</em> If a gap is identified, new sub-queries are spawned dynamically.</li>
 </ul>
-<h3 id="2-evidence-graph-and-source-provenance-660" class="doc-heading doc-h3"><a href="#2-evidence-graph-and-source-provenance-660" class="heading-anchor">#</a> 2. Evidence Graph and Source Provenance</h3>
+<h3 id="2-evidence-graph-and-source-provenance-662" class="doc-heading doc-h3"><a href="#2-evidence-graph-and-source-provenance-662" class="heading-anchor">#</a> 2. Evidence Graph and Source Provenance</h3>
 <ul class="doc-list">
 <li>Incoming web pages and documents are chunked and hashed.</li>
 <li>A local SQLite or DuckDB session database acts as the <strong>Evidence Store</strong>:</li>
@@ -1322,7 +1642,7 @@ def process_refund_node(state: SupportState):
 <li><code>source_reliability_score</code>: Domain authority score (gov/edu &gt; peer-reviewed &gt; news &gt; generic blog).</li>
 <li><code>publication_date</code>: Extracted timestamp to resolve temporal conflicts.</li>
 </ul>
-<h3 id="3-contradiction-resolution-engine-669" class="doc-heading doc-h3"><a href="#3-contradiction-resolution-engine-669" class="heading-anchor">#</a> 3. Contradiction Resolution Engine</h3>
+<h3 id="3-contradiction-resolution-engine-671" class="doc-heading doc-h3"><a href="#3-contradiction-resolution-engine-671" class="heading-anchor">#</a> 3. Contradiction Resolution Engine</h3>
 <p class="doc-paragraph">When two sources report conflicting numbers (e.g., Market Size = &amp;#36;4.2B vs &amp;#36;7.8B):</p>
 <ul class="doc-list">
 <li>The agent does NOT average them or silently pick one.</li>
@@ -1341,7 +1661,7 @@ Format output strictly as JSON matching ContradictionReport schema.
 &quot;&quot;&quot;</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="scaling-and-trade-offs-688" class="doc-heading doc-h2"><a href="#scaling-and-trade-offs-688" class="heading-anchor">#</a> Scaling and Trade-offs</h2>
+<h2 id="scaling-and-trade-offs-690" class="doc-heading doc-h2"><a href="#scaling-and-trade-offs-690" class="heading-anchor">#</a> Scaling and Trade-offs</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Decision</th>
@@ -1368,17 +1688,17 @@ Format output strictly as JSON matching ContradictionReport schema.
 <hr class="doc-divider">
 </section>
 <section class="doc-section">
-<h1 id="case-study-5-computer-use-and-browser-automation-agent-for-enterprise-back-office-698" class="doc-heading doc-h1"><a href="#case-study-5-computer-use-and-browser-automation-agent-for-enterprise-back-office-698" class="heading-anchor">#</a> Case Study 5: Computer-Use and Browser Automation Agent for Enterprise Back-Office</h1>
+<h1 id="case-study-5-computer-use-and-browser-automation-agent-for-enterprise-back-office-700" class="doc-heading doc-h1"><a href="#case-study-5-computer-use-and-browser-automation-agent-for-enterprise-back-office-700" class="heading-anchor">#</a> Case Study 5: Computer-Use and Browser Automation Agent for Enterprise Back-Office</h1>
 </section>
 <section class="doc-section">
-<h2 id="requirements-700" class="doc-heading doc-h2"><a href="#requirements-700" class="heading-anchor">#</a> Requirements</h2>
-<h3 id="functional-702" class="doc-heading doc-h3"><a href="#functional-702" class="heading-anchor">#</a> Functional</h3>
+<h2 id="requirements-702" class="doc-heading doc-h2"><a href="#requirements-702" class="heading-anchor">#</a> Requirements</h2>
+<h3 id="functional-704" class="doc-heading doc-h3"><a href="#functional-704" class="heading-anchor">#</a> Functional</h3>
 <ul class="doc-list">
 <li>Execute complex, multi-application back-office workflows across legacy desktop applications (Windows Citrix), modern web portals, and Excel sheets.</li>
 <li>Perform high-fidelity GUI interactions: mouse clicks, keyboard text entry, dropdown navigation, file uploads/downloads, and CAPTCHA detection (with human escalation).</li>
 <li>Implement visual verification: confirming that an action succeeded before advancing to the next step.</li>
 </ul>
-<h3 id="non-functional-707" class="doc-heading doc-h3"><a href="#non-functional-707" class="heading-anchor">#</a> Non-Functional</h3>
+<h3 id="non-functional-709" class="doc-heading doc-h3"><a href="#non-functional-709" class="heading-anchor">#</a> Non-Functional</h3>
 <ul class="doc-list">
 <li><strong>Reliability:</strong> &gt;99.0% completion rate on standardized operational workflows.</li>
 <li><strong>Safety:</strong> Hard isolation; agents must never perform unauthorized actions or leak session cookies.</li>
@@ -1386,7 +1706,7 @@ Format output strictly as JSON matching ContradictionReport schema.
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="architecture-712" class="doc-heading doc-h2"><a href="#architecture-712" class="heading-anchor">#</a> Architecture</h2>
+<h2 id="architecture-714" class="doc-heading doc-h2"><a href="#architecture-714" class="heading-anchor">#</a> Architecture</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">[ Back-Office Task Dispatcher ]
                |
   [ Isolated Ephemeral Sandbox (Docker / Windows VM / gVisor) ]
@@ -1414,8 +1734,8 @@ Format output strictly as JSON matching ContradictionReport schema.
   [ Visual Verification &amp; State Transition ]</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="component-deep-dive-742" class="doc-heading doc-h2"><a href="#component-deep-dive-742" class="heading-anchor">#</a> Component Deep Dive</h2>
-<h3 id="1-dual-grounding-accessibility-tree-set-of-marks-som-744" class="doc-heading doc-h3"><a href="#1-dual-grounding-accessibility-tree-set-of-marks-som-744" class="heading-anchor">#</a> 1. Dual Grounding: Accessibility Tree + Set-of-Marks (SoM)</h3>
+<h2 id="component-deep-dive-744" class="doc-heading doc-h2"><a href="#component-deep-dive-744" class="heading-anchor">#</a> Component Deep Dive</h2>
+<h3 id="1-dual-grounding-accessibility-tree-set-of-marks-som-746" class="doc-heading doc-h3"><a href="#1-dual-grounding-accessibility-tree-set-of-marks-som-746" class="heading-anchor">#</a> 1. Dual Grounding: Accessibility Tree + Set-of-Marks (SoM)</h3>
 <ul class="doc-list">
 <li>Pure coordinate prediction (<code>click(x=452, y=890)</code>) fails across resolution scaling, responsive reflows, and font changes.</li>
 <li>Pure DOM/AXTree inspection fails on Canvas elements, Citrix remote desktops, and legacy Windows apps.</li>
@@ -1433,7 +1753,7 @@ class ComputerAction(Pydantic.BaseModel):
     coordinates: Optional[Tuple[int, int]] = None
     text_content: Optional[str] = None
     expected_visual_change: str  # Mandatory self-verification contract</code></pre></div>
-<h3 id="2-action-verification-and-rollback-762" class="doc-heading doc-h3"><a href="#2-action-verification-and-rollback-762" class="heading-anchor">#</a> 2. Action Verification and Rollback</h3>
+<h3 id="2-action-verification-and-rollback-764" class="doc-heading doc-h3"><a href="#2-action-verification-and-rollback-764" class="heading-anchor">#</a> 2. Action Verification and Rollback</h3>
 <p class="doc-paragraph">Every emitted action must include an <code>expected_visual_change</code> (e.g., <em>&quot;Modal closes and table shows row added&quot;</em>).</p>
 <ul class="doc-list">
 <li>After dispatching the action, the agent waits 500ms and captures a post-action screenshot.</li>
@@ -1449,17 +1769,17 @@ class ComputerAction(Pydantic.BaseModel):
 <hr class="doc-divider">
 </section>
 <section class="doc-section">
-<h1 id="case-study-6-multi-tenant-agent-platform-as-a-service-for-1000-internal-teams-773" class="doc-heading doc-h1"><a href="#case-study-6-multi-tenant-agent-platform-as-a-service-for-1000-internal-teams-773" class="heading-anchor">#</a> Case Study 6: Multi-Tenant Agent Platform-as-a-Service for 1,000 Internal Teams</h1>
+<h1 id="case-study-6-multi-tenant-agent-platform-as-a-service-for-1000-internal-teams-775" class="doc-heading doc-h1"><a href="#case-study-6-multi-tenant-agent-platform-as-a-service-for-1000-internal-teams-775" class="heading-anchor">#</a> Case Study 6: Multi-Tenant Agent Platform-as-a-Service for 1,000 Internal Teams</h1>
 </section>
 <section class="doc-section">
-<h2 id="requirements-775" class="doc-heading doc-h2"><a href="#requirements-775" class="heading-anchor">#</a> Requirements</h2>
-<h3 id="functional-777" class="doc-heading doc-h3"><a href="#functional-777" class="heading-anchor">#</a> Functional</h3>
+<h2 id="requirements-777" class="doc-heading doc-h2"><a href="#requirements-777" class="heading-anchor">#</a> Requirements</h2>
+<h3 id="functional-779" class="doc-heading doc-h3"><a href="#functional-779" class="heading-anchor">#</a> Functional</h3>
 <ul class="doc-list">
 <li>Provide an enterprise-wide platform enabling 1,000 product teams to register, deploy, observe, and secure autonomous agents.</li>
 <li>Central <strong>Model Context Protocol (MCP) Tool Registry</strong>: teams publish tools with OpenAPI/JSON schemas; agents discover and bind tools dynamically.</li>
 <li>Centralized policy enforcement: IAM, egress filtering, prompt injection defense, and spend quotas.</li>
 </ul>
-<h3 id="non-functional-782" class="doc-heading doc-h3"><a href="#non-functional-782" class="heading-anchor">#</a> Non-Functional</h3>
+<h3 id="non-functional-784" class="doc-heading doc-h3"><a href="#non-functional-784" class="heading-anchor">#</a> Non-Functional</h3>
 <ul class="doc-list">
 <li><strong>Scale:</strong> 100,000 active agents; 50M tool calls/day; 15,000 QPS peak at the gateway.</li>
 <li><strong>Multi-Tenancy:</strong> Hard cryptographic and network isolation between business units (e.g., Retail vs Investment Banking).</li>
@@ -1467,7 +1787,7 @@ class ComputerAction(Pydantic.BaseModel):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="architecture-787" class="doc-heading doc-h2"><a href="#architecture-787" class="heading-anchor">#</a> Architecture</h2>
+<h2 id="architecture-789" class="doc-heading doc-h2"><a href="#architecture-789" class="heading-anchor">#</a> Architecture</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">[ Client Applications &amp; Channels ]
                 |
     [ Enterprise Agent Gateway (Envoy / Rust-based Reverse Proxy) ]
@@ -1494,8 +1814,8 @@ class ComputerAction(Pydantic.BaseModel):
            - Continuous offline LLM-as-a-judge sampling</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="component-deep-dive-816" class="doc-heading doc-h2"><a href="#component-deep-dive-816" class="heading-anchor">#</a> Component Deep Dive</h2>
-<h3 id="1-dynamic-tool-discovery-at-scale-818" class="doc-heading doc-h3"><a href="#1-dynamic-tool-discovery-at-scale-818" class="heading-anchor">#</a> 1. Dynamic Tool Discovery at Scale</h3>
+<h2 id="component-deep-dive-818" class="doc-heading doc-h2"><a href="#component-deep-dive-818" class="heading-anchor">#</a> Component Deep Dive</h2>
+<h3 id="1-dynamic-tool-discovery-at-scale-820" class="doc-heading doc-h3"><a href="#1-dynamic-tool-discovery-at-scale-820" class="heading-anchor">#</a> 1. Dynamic Tool Discovery at Scale</h3>
 <p class="doc-paragraph">With 1,000 teams, the catalog contains &gt;5,000 distinct tools. Sending 5,000 JSON schemas in every agent prompt requires 500,000 tokens—blowing past context limits and causing model confusion.</p>
 <ul class="doc-list">
 <li><strong>Solution:</strong> Two-stage tool retrieval:</li>
@@ -1505,7 +1825,7 @@ class ComputerAction(Pydantic.BaseModel):
 <li>The agent prompt includes a meta-tool: <code>search_tools(query: str, max_results: int = 5)</code>.</li>
 <li>The agent queries for needed capabilities (e.g., <em>&quot;jira ticket creation&quot;</em>), retrieves the 3 matching schemas, and binds them dynamically into its active context for the next turn.</li>
 </ol>
-<h3 id="2-finops-chargeback-ledger-825" class="doc-heading doc-h3"><a href="#2-finops-chargeback-ledger-825" class="heading-anchor">#</a> 2. FinOps Chargeback Ledger</h3>
+<h3 id="2-finops-chargeback-ledger-827" class="doc-heading doc-h3"><a href="#2-finops-chargeback-ledger-827" class="heading-anchor">#</a> 2. FinOps Chargeback Ledger</h3>
 <ul class="doc-list">
 <li>Every request carries HTTP headers: <code>X-Tenant-ID</code>, <code>X-Cost-Center</code>, <code>X-App-ID</code>.</li>
 <li>The Gateway tracks exact prompt tokens, cached prompt tokens, completion tokens, and reasoning tokens.</li>
@@ -1517,17 +1837,17 @@ $$\text{Charge} = (\text{Tokens}_{\text{uncached}} \cdot P_{\text{uncached}}) + 
 <hr class="doc-divider">
 </section>
 <section class="doc-section">
-<h1 id="case-study-7-financial-compliance-and-regulatory-audit-agent-834" class="doc-heading doc-h1"><a href="#case-study-7-financial-compliance-and-regulatory-audit-agent-834" class="heading-anchor">#</a> Case Study 7: Financial Compliance and Regulatory Audit Agent</h1>
+<h1 id="case-study-7-financial-compliance-and-regulatory-audit-agent-836" class="doc-heading doc-h1"><a href="#case-study-7-financial-compliance-and-regulatory-audit-agent-836" class="heading-anchor">#</a> Case Study 7: Financial Compliance and Regulatory Audit Agent</h1>
 </section>
 <section class="doc-section">
-<h2 id="requirements-836" class="doc-heading doc-h2"><a href="#requirements-836" class="heading-anchor">#</a> Requirements</h2>
-<h3 id="functional-838" class="doc-heading doc-h3"><a href="#functional-838" class="heading-anchor">#</a> Functional</h3>
+<h2 id="requirements-838" class="doc-heading doc-h2"><a href="#requirements-838" class="heading-anchor">#</a> Requirements</h2>
+<h3 id="functional-840" class="doc-heading doc-h3"><a href="#functional-840" class="heading-anchor">#</a> Functional</h3>
 <ul class="doc-list">
 <li>Continuously inspect institutional trading logs, customer communications (audio transcripts, emails, chats), and executive trades for regulatory infractions (FINRA, SEC, Dodd-Frank, MAR).</li>
 <li>Produce immutable, legally defensible Audit Reports detailing suspected market manipulation, insider trading, or off-channel communications.</li>
 <li>Support deterministic replay: any audit decision made 3 years ago must be reproducible on demand down to the exact input tokens and model weights.</li>
 </ul>
-<h3 id="non-functional-843" class="doc-heading doc-h3"><a href="#non-functional-843" class="heading-anchor">#</a> Non-Functional</h3>
+<h3 id="non-functional-845" class="doc-heading doc-h3"><a href="#non-functional-845" class="heading-anchor">#</a> Non-Functional</h3>
 <ul class="doc-list">
 <li><strong>Determinism &amp; Reproducibility:</strong> 100% auditable trajectory trails.</li>
 <li><strong>Zero Hallucination Tolerance:</strong> Every regulatory flag must cite verified rules and timestamped evidence.</li>
@@ -1535,7 +1855,7 @@ $$\text{Charge} = (\text{Tokens}_{\text{uncached}} \cdot P_{\text{uncached}}) + 
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="architecture-848" class="doc-heading doc-h2"><a href="#architecture-848" class="heading-anchor">#</a> Architecture</h2>
+<h2 id="architecture-850" class="doc-heading doc-h2"><a href="#architecture-850" class="heading-anchor">#</a> Architecture</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">[ Real-Time Data Ingestion Pipeline (Kafka / FIX Protocol Streams) ]
                                 |
              [ Immutability &amp; Event Sourcing Store ]
@@ -1564,13 +1884,13 @@ $$\text{Charge} = (\text{Tokens}_{\text{uncached}} \cdot P_{\text{uncached}}) + 
                  - Compliance Officer 2: Authorizes SEC Filing</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="component-deep-dive-879" class="doc-heading doc-h2"><a href="#component-deep-dive-879" class="heading-anchor">#</a> Component Deep Dive</h2>
-<h3 id="1-worm-storage-deterministic-execution-881" class="doc-heading doc-h3"><a href="#1-worm-storage-deterministic-execution-881" class="heading-anchor">#</a> 1. WORM Storage &amp; Deterministic Execution</h3>
+<h2 id="component-deep-dive-881" class="doc-heading doc-h2"><a href="#component-deep-dive-881" class="heading-anchor">#</a> Component Deep Dive</h2>
+<h3 id="1-worm-storage-deterministic-execution-883" class="doc-heading doc-h3"><a href="#1-worm-storage-deterministic-execution-883" class="heading-anchor">#</a> 1. WORM Storage &amp; Deterministic Execution</h3>
 <ul class="doc-list">
 <li>To satisfy SEC Rule 17a-4, all inputs, intermediary thoughts, tool payloads, and outputs are written to <strong>WORM (Write Once, Read Many)</strong> storage with object locks.</li>
 <li>Models deployed for compliance must never use auto-updating hosted endpoints (e.g., <code>gpt-4o-latest</code>). They use <strong>pinned, self-hosted weights</strong> (e.g., container hash <code>sha256:7b92...</code>) running on fixed hardware, ensuring the exact same inference calculation can be rerun years later.</li>
 </ul>
-<h3 id="2-adversarial-maker-checker-agent-pair-885" class="doc-heading doc-h3"><a href="#2-adversarial-maker-checker-agent-pair-885" class="heading-anchor">#</a> 2. Adversarial Maker-Checker Agent Pair</h3>
+<h3 id="2-adversarial-maker-checker-agent-pair-887" class="doc-heading doc-h3"><a href="#2-adversarial-maker-checker-agent-pair-887" class="heading-anchor">#</a> 2. Adversarial Maker-Checker Agent Pair</h3>
 <ul class="doc-list">
 <li>False positives in financial surveillance cause catastrophic investigation backlogs.</li>
 <li><strong>Architectural Solution:</strong> For every alert raised by the <code>SurveillanceAgent</code>, an adversarial <code>DefenseAgent</code> is invoked with instructions to exonerate the trader using legitimate business context (e.g., <em>&quot;The surge in stock buying coincided with an authorized corporate buyback window, not insider knowledge&quot;</em>).</li>
@@ -1579,7 +1899,7 @@ $$\text{Charge} = (\text{Tokens}_{\text{uncached}} \cdot P_{\text{uncached}}) + 
 <hr class="doc-divider">
 </section>
 <section class="doc-section">
-<h1 id="8-the-staff-level-agentic-system-design-interview-framework-892" class="doc-heading doc-h1"><a href="#8-the-staff-level-agentic-system-design-interview-framework-892" class="heading-anchor">#</a> 8. The Staff-Level Agentic System Design Interview Framework</h1>
+<h1 id="8-the-staff-level-agentic-system-design-interview-framework-894" class="doc-heading doc-h1"><a href="#8-the-staff-level-agentic-system-design-interview-framework-894" class="heading-anchor">#</a> 8. The Staff-Level Agentic System Design Interview Framework</h1>
 <p class="doc-paragraph">When interviewing for Staff or Lead Agentic AI roles, interviewers do not expect generic backend designs. They look for how you handle <strong>probabilistic failure modes, state durability, safety boundaries, and cost-latency trade-offs</strong>.</p>
 <p class="doc-paragraph">Use the following 8-step framework in any 45-to-60 minute interview:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">+-----------------------------------------------------------------------+
@@ -1621,7 +1941,7 @@ $$\text{Charge} = (\text{Tokens}_{\text{uncached}} \cdot P_{\text{uncached}}) + 
 |  8. Scaling Bottlenecks &amp; Architectural Trade-offs Matrix             |
 |     - Present explicit trade-off table contrasting alternatives       |
 +-----------------------------------------------------------------------+</code></pre></div>
-<h3 id="time-allocation-guide-45-minute-session-940" class="doc-heading doc-h3"><a href="#time-allocation-guide-45-minute-session-940" class="heading-anchor">#</a> Time Allocation Guide (45-Minute Session)</h3>
+<h3 id="time-allocation-guide-45-minute-session-942" class="doc-heading doc-h3"><a href="#time-allocation-guide-45-minute-session-942" class="heading-anchor">#</a> Time Allocation Guide (45-Minute Session)</h3>
 <ul class="doc-list">
 <li><strong>00–05 mins:</strong> Requirements clarification, scope boundaries, and non-functional metrics.</li>
 <li><strong>05–10 mins:</strong> Back-of-the-envelope calculations (tokens, QPS, cache savings, infrastructure cost).</li>
@@ -1630,76 +1950,135 @@ $$\text{Charge} = (\text{Tokens}_{\text{uncached}} \cdot P_{\text{uncached}}) + 
 <li><strong>35–42 mins:</strong> Evaluation strategy, observability, and scaling trade-offs table.</li>
 <li><strong>42–45 mins:</strong> Summary and interviewer Q&amp;A.</li>
 </ul>
+<hr class="doc-divider">
+</section>
+<section class="doc-section">
+<h1 id="9-further-reading-reference-architectures-952" class="doc-heading doc-h1"><a href="#9-further-reading-reference-architectures-952" class="heading-anchor">#</a> 9. Further Reading &amp; Reference Architectures</h1>
+<div class="table-responsive"><table class="doc-table">
+<thead><tr>
+<th>Resource</th>
+<th>Focus Area</th>
+<th>Link</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Anthropic: Building Effective Agents</strong></td>
+<td>Foundational architectural patterns and workflow composition</td>
+<td><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">anthropic.com/research/building-effective-agents</a></td>
+</tr>
+<tr>
+<td><strong>Model Context Protocol (MCP)</strong></td>
+<td>Central enterprise tool registry and discovery standard</td>
+<td><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">modelcontextprotocol.io</a></td>
+</tr>
+<tr>
+<td><strong>LangGraph Checkpointers &amp; Interrupts</strong></td>
+<td>Durable state persistence and HITL approval gates</td>
+<td><a href="https://langchain-ai.github.io/langgraph/" target="_blank" rel="noopener">langchain-ai.github.io/langgraph</a></td>
+</tr>
+<tr>
+<td><strong>OSWorld Benchmark</strong></td>
+<td>Computer-use &amp; GUI agent grounding architectures</td>
+<td><a href="https://os-world.github.io/" target="_blank" rel="noopener">os-world.github.io</a></td>
+</tr>
+<tr>
+<td><strong>Firecracker MicroVM</strong></td>
+<td>Ephemeral sandbox compute for autonomous coding agents</td>
+<td><a href="https://firecracker-microvm.github.io" target="_blank" rel="noopener">firecracker-microvm.github.io</a></td>
+</tr>
+</tbody></table></div>
 </section>
 
 
+            <div class="pager-grid">
+                <a href="07_Production_Architecture_Deployment_and_LLMOps.html" class="pager-card pager-prev"><span class="pager-label">← Previous Module</span><span class="pager-title">⚙️ 07. Production & LLMOps</span></a>
+                <a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html" class="pager-card pager-next"><span class="pager-label">Next Module →</span><span class="pager-title">🎯 09. Hard Question Bank (120 Qs)</span></a>
+            </div>
+
             <div class="doc-footer">
-                <span>Agentic AI Study Material · Production Engineering</span>
+                <span>Agentic AI Mastery Suite · Production Engineering</span>
                 <a href="#top">↑ Back to top</a>
             </div>
         </article>
 
-        <!-- Right In-Page TOC Rail -->
         <aside class="toc-rail">
             <nav class="toc-nav"><div class="toc-header">On This Page</div><ul class="toc-list">
-<li class="toc-level-1"><a href="#how-to-use-these-case-studies-2">How to Use These Case Studies</a></li>
-<li class="toc-level-1"><a href="#case-study-1-autonomous-coding-agent-with-sandboxed-execution-29">Case Study 1: Autonomous Coding Agent with Sandboxed Execution</a></li>
-<li class="toc-level-2"><a href="#prompt-31">Prompt</a></li>
-<li class="toc-level-2"><a href="#clarifying-questions-35">Clarifying Questions</a></li>
-<li class="toc-level-2"><a href="#functional-and-non-functional-requirements-47">Functional and Non-Functional Requirements</a></li>
-<li class="toc-level-2"><a href="#back-of-envelope-estimates-64">Back-of-Envelope Estimates</a></li>
-<li class="toc-level-2"><a href="#high-level-architecture-91">High-Level Architecture</a></li>
-<li class="toc-level-2"><a href="#component-deep-dives-131">Component Deep Dives</a></li>
-<li class="toc-level-2"><a href="#data-model-204">Data Model</a></li>
-<li class="toc-level-2"><a href="#failure-modes-228">Failure Modes</a></li>
-<li class="toc-level-2"><a href="#security-summary-245">Security Summary</a></li>
-<li class="toc-level-2"><a href="#evals-252">Evals</a></li>
-<li class="toc-level-2"><a href="#scaling-and-trade-offs-258">Scaling and Trade-offs</a></li>
-<li class="toc-level-1"><a href="#case-study-2-enterprise-agentic-rag-over-50m-documents-with-acls-270">Case Study 2: Enterprise Agentic RAG over 50M Documents with ACLs</a></li>
-<li class="toc-level-2"><a href="#prompt-272">Prompt</a></li>
-<li class="toc-level-2"><a href="#clarifying-questions-276">Clarifying Questions</a></li>
-<li class="toc-level-2"><a href="#requirements-285">Requirements</a></li>
-<li class="toc-level-2"><a href="#back-of-envelope-estimates-291">Back-of-Envelope Estimates</a></li>
-<li class="toc-level-2"><a href="#high-level-architecture-318">High-Level Architecture</a></li>
-<li class="toc-level-2"><a href="#component-deep-dives-356">Component Deep Dives</a></li>
-<li class="toc-level-2"><a href="#data-model-423">Data Model</a></li>
-<li class="toc-level-2"><a href="#failure-modes-444">Failure Modes</a></li>
-<li class="toc-level-2"><a href="#security-454">Security</a></li>
-<li class="toc-level-2"><a href="#evals-464">Evals</a></li>
-<li class="toc-level-2"><a href="#scaling-and-trade-offs-471">Scaling and Trade-offs</a></li>
-<li class="toc-level-1"><a href="#case-study-3-multi-agent-customer-support-platform-with-financial-actions-and-hitl-485">Case Study 3: Multi-Agent Customer Support Platform with Financial Actions and HITL</a></li>
-<li class="toc-level-2"><a href="#requirements-487">Requirements</a></li>
-<li class="toc-level-2"><a href="#back-of-the-envelope-math-501">Back-of-the-Envelope Math</a></li>
-<li class="toc-level-2"><a href="#high-level-architecture-512">High-Level Architecture</a></li>
-<li class="toc-level-2"><a href="#component-deep-dive-544">Component Deep Dive</a></li>
-<li class="toc-level-2"><a href="#failure-modes-production-pitfalls-595">Failure Modes &amp; Production Pitfalls</a></li>
-<li class="toc-level-1"><a href="#case-study-4-deep-research-and-multi-document-synthesis-agent-605">Case Study 4: Deep Research and Multi-Document Synthesis Agent</a></li>
-<li class="toc-level-2"><a href="#requirements-607">Requirements</a></li>
-<li class="toc-level-2"><a href="#architecture-620">Architecture</a></li>
-<li class="toc-level-2"><a href="#component-deep-dive-654">Component Deep Dive</a></li>
-<li class="toc-level-2"><a href="#scaling-and-trade-offs-688">Scaling and Trade-offs</a></li>
-<li class="toc-level-1"><a href="#case-study-5-computer-use-and-browser-automation-agent-for-enterprise-back-office-698">Case Study 5: Computer-Use and Browser Automation Agent for Enterprise Back-Office</a></li>
-<li class="toc-level-2"><a href="#requirements-700">Requirements</a></li>
-<li class="toc-level-2"><a href="#architecture-712">Architecture</a></li>
-<li class="toc-level-2"><a href="#component-deep-dive-742">Component Deep Dive</a></li>
-<li class="toc-level-1"><a href="#case-study-6-multi-tenant-agent-platform-as-a-service-for-1000-internal-teams-773">Case Study 6: Multi-Tenant Agent Platform-as-a-Service for 1,000 Internal Teams</a></li>
-<li class="toc-level-2"><a href="#requirements-775">Requirements</a></li>
-<li class="toc-level-2"><a href="#architecture-787">Architecture</a></li>
-<li class="toc-level-2"><a href="#component-deep-dive-816">Component Deep Dive</a></li>
-<li class="toc-level-1"><a href="#case-study-7-financial-compliance-and-regulatory-audit-agent-834">Case Study 7: Financial Compliance and Regulatory Audit Agent</a></li>
-<li class="toc-level-2"><a href="#requirements-836">Requirements</a></li>
-<li class="toc-level-2"><a href="#architecture-848">Architecture</a></li>
-<li class="toc-level-2"><a href="#component-deep-dive-879">Component Deep Dive</a></li>
-<li class="toc-level-1"><a href="#8-the-staff-level-agentic-system-design-interview-framework-892">8. The Staff-Level Agentic System Design Interview Framework</a></li>
+<li class="toc-level-1"><a href="#how-to-use-these-case-studies-4" data-toc-id="how-to-use-these-case-studies-4">How to Use These Case Studies</a></li>
+<li class="toc-level-1"><a href="#case-study-1-autonomous-coding-agent-with-sandboxed-execution-31" data-toc-id="case-study-1-autonomous-coding-agent-with-sandboxed-execution-31">Case Study 1: Autonomous Coding Agent with Sandboxed Execution</a></li>
+<li class="toc-level-2"><a href="#prompt-33" data-toc-id="prompt-33">Prompt</a></li>
+<li class="toc-level-2"><a href="#clarifying-questions-37" data-toc-id="clarifying-questions-37">Clarifying Questions</a></li>
+<li class="toc-level-2"><a href="#functional-and-non-functional-requirements-49" data-toc-id="functional-and-non-functional-requirements-49">Functional and Non-Functional Requirements</a></li>
+<li class="toc-level-2"><a href="#back-of-envelope-estimates-66" data-toc-id="back-of-envelope-estimates-66">Back-of-Envelope Estimates</a></li>
+<li class="toc-level-2"><a href="#high-level-architecture-93" data-toc-id="high-level-architecture-93">High-Level Architecture</a></li>
+<li class="toc-level-2"><a href="#component-deep-dives-133" data-toc-id="component-deep-dives-133">Component Deep Dives</a></li>
+<li class="toc-level-2"><a href="#data-model-206" data-toc-id="data-model-206">Data Model</a></li>
+<li class="toc-level-2"><a href="#failure-modes-230" data-toc-id="failure-modes-230">Failure Modes</a></li>
+<li class="toc-level-2"><a href="#security-summary-247" data-toc-id="security-summary-247">Security Summary</a></li>
+<li class="toc-level-2"><a href="#evals-254" data-toc-id="evals-254">Evals</a></li>
+<li class="toc-level-2"><a href="#scaling-and-trade-offs-260" data-toc-id="scaling-and-trade-offs-260">Scaling and Trade-offs</a></li>
+<li class="toc-level-1"><a href="#case-study-2-enterprise-agentic-rag-over-50m-documents-with-acls-272" data-toc-id="case-study-2-enterprise-agentic-rag-over-50m-documents-with-acls-272">Case Study 2: Enterprise Agentic RAG over 50M Documents with ACLs</a></li>
+<li class="toc-level-2"><a href="#prompt-274" data-toc-id="prompt-274">Prompt</a></li>
+<li class="toc-level-2"><a href="#clarifying-questions-278" data-toc-id="clarifying-questions-278">Clarifying Questions</a></li>
+<li class="toc-level-2"><a href="#requirements-287" data-toc-id="requirements-287">Requirements</a></li>
+<li class="toc-level-2"><a href="#back-of-envelope-estimates-293" data-toc-id="back-of-envelope-estimates-293">Back-of-Envelope Estimates</a></li>
+<li class="toc-level-2"><a href="#high-level-architecture-320" data-toc-id="high-level-architecture-320">High-Level Architecture</a></li>
+<li class="toc-level-2"><a href="#component-deep-dives-358" data-toc-id="component-deep-dives-358">Component Deep Dives</a></li>
+<li class="toc-level-2"><a href="#data-model-425" data-toc-id="data-model-425">Data Model</a></li>
+<li class="toc-level-2"><a href="#failure-modes-446" data-toc-id="failure-modes-446">Failure Modes</a></li>
+<li class="toc-level-2"><a href="#security-456" data-toc-id="security-456">Security</a></li>
+<li class="toc-level-2"><a href="#evals-466" data-toc-id="evals-466">Evals</a></li>
+<li class="toc-level-2"><a href="#scaling-and-trade-offs-473" data-toc-id="scaling-and-trade-offs-473">Scaling and Trade-offs</a></li>
+<li class="toc-level-1"><a href="#case-study-3-multi-agent-customer-support-platform-with-financial-actions-and-hitl-487" data-toc-id="case-study-3-multi-agent-customer-support-platform-with-financial-actions-and-hitl-487">Case Study 3: Multi-Agent Customer Support Platform with Financial Actions and HITL</a></li>
+<li class="toc-level-2"><a href="#requirements-489" data-toc-id="requirements-489">Requirements</a></li>
+<li class="toc-level-2"><a href="#back-of-the-envelope-math-503" data-toc-id="back-of-the-envelope-math-503">Back-of-the-Envelope Math</a></li>
+<li class="toc-level-2"><a href="#high-level-architecture-514" data-toc-id="high-level-architecture-514">High-Level Architecture</a></li>
+<li class="toc-level-2"><a href="#component-deep-dive-546" data-toc-id="component-deep-dive-546">Component Deep Dive</a></li>
+<li class="toc-level-2"><a href="#failure-modes-production-pitfalls-597" data-toc-id="failure-modes-production-pitfalls-597">Failure Modes &amp; Production Pitfalls</a></li>
+<li class="toc-level-1"><a href="#case-study-4-deep-research-and-multi-document-synthesis-agent-607" data-toc-id="case-study-4-deep-research-and-multi-document-synthesis-agent-607">Case Study 4: Deep Research and Multi-Document Synthesis Agent</a></li>
+<li class="toc-level-2"><a href="#requirements-609" data-toc-id="requirements-609">Requirements</a></li>
+<li class="toc-level-2"><a href="#architecture-622" data-toc-id="architecture-622">Architecture</a></li>
+<li class="toc-level-2"><a href="#component-deep-dive-656" data-toc-id="component-deep-dive-656">Component Deep Dive</a></li>
+<li class="toc-level-2"><a href="#scaling-and-trade-offs-690" data-toc-id="scaling-and-trade-offs-690">Scaling and Trade-offs</a></li>
+<li class="toc-level-1"><a href="#case-study-5-computer-use-and-browser-automation-agent-for-enterprise-back-office-700" data-toc-id="case-study-5-computer-use-and-browser-automation-agent-for-enterprise-back-office-700">Case Study 5: Computer-Use and Browser Automation Agent for Enterprise Back-Office</a></li>
+<li class="toc-level-2"><a href="#requirements-702" data-toc-id="requirements-702">Requirements</a></li>
+<li class="toc-level-2"><a href="#architecture-714" data-toc-id="architecture-714">Architecture</a></li>
+<li class="toc-level-2"><a href="#component-deep-dive-744" data-toc-id="component-deep-dive-744">Component Deep Dive</a></li>
+<li class="toc-level-1"><a href="#case-study-6-multi-tenant-agent-platform-as-a-service-for-1000-internal-teams-775" data-toc-id="case-study-6-multi-tenant-agent-platform-as-a-service-for-1000-internal-teams-775">Case Study 6: Multi-Tenant Agent Platform-as-a-Service for 1,000 Internal Teams</a></li>
+<li class="toc-level-2"><a href="#requirements-777" data-toc-id="requirements-777">Requirements</a></li>
+<li class="toc-level-2"><a href="#architecture-789" data-toc-id="architecture-789">Architecture</a></li>
+<li class="toc-level-2"><a href="#component-deep-dive-818" data-toc-id="component-deep-dive-818">Component Deep Dive</a></li>
+<li class="toc-level-1"><a href="#case-study-7-financial-compliance-and-regulatory-audit-agent-836" data-toc-id="case-study-7-financial-compliance-and-regulatory-audit-agent-836">Case Study 7: Financial Compliance and Regulatory Audit Agent</a></li>
+<li class="toc-level-2"><a href="#requirements-838" data-toc-id="requirements-838">Requirements</a></li>
+<li class="toc-level-2"><a href="#architecture-850" data-toc-id="architecture-850">Architecture</a></li>
+<li class="toc-level-2"><a href="#component-deep-dive-881" data-toc-id="component-deep-dive-881">Component Deep Dive</a></li>
+<li class="toc-level-1"><a href="#8-the-staff-level-agentic-system-design-interview-framework-894" data-toc-id="8-the-staff-level-agentic-system-design-interview-framework-894">8. The Staff-Level Agentic System Design Interview Framework</a></li>
+<li class="toc-level-1"><a href="#9-further-reading-reference-architectures-952" data-toc-id="9-further-reading-reference-architectures-952">9. Further Reading &amp; Reference Architectures</a></li>
 </ul></nav>
 
         </aside>
     </main>
 
-    <!-- KaTeX Scripts (deferred, lazy per-element rendering) -->
+    <!-- Lightbox Modal -->
+    <div id="imgLightbox" class="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
+        <img id="lightboxImg" src="" alt="">
+        <div id="lightboxCaption"></div>
+    </div>
+
+    <!-- Quick-Jump Modal -->
+    <div id="quickJumpModal" class="qk-modal" onclick="if(event.target===this)closeQuickJump()">
+        <div class="qk-panel">
+            <div class="qk-input-wrap">
+                <span>🔍</span>
+                <input type="text" id="qkInput" placeholder="Jump to any volume or heading on this page..." oninput="renderQuickJump()">
+                <span class="kbd-hint">ESC</span>
+            </div>
+            <div class="qk-results" id="qkResults"></div>
+        </div>
+    </div>
+
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-    <!-- Prism Syntax Highlighting (deferred + manual lazy highlighting) -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
@@ -1707,7 +2086,26 @@ $$\text{Charge} = (\text{Tokens}_{\text{uncached}} \cdot P_{\text{uncached}}) + 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
 
     <script>
+        const CURRENT_DOC_ID = "08_System_Design_Blueprints_and_Case_Studies";
+        const PAGE_HEADINGS = [{"id":"how-to-use-these-case-studies-4","title":"How to Use These Case Studies"},{"id":"case-study-1-autonomous-coding-agent-with-sandboxed-execution-31","title":"Case Study 1: Autonomous Coding Agent with Sandboxed Execution"},{"id":"prompt-33","title":"Prompt"},{"id":"clarifying-questions-37","title":"Clarifying Questions"},{"id":"functional-and-non-functional-requirements-49","title":"Functional and Non-Functional Requirements"},{"id":"back-of-envelope-estimates-66","title":"Back-of-Envelope Estimates"},{"id":"high-level-architecture-93","title":"High-Level Architecture"},{"id":"component-deep-dives-133","title":"Component Deep Dives"},{"id":"data-model-206","title":"Data Model"},{"id":"failure-modes-230","title":"Failure Modes"},{"id":"security-summary-247","title":"Security Summary"},{"id":"evals-254","title":"Evals"},{"id":"scaling-and-trade-offs-260","title":"Scaling and Trade-offs"},{"id":"case-study-2-enterprise-agentic-rag-over-50m-documents-with-acls-272","title":"Case Study 2: Enterprise Agentic RAG over 50M Documents with ACLs"},{"id":"prompt-274","title":"Prompt"},{"id":"clarifying-questions-278","title":"Clarifying Questions"},{"id":"requirements-287","title":"Requirements"},{"id":"back-of-envelope-estimates-293","title":"Back-of-Envelope Estimates"},{"id":"high-level-architecture-320","title":"High-Level Architecture"},{"id":"component-deep-dives-358","title":"Component Deep Dives"},{"id":"data-model-425","title":"Data Model"},{"id":"failure-modes-446","title":"Failure Modes"},{"id":"security-456","title":"Security"},{"id":"evals-466","title":"Evals"},{"id":"scaling-and-trade-offs-473","title":"Scaling and Trade-offs"},{"id":"case-study-3-multi-agent-customer-support-platform-with-financial-actions-and-hitl-487","title":"Case Study 3: Multi-Agent Customer Support Platform with Financial Actions and HITL"},{"id":"requirements-489","title":"Requirements"},{"id":"back-of-the-envelope-math-503","title":"Back-of-the-Envelope Math"},{"id":"high-level-architecture-514","title":"High-Level Architecture"},{"id":"component-deep-dive-546","title":"Component Deep Dive"},{"id":"failure-modes-production-pitfalls-597","title":"Failure Modes & Production Pitfalls"},{"id":"case-study-4-deep-research-and-multi-document-synthesis-agent-607","title":"Case Study 4: Deep Research and Multi-Document Synthesis Agent"},{"id":"requirements-609","title":"Requirements"},{"id":"architecture-622","title":"Architecture"},{"id":"component-deep-dive-656","title":"Component Deep Dive"},{"id":"scaling-and-trade-offs-690","title":"Scaling and Trade-offs"},{"id":"case-study-5-computer-use-and-browser-automation-agent-for-enterprise-back-office-700","title":"Case Study 5: Computer-Use and Browser Automation Agent for Enterprise Back-Office"},{"id":"requirements-702","title":"Requirements"},{"id":"architecture-714","title":"Architecture"},{"id":"component-deep-dive-744","title":"Component Deep Dive"},{"id":"case-study-6-multi-tenant-agent-platform-as-a-service-for-1000-internal-teams-775","title":"Case Study 6: Multi-Tenant Agent Platform-as-a-Service for 1,000 Internal Teams"},{"id":"requirements-777","title":"Requirements"},{"id":"architecture-789","title":"Architecture"},{"id":"component-deep-dive-818","title":"Component Deep Dive"},{"id":"case-study-7-financial-compliance-and-regulatory-audit-agent-836","title":"Case Study 7: Financial Compliance and Regulatory Audit Agent"},{"id":"requirements-838","title":"Requirements"},{"id":"architecture-850","title":"Architecture"},{"id":"component-deep-dive-881","title":"Component Deep Dive"},{"id":"8-the-staff-level-agentic-system-design-interview-framework-894","title":"8. The Staff-Level Agentic System Design Interview Framework"},{"id":"9-further-reading-reference-architectures-952","title":"9. Further Reading & Reference Architectures"}];
+        const ALL_VOLUMES = [
+            { title: "Home Portal Dashboard", url: "../index.html", tag: "Portal" },
+            { title: "00. Market Analysis & Syllabus", url: "00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html", tag: "Volume" },
+            { title: "01. Foundations & Architectures", url: "01_Agent_Foundations_and_Cognitive_Architectures.html", tag: "Volume" },
+            { title: "02. Tool Use, MCP & Protocols", url: "02_Tool_Use_Function_Calling_and_Protocols.html", tag: "Volume" },
+            { title: "03. Memory & Agentic RAG", url: "03_Memory_Context_Engineering_and_Agentic_RAG.html", tag: "Volume" },
+            { title: "04. Multi-Agent Orchestration", url: "04_Multi_Agent_Systems_and_Orchestration.html", tag: "Volume" },
+            { title: "05. Evals & Observability", url: "05_Evaluation_Observability_and_Reliability.html", tag: "Volume" },
+            { title: "06. Security & Governance", url: "06_Security_Guardrails_and_Enterprise_Governance.html", tag: "Volume" },
+            { title: "07. Production & LLMOps", url: "07_Production_Architecture_Deployment_and_LLMOps.html", tag: "Volume" },
+            { title: "08. System Design Case Studies", url: "08_System_Design_Blueprints_and_Case_Studies.html", tag: "Volume" },
+            { title: "09. Hard Question Bank (120 Qs)", url: "09_Agentic_AI_Hard_Question_Bank_and_Solutions.html", tag: "Volume" }
+        ];
+
         document.addEventListener("DOMContentLoaded", function() {
+            syncProgressUI();
+
+            // Lazy KaTeX & Prism rendering via IntersectionObserver
             const katexOpts = {
                 delimiters: [
                     {left: '', right: '', display: true},
@@ -1717,84 +2115,191 @@ $$\text{Charge} = (\text{Tokens}_{\text{uncached}} \cdot P_{\text{uncached}}) + 
                 ],
                 throwOnError: false
             };
-
-            function renderMathEl(el) {
-                if (el.dataset.mathDone || typeof renderMathInElement === 'undefined') return;
-                el.dataset.mathDone = '1';
-                renderMathInElement(el, katexOpts);
-            }
-
-            function highlightCodeEl(el) {
-                if (el.dataset.prismDone || typeof Prism === 'undefined') return;
-                if (el.classList.contains('language-text')) return;
-                el.dataset.prismDone = '1';
-                Prism.highlightElement(el);
-            }
-
             const mathEls = document.querySelectorAll('.math-block, .math-display, .math-inline');
             const codeEls = document.querySelectorAll('pre code[class*="language-"]');
 
             if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries, obs) => {
+                const lazyObs = new IntersectionObserver((entries, obs) => {
                     entries.forEach(entry => {
                         if (!entry.isIntersecting) return;
                         const el = entry.target;
                         if (el.tagName === 'CODE') {
-                            highlightCodeEl(el);
+                            if (!el.dataset.prismDone && typeof Prism !== 'undefined' && !el.classList.contains('language-text')) {
+                                el.dataset.prismDone = '1';
+                                Prism.highlightElement(el);
+                            }
                         } else {
-                            renderMathEl(el);
+                            if (!el.dataset.mathDone && typeof renderMathInElement !== 'undefined') {
+                                el.dataset.mathDone = '1';
+                                renderMathInElement(el, katexOpts);
+                            }
                         }
                         obs.unobserve(el);
                     });
                 }, { rootMargin: '500px 0px' });
 
-                mathEls.forEach(el => observer.observe(el));
-                codeEls.forEach(el => {
-                    if (!el.classList.contains('language-text')) observer.observe(el);
-                });
-            } else {
-                mathEls.forEach(renderMathEl);
-                codeEls.forEach(highlightCodeEl);
+                mathEls.forEach(el => lazyObs.observe(el));
+                codeEls.forEach(el => { if (!el.classList.contains('language-text')) lazyObs.observe(el); });
+
+                // Scroll-Spy for Right-Rail TOC
+                const tocLinks = document.querySelectorAll('.toc-list a[data-toc-id]');
+                const tocMap = {};
+                tocLinks.forEach(a => { tocMap[a.dataset.tocId] = a; });
+                const spyObs = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            tocLinks.forEach(l => l.classList.remove('toc-active'));
+                            const active = tocMap[entry.target.id];
+                            if (active) active.classList.add('toc-active');
+                        }
+                    });
+                }, { rootMargin: '-80px 0px -75% 0px' });
+                document.querySelectorAll('.doc-h1, .doc-h2').forEach(h => spyObs.observe(h));
             }
+
+            // Reading Progress Bar (rAF throttled)
+            const progBar = document.getElementById('readingProgress');
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        const docH = document.documentElement.scrollHeight - window.innerHeight;
+                        const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+                        progBar.style.transform = 'scaleX(' + pct + ')';
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }, { passive: true });
         });
 
-        // Copy Code Functionality
+        // Progress Tracker
+        function getCompletedSet() {
+            try { return new Set(JSON.parse(localStorage.getItem('agentic_study_progress') || '[]')); }
+            catch { return new Set(); }
+        }
+        function toggleModuleComplete() {
+            const done = getCompletedSet();
+            if (done.has(CURRENT_DOC_ID)) done.delete(CURRENT_DOC_ID);
+            else done.add(CURRENT_DOC_ID);
+            localStorage.setItem('agentic_study_progress', JSON.stringify([...done]));
+            syncProgressUI();
+        }
+        function syncProgressUI() {
+            const done = getCompletedSet();
+            const btn = document.getElementById('markCompleteBtn');
+            if (btn) {
+                if (done.has(CURRENT_DOC_ID)) {
+                    btn.classList.add('is-done');
+                    btn.textContent = '✓ Completed';
+                } else {
+                    btn.classList.remove('is-done');
+                    btn.textContent = '○ Mark Complete';
+                }
+            }
+            document.querySelectorAll('#volumeNavList li[data-doc-id]').forEach(li => {
+                li.classList.toggle('completed', done.has(li.dataset.docId));
+            });
+            const txt = document.getElementById('sidebarProgressText');
+            if (txt) txt.textContent = done.size + '/10 Done';
+        }
+
+        // Mobile Drawer
+        function toggleMobileMenu() {
+            document.getElementById('mainSidebar').classList.toggle('open');
+            document.getElementById('sidebarBackdrop').classList.toggle('open');
+        }
+
+        // Lightbox
+        function openLightbox(img) {
+            document.getElementById('lightboxImg').src = img.src;
+            document.getElementById('lightboxCaption').textContent = img.alt || '';
+            document.getElementById('imgLightbox').classList.add('open');
+        }
+        function closeLightbox() {
+            document.getElementById('imgLightbox').classList.remove('open');
+        }
+
+        // Quick-Jump Modal
+        function openQuickJump() {
+            const modal = document.getElementById('quickJumpModal');
+            modal.classList.add('open');
+            const inp = document.getElementById('qkInput');
+            inp.value = '';
+            renderQuickJump();
+            setTimeout(() => inp.focus(), 40);
+        }
+        function closeQuickJump() {
+            document.getElementById('quickJumpModal').classList.remove('open');
+        }
+        function renderQuickJump() {
+            const q = document.getElementById('qkInput').value.toLowerCase().trim();
+            const resEl = document.getElementById('qkResults');
+            const items = [];
+            PAGE_HEADINGS.forEach(h => {
+                if (!q || h.title.toLowerCase().includes(q)) items.push({ title: h.title, url: '#' + h.id, tag: 'On This Page' });
+            });
+            ALL_VOLUMES.forEach(v => {
+                if (!q || v.title.toLowerCase().includes(q)) items.push(v);
+            });
+            resEl.innerHTML = items.slice(0, 25).map(it =>
+                '<a class="qk-item" href="' + it.url + '" onclick="closeQuickJump()"><span>' + it.title.replace(/</g,'&lt;') + '</span><span class="qk-item-tag">' + it.tag + '</span></a>'
+            ).join('') || '<div class="qk-item"><span>No matches found</span></div>';
+        }
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickJump(); }
+            else if (e.key === 'Escape') { closeQuickJump(); closeLightbox(); }
+        });
+
+        // Copy Code
         function copyCode(button) {
             const pre = button.parentElement.nextElementSibling;
             const code = pre.querySelector('code').innerText;
             navigator.clipboard.writeText(code).then(() => {
-                const originalText = button.innerText;
+                const orig = button.innerText;
                 button.innerText = 'Copied!';
                 button.style.background = '#10b981';
                 button.style.color = '#fff';
-                setTimeout(() => {
-                    button.innerText = originalText;
-                    button.style.background = '';
-                    button.style.color = '';
-                }, 2000);
+                setTimeout(() => { button.innerText = orig; button.style.background = ''; button.style.color = ''; }, 1800);
             });
         }
 
-        // Filter Nav Links in Sidebar
+        // Sidebar Filter
         function filterNav() {
-            const input = document.getElementById('searchInput');
-            const filter = input.value.toLowerCase();
-            const lis = document.querySelectorAll('.nav-links li');
-            lis.forEach(li => {
-                const text = li.innerText.toLowerCase();
-                if (text.includes(filter)) {
-                    li.style.display = '';
-                } else {
-                    li.style.display = 'none';
-                }
+            const filter = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#volumeNavList li').forEach(li => {
+                li.style.display = li.innerText.toLowerCase().includes(filter) ? '' : 'none';
             });
         }
 
-        // Theme Toggle (Dark/Light)
+        // Vol 09 Quiz Mode & Question Filter
+        function toggleQuizMode() {
+            document.body.classList.toggle('quiz-mode-on');
+            const btn = document.getElementById('quizModeBtn');
+            const isOn = document.body.classList.contains('quiz-mode-on');
+            btn.classList.toggle('active', isOn);
+            btn.textContent = isOn ? '🎯 Quiz Mode: ON (Answers Hidden)' : '🎯 Quiz Mode: OFF (Show All Answers)';
+        }
+        function toggleQuizAnswer(btn) {
+            const wrap = btn.parentElement;
+            const revealed = wrap.classList.toggle('revealed');
+            btn.textContent = revealed ? '🙈 Hide Model Answer' : '👁️ Reveal Staff-Level Model Answer';
+        }
+        function filterQuestions() {
+            const q = document.getElementById('quizSearchInput').value.toLowerCase().trim();
+            let shown = 0;
+            document.querySelectorAll('.question-card').forEach(card => {
+                const match = !q || card.innerText.toLowerCase().includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) shown++;
+            });
+            document.getElementById('quizCountBadge').textContent = shown + ' Questions Shown';
+        }
+
+        // Theme Toggle
         function toggleTheme() {
             document.body.classList.toggle('light-theme');
-            const isLight = document.body.classList.contains('light-theme');
-            localStorage.setItem('agentic_study_theme', isLight ? 'light' : 'dark');
+            localStorage.setItem('agentic_study_theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
         }
         if (localStorage.getItem('agentic_study_theme') === 'light') {
             document.body.classList.add('light-theme');

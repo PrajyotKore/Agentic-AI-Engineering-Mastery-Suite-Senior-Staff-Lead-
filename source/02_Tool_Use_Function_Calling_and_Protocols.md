@@ -1,5 +1,7 @@
 [TOC]
 
+![Model Context Protocol (MCP) Host/Client/Server and Agent2Agent (A2A) Topology](../assets/vol02-mcp-a2a.jpg)
+
 # Function Calling Internals
 
 Tool use is what turns a language model from a text predictor into an actor. At a Staff level you need to understand it at three layers: what the model actually learned during training, what the inference stack does to make outputs parseable, and what your orchestration loop does with the result. Most production bugs in agent systems trace back to a mismatch between those three layers.
@@ -945,4 +947,16 @@ They are complementary: an A2A remote agent internally uses MCP for its tools. A
 
 > [!TIP]
 > Don't adopt A2A for agents inside one codebase and one deployment; in-process multi-agent orchestration (LangGraph subgraphs, OpenAI Agents SDK handoffs, ADK sub-agents) is simpler, cheaper, and easier to debug. A2A earns its keep at organizational or deployment boundaries where independent release cycles, separate ownership, and formal trust matter.
+
+---
+
+# Further Reading & Official Resources
+
+| Resource | Org / Maintainer | Focus Area | Link |
+|---|---|---|---|
+| **Model Context Protocol (MCP) Docs** | Anthropic / Open Standard | Specification for tools, resources, prompts, sampling, and transports | [modelcontextprotocol.io](https://modelcontextprotocol.io) |
+| **MCP GitHub Specification** | Model Context Protocol | Official JSON-RPC 2.0 protocol schemas and SDKs | [github.com/modelcontextprotocol/modelcontextprotocol](https://github.com/modelcontextprotocol/modelcontextprotocol) |
+| **Agent2Agent (A2A) Protocol** | Linux Foundation / a2aproject | Agent Cards, async task lifecycle, and cross-org federation | [a2a-protocol.org](https://a2a-protocol.org) |
+| **Firecracker MicroVM** | AWS / Open Source | Sub-20ms hardware-isolated sandboxes for untrusted code execution | [firecracker-microvm.github.io](https://firecracker-microvm.github.io) |
+| **OSWorld Benchmark** | XLang Lab | Real OS GUI and browser-use grounding evaluation suite | [os-world.github.io](https://os-world.github.io/) |
 

@@ -1,5 +1,7 @@
 [TOC]
 
+![Multi-Agent Orchestration: Supervisor-Worker, Checkpointing and HITL Approval Gate](../assets/vol04-multi-agent.jpg)
+
 # Part 4 Overview: Multi-Agent Systems and Orchestration
 
 This part of the suite is about the hardest architectural question in agentic engineering: **when should one model loop become several, and once it does, how do you keep the whole system correct, observable, affordable, and recoverable?** Interviewers at Senior/Staff/Lead level rarely want a recital of framework APIs. They want to see that you can reason from first principles about context, cost, failure, and state, and that you know when "multi-agent" is an anti-pattern dressed up as sophistication.
@@ -471,3 +473,14 @@ async def map_reduce(items):
 
 > [!TIP]
 > Real systems compose patterns. A typical high-quality research product: a sequential outer pipeline (clarify, plan, research, write, cite), whose "research" step is a supervisor doing map-reduce over subagents, whose "write" step is an evaluator-optimizer loop, all over a blackboard-style state store with checkpoints. Name the composition explicitly in interviews.
+
+---
+
+# Further Reading & Official Resources
+
+| Resource | Maintainer | Core Focus | Link |
+|---|---|---|---|
+| **LangGraph Documentation** | LangChain | Stateful cyclic graphs, checkpointers, interrupts, and `Send` fan-out | [langchain-ai.github.io/langgraph](https://langchain-ai.github.io/langgraph/) |
+| **OpenAI Agents SDK** | OpenAI | Lightweight Python agents, handoffs, guardrails, and built-in tracing | [openai.github.io/openai-agents-python](https://openai.github.io/openai-agents-python/) |
+| **Google Agent Development Kit (ADK)** | Google | Modular code-first agent orchestration and evaluation toolkit | [google.github.io/adk-docs](https://google.github.io/adk-docs/) |
+| **Temporal Durable Execution** | Temporal Technologies | Event-sourced replay workflows for long-running resilient agents | [docs.temporal.io](https://docs.temporal.io/) |

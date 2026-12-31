@@ -1,5 +1,7 @@
 [TOC]
 
+![Enterprise Agentic System Design Blueprint: Gateway, Orchestrator, MicroVM, ACL RAG and Audit](../assets/vol08-system-design.jpg)
+
 # How to Use These Case Studies
 
 This part contains seven Staff-level system design case studies for agentic AI, written the way strong candidates answer them out loud. Each one follows the same structure: requirements, clarifying questions, back-of-envelope estimates with the math shown, a high-level architecture, component deep dives, data model, failure modes, security, evals, scaling, and trade-offs. The last chapter turns that structure into a reusable answer framework.
@@ -945,3 +947,15 @@ Use the following 8-step framework in any 45-to-60 minute interview:
 - **25–35 mins:** Deep dives into specific failure modes (HITL interrupts, idempotency, indirect prompt injection).
 - **35–42 mins:** Evaluation strategy, observability, and scaling trade-offs table.
 - **42–45 mins:** Summary and interviewer Q&A.
+
+---
+
+# 9. Further Reading & Reference Architectures
+
+| Resource | Focus Area | Link |
+|---|---|---|
+| **Anthropic: Building Effective Agents** | Foundational architectural patterns and workflow composition | [anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents) |
+| **Model Context Protocol (MCP)** | Central enterprise tool registry and discovery standard | [modelcontextprotocol.io](https://modelcontextprotocol.io) |
+| **LangGraph Checkpointers & Interrupts** | Durable state persistence and HITL approval gates | [langchain-ai.github.io/langgraph](https://langchain-ai.github.io/langgraph/) |
+| **OSWorld Benchmark** | Computer-use & GUI agent grounding architectures | [os-world.github.io](https://os-world.github.io/) |
+| **Firecracker MicroVM** | Ephemeral sandbox compute for autonomous coding agents | [firecracker-microvm.github.io](https://firecracker-microvm.github.io) |

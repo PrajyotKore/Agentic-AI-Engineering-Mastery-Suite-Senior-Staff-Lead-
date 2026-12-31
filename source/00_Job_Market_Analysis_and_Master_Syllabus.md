@@ -1,5 +1,7 @@
 [TOC]
 
+![Senior and Staff Agentic AI Engineering Skill Landscape and Employer Tiers](../assets/vol00-market-map.jpg)
+
 # 1. Executive Summary: Hiring for Senior and Staff Agentic AI Roles (Late 2026)
 
 By late 2026 the market for "Agentic AI Engineer" talent is no longer about prompt engineering or chat wrappers. Postings at frontier labs, hyperscalers, enterprise SaaS vendors, AI-native startups, banks and Indian product companies now share one assumption: **the LLM is a probabilistic, high-latency, occasionally adversarial component inside a deterministic distributed system**, and the senior engineer's job is to build the system around it so that the whole thing is reliable, observable, secure and cheap enough to run.
@@ -338,3 +340,16 @@ For engineers targeting Senior, Staff, or Lead Agentic AI positions:
 - **Study:** Read Volumes 07 and 08. Practice the 8-step System Design answering framework.
 - **Hands-on:** Work through all 7 system design case studies under timed conditions (45 minutes per design). Perform back-of-the-envelope token math, cache-hit cost modeling, and gateway rate-limiting calculations.
 - **Question Bank:** Answer Q93 to Q115+ from Volume 09. Conduct mock system design interviews.
+
+---
+
+# 9. Further Reading & Official Resources
+
+| Resource | Type | Focus | Link |
+|---|---|---|---|
+| **Building Effective Agents (Anthropic)** | Engineering Guide | Workflows vs. autonomous agents, composable patterns | [anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents) |
+| **Model Context Protocol (MCP)** | Open Standard | Standardized tool, resource, and prompt connectivity | [modelcontextprotocol.io](https://modelcontextprotocol.io) |
+| **Agent2Agent (A2A) Protocol** | Open Protocol | Cross-org agent federation and task handoffs | [a2a-protocol.org](https://a2a-protocol.org) |
+| **SWE-bench** | Benchmark | Real-world GitHub software engineering resolution | [swebench.com](https://www.swebench.com/) |
+| **τ-bench (Sierra / Princeton)** | Benchmark | Policy-following and tool-use reliability in multi-turn ops | [taubench.com](https://taubench.com/) |
+| **OWASP Top 10 for Agentic AI** | Security Standard | Threat taxonomy and mitigations for autonomous agents | [genai.owasp.org](https://genai.owasp.org/) |

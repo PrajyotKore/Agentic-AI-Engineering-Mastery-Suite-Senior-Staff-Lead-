@@ -4,33 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>07: Production Architecture &amp; LLMOps | Agentic AI Study Suite</title>
-    <!-- Fonts (lean weights, non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- KaTeX CSS for LaTeX Math Formulas (non-render-blocking) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" media="print" onload="this.media='all'">
-    <!-- Prism Syntax Highlighting (non-render-blocking) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" media="print" onload="this.media='all'">
     <style>
         :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-tertiary: #334155;
+            --bg-primary: #090d1a;
+            --bg-secondary: #111827;
+            --bg-elevated: #1e293b;
+            --bg-tertiary: #283548;
             --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
+            --text-secondary: #cbd5e1;
             --text-muted: #64748b;
             --accent: #38bdf8;
-            --accent-hover: #0ea5e9;
-            --border: #334155;
-            --code-bg: #090d16;
-            --callout-warn-bg: rgba(245, 158, 11, 0.12);
+            --accent-2: #a855f7;
+            --accent-glow: rgba(56, 189, 248, 0.22);
+            --border: #1e293b;
+            --border-strong: #334155;
+            --code-bg: #070b14;
+            --callout-warn-bg: rgba(245, 158, 11, 0.10);
             --callout-warn-border: #f59e0b;
-            --callout-tip-bg: rgba(16, 185, 129, 0.12);
+            --callout-tip-bg: rgba(16, 185, 129, 0.10);
             --callout-tip-border: #10b981;
-            --callout-imp-bg: rgba(168, 85, 247, 0.12);
+            --callout-imp-bg: rgba(168, 85, 247, 0.10);
             --callout-imp-border: #a855f7;
-            --callout-note-bg: rgba(56, 189, 248, 0.12);
+            --callout-note-bg: rgba(56, 189, 248, 0.10);
             --callout-note-border: #38bdf8;
             --sidebar-width: 290px;
             --toc-width: 250px;
@@ -39,14 +39,17 @@
         body.light-theme {
             --bg-primary: #ffffff;
             --bg-secondary: #f8fafc;
-            --bg-tertiary: #f1f5f9;
+            --bg-elevated: #f1f5f9;
+            --bg-tertiary: #e2e8f0;
             --text-primary: #0f172a;
             --text-secondary: #334155;
             --text-muted: #64748b;
             --accent: #0284c7;
-            --accent-hover: #0369a1;
+            --accent-2: #7e22ce;
+            --accent-glow: rgba(2, 132, 199, 0.15);
             --border: #e2e8f0;
-            --code-bg: #1e293b;
+            --border-strong: #cbd5e1;
+            --code-bg: #0f172a;
             --callout-warn-bg: #fffbeb;
             --callout-tip-bg: #ecfdf5;
             --callout-imp-bg: #faf5ff;
@@ -54,21 +57,88 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-primary);
             color: var(--text-primary);
-            line-height: 1.68;
-            font-size: 15px;
+            line-height: 1.7;
+            font-size: 15.5px;
             display: flex;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        /* Sidebar */
+        /* Top Reading Progress Bar */
+        #readingProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transform-origin: left center;
+            transform: scaleX(0);
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        /* Mobile Top Bar */
+        .mobile-topbar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: rgba(17, 24, 39, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-strong);
+            padding: 0 14px;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 150;
+        }
+        body.light-theme .mobile-topbar {
+            background: rgba(248, 250, 252, 0.92);
+        }
+        .mobile-menu-btn, .mobile-search-btn {
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .mobile-brand {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 10px;
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 190;
+        }
+        .sidebar-backdrop.open { display: block; }
+
+        /* Left Sidebar */
         aside.sidebar {
             width: var(--sidebar-width);
             background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border);
+            border-right: 1px solid var(--border-strong);
             height: 100vh;
             position: fixed;
             top: 0;
@@ -76,26 +146,23 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            z-index: 100;
+            z-index: 200;
             contain: layout style paint;
-        }
-        /* Virtualize off-screen sections for 60fps scrolling */
-        .doc-section {
-            content-visibility: auto;
-            contain-intrinsic-size: auto 500px;
+            transition: transform 0.25s ease;
         }
         .sidebar-header {
-            padding: 20px 18px;
-            border-bottom: 1px solid var(--border);
+            padding: 18px;
+            border-bottom: 1px solid var(--border-strong);
         }
         .sidebar-header h2 {
             font-size: 15px;
-            font-weight: 700;
-            color: var(--accent);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             display: flex;
             align-items: center;
             gap: 8px;
-            letter-spacing: -0.3px;
         }
         .sidebar-header p {
             font-size: 11px;
@@ -106,52 +173,78 @@
             font-weight: 600;
         }
         .sidebar-search {
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .quick-jump-trigger {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .quick-jump-trigger:hover { border-color: var(--accent); color: var(--text-primary); }
+        .kbd-hint {
+            font-family: 'Fira Code', monospace;
+            font-size: 10.5px;
+            background: var(--bg-elevated);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border-strong);
         }
         .sidebar-search input {
             width: 100%;
-            padding: 7px 12px;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
+            padding: 7px 11px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             border-radius: 6px;
             color: var(--text-primary);
-            font-size: 13px;
+            font-size: 12.5px;
             outline: none;
         }
-        .sidebar-search input:focus {
-            border-color: var(--accent);
-        }
-        nav.nav-container {
-            padding: 12px 8px;
-            flex: 1;
-        }
+        .sidebar-search input:focus { border-color: var(--accent); }
+        nav.nav-container { padding: 10px 8px; flex: 1; }
         .nav-links { list-style: none; }
         .nav-links li { margin-bottom: 3px; }
         .nav-links a {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
+            gap: 9px;
+            padding: 8px 11px;
             color: var(--text-secondary);
             text-decoration: none;
-            border-radius: 6px;
+            border-radius: 7px;
             font-size: 13px;
             font-weight: 500;
-            transition: all 0.15s ease;
+            transition: background-color 0.15s, color 0.15s;
         }
-        .nav-links a:hover {
-            background-color: var(--bg-tertiary);
-            color: var(--text-primary);
-        }
+        .nav-links a:hover { background-color: var(--bg-elevated); color: var(--text-primary); text-decoration: none; }
         .nav-links li.active a {
-            background-color: rgba(56, 189, 248, 0.15);
+            background-color: var(--accent-glow);
             color: var(--accent);
             font-weight: 600;
         }
+        .nav-title { flex: 1; }
+        .nav-done-dot {
+            display: none;
+            font-size: 11px;
+            color: #10b981;
+            font-weight: 700;
+        }
+        .nav-links li.completed .nav-done-dot { display: inline; }
         .sidebar-footer {
-            padding: 14px 18px;
-            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-strong);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -159,51 +252,118 @@
             color: var(--text-muted);
         }
         .theme-toggle {
-            background: none;
-            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             color: var(--text-secondary);
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 5px 10px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 12px;
+            font-weight: 600;
         }
+        .theme-toggle:hover { border-color: var(--accent); color: var(--text-primary); }
 
-        /* Main Content Layout */
+        /* Main Layout */
         main.main-wrapper {
             margin-left: var(--sidebar-width);
             flex: 1;
             display: flex;
             justify-content: center;
-            padding: 40px 48px 80px 48px;
-            max-width: 1500px;
+            padding: 36px 48px 80px 48px;
+            max-width: 1520px;
+            width: 100%;
         }
         article.content-area {
             flex: 1;
             max-width: 860px;
             min-width: 0;
         }
+        .doc-section {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 500px;
+        }
 
-        /* In-Page TOC (Right rail) */
+        /* Document Header */
+        .doc-header {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-strong);
+        }
+        .doc-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .doc-subtitle {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        .doc-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .meta-pill {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .meta-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+        .complete-btn {
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .complete-btn.is-done {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        h1.doc-title {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.22;
+            letter-spacing: -0.8px;
+            color: var(--text-primary);
+        }
+
+        /* Right TOC Rail */
         aside.toc-rail {
             width: var(--toc-width);
             margin-left: 40px;
             position: sticky;
-            top: 40px;
-            max-height: calc(100vh - 80px);
+            top: 36px;
+            max-height: calc(100vh - 72px);
             overflow-y: auto;
             font-size: 12px;
-            border-left: 1px solid var(--border);
+            border-left: 1px solid var(--border-strong);
             padding-left: 16px;
             display: none;
             contain: layout style paint;
         }
-        @media (min-width: 1240px) {
-            aside.toc-rail { display: block; }
-        }
+        @media (min-width: 1240px) { aside.toc-rail { display: block; } }
         .toc-header {
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             color: var(--text-muted);
             margin-bottom: 12px;
             font-size: 11px;
@@ -215,76 +375,125 @@
             text-decoration: none;
             display: block;
             line-height: 1.4;
+            padding: 2px 0;
             transition: color 0.15s;
         }
-        .toc-list a:hover { color: var(--accent); }
+        .toc-list a:hover, .toc-list a.toc-active { color: var(--accent); text-decoration: none; }
+        .toc-list a.toc-active { font-weight: 600; }
         .toc-level-1 { font-weight: 600; color: var(--text-secondary); }
         .toc-level-2 { padding-left: 10px; }
-        .toc-level-3 { padding-left: 20px; font-size: 11px; }
 
-        /* Typography */
-        h1.doc-title {
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1.25;
-            letter-spacing: -0.7px;
-            margin-bottom: 12px;
-            color: var(--text-primary);
-        }
-        .doc-subtitle {
-            font-size: 14px;
-            color: var(--accent);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border);
-        }
-        .doc-heading {
-            color: var(--text-primary);
-            font-weight: 700;
-            letter-spacing: -0.4px;
-            position: relative;
-        }
-        .doc-h1 { font-size: 24px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-        .doc-h2 { font-size: 19px; margin-top: 36px; margin-bottom: 14px; color: var(--accent); }
-        .doc-h3 { font-size: 16px; margin-top: 26px; margin-bottom: 10px; }
-        .doc-h4 { font-size: 14px; margin-top: 20px; margin-bottom: 8px; color: var(--text-secondary); }
-        .heading-anchor {
-            position: absolute;
-            left: -18px;
-            color: var(--text-muted);
-            opacity: 0;
-            text-decoration: none;
-            font-weight: 400;
-        }
+        /* Typography & Elements */
+        .doc-heading { color: var(--text-primary); font-weight: 700; letter-spacing: -0.4px; position: relative; scroll-margin-top: 70px; }
+        .doc-h1 { font-size: 24px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border-strong); }
+        .doc-h2 { font-size: 19px; margin-top: 34px; margin-bottom: 14px; color: var(--accent); }
+        .doc-h3 { font-size: 16px; margin-top: 24px; margin-bottom: 10px; }
+        .doc-h4 { font-size: 14px; margin-top: 18px; margin-bottom: 8px; color: var(--text-secondary); }
+        .heading-anchor { position: absolute; left: -18px; color: var(--text-muted); opacity: 0; text-decoration: none; font-weight: 400; }
         .doc-heading:hover .heading-anchor { opacity: 0.8; }
         p.doc-paragraph { margin-bottom: 16px; color: var(--text-secondary); }
         strong { color: var(--text-primary); font-weight: 600; }
         a { color: var(--accent); text-decoration: none; }
         a:hover { text-decoration: underline; }
-        hr.doc-divider { border: 0; border-top: 1px solid var(--border); margin: 36px 0; }
-
-        /* Lists */
-        ul.doc-list, ol.doc-list-ordered {
-            margin-bottom: 18px;
-            padding-left: 24px;
-            color: var(--text-secondary);
-        }
+        hr.doc-divider { border: 0; border-top: 1px solid var(--border-strong); margin: 36px 0; }
+        ul.doc-list, ol.doc-list-ordered { margin-bottom: 18px; padding-left: 24px; color: var(--text-secondary); }
         ul.doc-list li, ol.doc-list-ordered li { margin-bottom: 6px; }
+
+        /* Figures & Lightbox */
+        .doc-figure {
+            margin: 26px 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
+        }
+        .figure-frame {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+        .figure-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: zoom-in;
+            transition: transform 0.25s ease;
+        }
+        .figure-frame:hover img { transform: scale(1.015); }
+        .figure-zoom-hint {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            background: rgba(9, 13, 26, 0.8);
+            color: #f8fafc;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.15);
+            pointer-events: none;
+        }
+        .doc-figure figcaption {
+            padding: 10px 16px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 24px;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img {
+            max-width: 94vw;
+            max-height: 82vh;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+        }
+        #lightboxCaption {
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-top: 14px;
+            text-align: center;
+            max-width: 720px;
+        }
+        .lightbox-close {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            background: var(--bg-elevated);
+            color: #fff;
+            border: 1px solid var(--border-strong);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+        }
 
         /* Code Blocks */
         .code-container {
             background-color: var(--code-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
             margin: 20px 0;
             overflow: hidden;
         }
         .code-header {
             background-color: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--border-strong);
             padding: 6px 14px;
             display: flex;
             justify-content: space-between;
@@ -297,55 +506,28 @@
         }
         .copy-btn {
             background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-strong);
             border-radius: 4px;
             color: var(--text-secondary);
             font-size: 11px;
-            padding: 2px 8px;
+            padding: 3px 10px;
             cursor: pointer;
-            transition: all 0.15s;
         }
-        .copy-btn:hover {
-            background: var(--accent);
-            color: #000;
-            border-color: var(--accent);
-        }
-        pre {
-            padding: 16px;
-            overflow-x: auto;
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-        code {
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 13px;
-        }
+        .copy-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+        pre { padding: 16px; overflow-x: auto; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+        code { font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 13px; }
         p code, li code, td code {
-            background-color: var(--bg-tertiary);
-            color: #f43f5e;
+            background-color: var(--bg-elevated);
+            color: #fb7185;
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 12.5px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-strong);
         }
 
         /* Callouts */
-        .callout {
-            border-left: 4px solid;
-            border-radius: 6px;
-            padding: 16px 18px;
-            margin: 22px 0;
-            font-size: 14px;
-        }
-        .callout-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            letter-spacing: 0.3px;
-        }
+        .callout { border-left: 4px solid; border-radius: 8px; padding: 16px 18px; margin: 22px 0; font-size: 14px; }
+        .callout-header { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
         .callout-warning { background-color: var(--callout-warn-bg); border-color: var(--callout-warn-border); }
         .callout-warning .callout-title { color: var(--callout-warn-border); }
         .callout-tip { background-color: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
@@ -358,113 +540,251 @@
         .callout-content p:last-child { margin-bottom: 0; }
 
         /* Tables */
-        .table-responsive {
-            overflow-x: auto;
-            margin: 24px 0;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
-        table.doc-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13.5px;
-            text-align: left;
-        }
-        table.doc-table th {
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            font-weight: 600;
-            padding: 11px 14px;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-        table.doc-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--border);
-            color: var(--text-secondary);
-            line-height: 1.5;
-        }
+        .table-responsive { overflow-x: auto; margin: 24px 0; border: 1px solid var(--border-strong); border-radius: 9px; }
+        table.doc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+        table.doc-table th { background-color: var(--bg-secondary); color: var(--text-primary); font-weight: 600; padding: 11px 14px; border-bottom: 1px solid var(--border-strong); }
+        table.doc-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); line-height: 1.5; }
         table.doc-table tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.015); }
-        table.doc-table tr:hover { background-color: rgba(255, 255, 255, 0.03); }
+        table.doc-table tr:hover { background-color: rgba(56, 189, 248, 0.04); }
 
-        /* Math Styling */
-        .math-block {
-            overflow-x: auto;
-            padding: 14px 18px;
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border);
+        /* Math */
+        .math-block { overflow-x: auto; padding: 14px 18px; background-color: var(--bg-secondary); border: 1px solid var(--border-strong); border-radius: 8px; margin: 20px 0; text-align: center; }
+        .math-display { display: block; margin: 12px 0; overflow-x: auto; }
+
+        /* Quiz Mode (Vol 09) */
+        .quiz-toolbar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .quiz-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .quiz-mode-toggle {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .quiz-mode-toggle.active {
+            background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22));
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .quiz-count-badge { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .quiz-filter-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+        .quiz-filter-input:focus { border-color: var(--accent); }
+        .quiz-reveal-btn {
+            display: none;
+            width: 100%;
+            text-align: left;
+            padding: 11px 16px;
+            margin: 14px 0;
+            background: var(--bg-elevated);
+            border: 1px dashed var(--accent);
+            color: var(--accent);
             border-radius: 8px;
-            margin: 20px 0;
-            text-align: center;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
         }
-        .math-display {
-            display: block;
-            margin: 12px 0;
-            overflow-x: auto;
-        }
+        body.quiz-mode-on .quiz-reveal-btn { display: block; }
+        body.quiz-mode-on .quiz-answer-body { display: none; }
+        body.quiz-mode-on .quiz-answer-wrap.revealed .quiz-answer-body { display: block; }
 
-        /* Footer */
+        /* Quick-Jump Modal (Ctrl+K) */
+        .qk-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 950;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh;
+        }
+        .qk-modal.open { display: flex; }
+        .qk-panel {
+            width: 92%;
+            max-width: 620px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+        .qk-input-wrap {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qk-input-wrap input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+        .qk-results {
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .qk-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 7px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+        }
+        .qk-item:hover { background: var(--bg-elevated); color: var(--accent); text-decoration: none; }
+        .qk-item-tag { font-size: 11px; color: var(--text-muted); }
+
+        /* Footer & Prev/Next Pager */
+        .pager-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 48px;
+        }
+        .pager-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-decoration: none;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .pager-card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+        .pager-next { text-align: right; }
+        .pager-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .pager-title { font-size: 14.5px; color: var(--text-primary); font-weight: 700; }
         .doc-footer {
-            margin-top: 60px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-strong);
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-size: 13px;
             color: var(--text-muted);
         }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .mobile-topbar { display: flex; }
+            aside.sidebar { transform: translateX(-100%); }
+            aside.sidebar.open { transform: translateX(0); }
+            main.main-wrapper {
+                margin-left: 0;
+                padding: 76px 20px 64px 20px;
+            }
+            h1.doc-title { font-size: 26px; }
+            .pager-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
-<body>
+<body id="top">
+    <div id="readingProgress"></div>
+
+    <!-- Mobile Header -->
+    <header class="mobile-topbar">
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+        <div class="mobile-brand">07: Production Architecture &amp; LLMOps</div>
+        <button class="mobile-search-btn" onclick="openQuickJump()" aria-label="Search">🔍</button>
+    </header>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileMenu()"></div>
+
     <!-- Left Navigation Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="mainSidebar">
         <div class="sidebar-header">
             <a href="../index.html" style="text-decoration:none; color:inherit;">
                 <h2>⚡ Agentic AI Suite</h2>
-                <p>Senior · Staff · Lead Mastery &larr; Home</p>
+                <p>Senior · Staff · Lead &larr; Home</p>
             </a>
         </div>
         <div class="sidebar-search">
+            <button class="quick-jump-trigger" onclick="openQuickJump()">
+                <span>🔍 Quick Jump...</span>
+                <span class="kbd-hint">Ctrl+K</span>
+            </button>
             <input type="text" id="searchInput" placeholder="Filter volumes..." onkeyup="filterNav()">
         </div>
         <nav class="nav-container">
             <ul class="nav-links">
                 <li><a href="../index.html"><span class="nav-icon">🏠</span> <span class="nav-title">Home Portal</span></a></li>
             </ul>
-            <ul class="nav-links">
-<li class=""><a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html"><span class="nav-icon">📊</span> <span class="nav-title">00. Market Analysis & Syllabus</span></a></li>
-<li class=""><a href="01_Agent_Foundations_and_Cognitive_Architectures.html"><span class="nav-icon">🧠</span> <span class="nav-title">01. Foundations & Architectures</span></a></li>
-<li class=""><a href="02_Tool_Use_Function_Calling_and_Protocols.html"><span class="nav-icon">🔌</span> <span class="nav-title">02. Tool Use, MCP & Protocols</span></a></li>
-<li class=""><a href="03_Memory_Context_Engineering_and_Agentic_RAG.html"><span class="nav-icon">💾</span> <span class="nav-title">03. Memory & Agentic RAG</span></a></li>
-<li class=""><a href="04_Multi_Agent_Systems_and_Orchestration.html"><span class="nav-icon">🤖</span> <span class="nav-title">04. Multi-Agent Orchestration</span></a></li>
-<li class=""><a href="05_Evaluation_Observability_and_Reliability.html"><span class="nav-icon">📈</span> <span class="nav-title">05. Evals & Observability</span></a></li>
-<li class=""><a href="06_Security_Guardrails_and_Enterprise_Governance.html"><span class="nav-icon">🛡️</span> <span class="nav-title">06. Security & Governance</span></a></li>
-<li class="active"><a href="07_Production_Architecture_Deployment_and_LLMOps.html"><span class="nav-icon">⚙️</span> <span class="nav-title">07. Production & LLMOps</span></a></li>
-<li class=""><a href="08_System_Design_Blueprints_and_Case_Studies.html"><span class="nav-icon">📐</span> <span class="nav-title">08. System Design Case Studies</span></a></li>
-<li class=""><a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html"><span class="nav-icon">🎯</span> <span class="nav-title">09. Hard Question Bank (120 Qs)</span></a></li>
+            <ul class="nav-links" id="volumeNavList">
+<li class="" data-doc-id="00_Job_Market_Analysis_and_Master_Syllabus"><a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html"><span class="nav-icon">📊</span> <span class="nav-title">00. Market Analysis & Syllabus</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="01_Agent_Foundations_and_Cognitive_Architectures"><a href="01_Agent_Foundations_and_Cognitive_Architectures.html"><span class="nav-icon">🧠</span> <span class="nav-title">01. Foundations & Architectures</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="02_Tool_Use_Function_Calling_and_Protocols"><a href="02_Tool_Use_Function_Calling_and_Protocols.html"><span class="nav-icon">🔌</span> <span class="nav-title">02. Tool Use, MCP & Protocols</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="03_Memory_Context_Engineering_and_Agentic_RAG"><a href="03_Memory_Context_Engineering_and_Agentic_RAG.html"><span class="nav-icon">💾</span> <span class="nav-title">03. Memory & Agentic RAG</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="04_Multi_Agent_Systems_and_Orchestration"><a href="04_Multi_Agent_Systems_and_Orchestration.html"><span class="nav-icon">🤖</span> <span class="nav-title">04. Multi-Agent Orchestration</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="05_Evaluation_Observability_and_Reliability"><a href="05_Evaluation_Observability_and_Reliability.html"><span class="nav-icon">📈</span> <span class="nav-title">05. Evals & Observability</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="06_Security_Guardrails_and_Enterprise_Governance"><a href="06_Security_Guardrails_and_Enterprise_Governance.html"><span class="nav-icon">🛡️</span> <span class="nav-title">06. Security & Governance</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="active" data-doc-id="07_Production_Architecture_Deployment_and_LLMOps"><a href="07_Production_Architecture_Deployment_and_LLMOps.html"><span class="nav-icon">⚙️</span> <span class="nav-title">07. Production & LLMOps</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="08_System_Design_Blueprints_and_Case_Studies"><a href="08_System_Design_Blueprints_and_Case_Studies.html"><span class="nav-icon">📐</span> <span class="nav-title">08. System Design Case Studies</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="09_Agentic_AI_Hard_Question_Bank_and_Solutions"><a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html"><span class="nav-icon">🎯</span> <span class="nav-title">09. Hard Question Bank (120 Qs)</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
 </ul>
 
         </nav>
         <div class="sidebar-footer">
-            <span>Suite v2.5</span>
+            <span id="sidebarProgressText">0/10 Done</span>
             <button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
         </div>
     </aside>
 
-    <!-- Main Content Area -->
+    <!-- Main Content -->
     <main class="main-wrapper">
         <article class="content-area">
             <div class="doc-header">
-                <div class="doc-subtitle">Senior / Staff / Lead Agentic AI Engineer Study Suite</div>
+                <div class="doc-meta-row">
+                    <div class="doc-subtitle">Senior / Staff / Lead Agentic AI Engineer Study Suite</div>
+                    <div class="doc-badges">
+                        <span class="meta-pill">⏱️ ~35 min read</span>
+                        <a class="meta-pill" href="../out/07_Production_Architecture_Deployment_and_LLMOps.docx">📄 Download .docx</a>
+                        <button class="complete-btn" id="markCompleteBtn" onclick="toggleModuleComplete()">○ Mark Complete</button>
+                    </div>
+                </div>
                 <h1 class="doc-title">07: Production Architecture &amp; LLMOps</h1>
             </div>
 
-            <section class="doc-section">
-<h1 id="reference-agent-platform-architecture-2" class="doc-heading doc-h1"><a href="#reference-agent-platform-architecture-2" class="heading-anchor">#</a> Reference Agent Platform Architecture</h1>
+            
+            <figure class="doc-figure"><div class="figure-frame"><img src="../assets/vol07-prod-llmops.jpg" alt="Production Agent Platform: Gateway, Model Cascading, vLLM/SGLang and FinOps Telemetry" loading="lazy" decoding="async" onclick="openLightbox(this)"><span class="figure-zoom-hint">Click to zoom</span></div><figcaption>Production Agent Platform: Gateway, Model Cascading, vLLM/SGLang and FinOps Telemetry</figcaption></figure>
+<section class="doc-section">
+<h1 id="reference-agent-platform-architecture-4" class="doc-heading doc-h1"><a href="#reference-agent-platform-architecture-4" class="heading-anchor">#</a> Reference Agent Platform Architecture</h1>
 </section>
 <section class="doc-section">
-<h2 id="why-agents-need-a-platform-not-a-script-4" class="doc-heading doc-h2"><a href="#why-agents-need-a-platform-not-a-script-4" class="heading-anchor">#</a> Why Agents Need a Platform, Not a Script</h2>
+<h2 id="why-agents-need-a-platform-not-a-script-6" class="doc-heading doc-h2"><a href="#why-agents-need-a-platform-not-a-script-6" class="heading-anchor">#</a> Why Agents Need a Platform, Not a Script</h2>
 <p class="doc-paragraph">A prototype agent is a loop: call a model, parse tool calls, execute tools, append results, repeat until the model stops. That loop fits in sixty lines of Python and works beautifully on a laptop. In production the same loop must survive provider outages, enforce per-tenant budgets, resume after a pod is evicted mid-run, stream partial output to a browser, keep secrets away from the model, emit traces an on-call engineer can read at 3 a.m., and be upgraded without breaking in-flight sessions. None of those concerns live in the loop itself. They live in the platform around it.</p>
 <p class="doc-paragraph">The mental model that scales is to treat the <strong>agent loop as a stateful, non-deterministic, long-running workflow whose steps are expensive remote calls</strong>. Every property of that sentence drives an architectural decision:</p>
 <ul class="doc-list">
@@ -475,7 +795,7 @@
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="the-layered-reference-architecture-15" class="doc-heading doc-h2"><a href="#the-layered-reference-architecture-15" class="heading-anchor">#</a> The Layered Reference Architecture</h2>
+<h2 id="the-layered-reference-architecture-17" class="doc-heading doc-h2"><a href="#the-layered-reference-architecture-17" class="heading-anchor">#</a> The Layered Reference Architecture</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">                 +---------------------------------------------------+
  Clients  ----&gt;  |  Edge / API Gateway (authn, WAF, rate limit, SSE) |
  (web, mobile,   +-------------------------+-------------------------+
@@ -518,19 +838,19 @@
           | eval pipelines, cost ledger, trajectory warehouse          |
           +-----------------------------------------------------------+</code></pre></div>
 <p class="doc-paragraph">Each box has a clear contract.</p>
-<h3 id="edge-api-gateway-63" class="doc-heading doc-h3"><a href="#edge-api-gateway-63" class="heading-anchor">#</a> Edge / API Gateway</h3>
+<h3 id="edge-api-gateway-65" class="doc-heading doc-h3"><a href="#edge-api-gateway-65" class="heading-anchor">#</a> Edge / API Gateway</h3>
 <p class="doc-paragraph">Terminates TLS, authenticates the caller (OIDC/JWT, API keys, mTLS for service-to-service and A2A peers), applies coarse rate limits, and holds long-lived connections for Server-Sent Events or WebSockets. It must be configured for long idle timeouts — many default load balancers kill connections at 60 seconds, which silently truncates streaming responses from reasoning models that think for 90 seconds before emitting the first visible token.</p>
-<h3 id="session-service-67" class="doc-heading doc-h3"><a href="#session-service-67" class="heading-anchor">#</a> Session Service</h3>
+<h3 id="session-service-69" class="doc-heading doc-h3"><a href="#session-service-69" class="heading-anchor">#</a> Session Service</h3>
 <p class="doc-paragraph">Owns the mapping from user/tenant to session, issues <strong>idempotency keys</strong> for every user turn, and is the source of truth for &quot;which run is currently active for this conversation.&quot; It prevents the classic double-submit bug where a user hits Enter twice and two agent runs race to write to the same conversation.</p>
-<h3 id="orchestrator-71" class="doc-heading doc-h3"><a href="#orchestrator-71" class="heading-anchor">#</a> Orchestrator</h3>
+<h3 id="orchestrator-73" class="doc-heading doc-h3"><a href="#orchestrator-73" class="heading-anchor">#</a> Orchestrator</h3>
 <p class="doc-paragraph">Decides how a run executes. Short interactive turns may run inline in the request-handling process. Anything that can exceed a few tens of seconds, needs human approval, or has side effects that must not be duplicated goes to a <strong>durable orchestrator</strong>: Temporal, a queue-plus-worker system, or a graph runtime with a persistent checkpointer (LangGraph with a Postgres checkpointer, Google ADK with a persistent session service, OpenAI Agents SDK sessions backed by a database, etc.).</p>
-<h3 id="agent-runtime-75" class="doc-heading doc-h3"><a href="#agent-runtime-75" class="heading-anchor">#</a> Agent Runtime</h3>
+<h3 id="agent-runtime-77" class="doc-heading doc-h3"><a href="#agent-runtime-77" class="heading-anchor">#</a> Agent Runtime</h3>
 <p class="doc-paragraph">The loop itself, plus a context builder (assembles system prompt, memory, retrieved docs, tool schemas in a cache-friendly order), a policy layer (which tools are allowed for this tenant/user/step), and guardrails (input/output classifiers, PII redaction, tool-call validation). Frameworks — OpenAI Agents SDK, Claude Agent SDK, Google ADK, LangGraph, CrewAI, AG2 — live here. The platform should treat the framework as a replaceable component behind a stable internal interface.</p>
-<h3 id="llm-gateway-and-model-router-79" class="doc-heading doc-h3"><a href="#llm-gateway-and-model-router-79" class="heading-anchor">#</a> LLM Gateway and Model Router</h3>
+<h3 id="llm-gateway-and-model-router-81" class="doc-heading doc-h3"><a href="#llm-gateway-and-model-router-81" class="heading-anchor">#</a> LLM Gateway and Model Router</h3>
 <p class="doc-paragraph">A single egress point for all model traffic. It normalises provider APIs, enforces quotas, does cross-provider fallback, routes by task difficulty, attaches cost accounting, and is the natural place for semantic/exact caching and prompt-cache-aware request shaping. Covered in depth later.</p>
-<h3 id="tool-layer-83" class="doc-heading doc-h3"><a href="#tool-layer-83" class="heading-anchor">#</a> Tool Layer</h3>
+<h3 id="tool-layer-85" class="doc-heading doc-h3"><a href="#tool-layer-85" class="heading-anchor">#</a> Tool Layer</h3>
 <p class="doc-paragraph">Tools are exposed increasingly via <strong>MCP (Model Context Protocol)</strong> servers — a JSON-RPC protocol where servers advertise tools, resources and prompts, and clients (the agent runtime) invoke them over stdio or Streamable HTTP. Remote MCP servers use OAuth 2.1-based authorization. Inter-agent delegation across organisational boundaries increasingly uses <strong>A2A (Agent2Agent)</strong>, where agents publish an Agent Card describing skills and endpoints and exchange tasks with lifecycle states. The platform's tool layer adds what protocols alone do not: per-tenant credential injection, egress allow-lists, sandboxing for code execution and computer use, timeouts, and audit logs.</p>
-<h3 id="memory-and-state-87" class="doc-heading doc-h3"><a href="#memory-and-state-87" class="heading-anchor">#</a> Memory and State</h3>
+<h3 id="memory-and-state-89" class="doc-heading doc-h3"><a href="#memory-and-state-89" class="heading-anchor">#</a> Memory and State</h3>
 <p class="doc-paragraph">Distinguish carefully:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -583,9 +903,9 @@
 <p>Storing agent run state only in process memory is the most common production failure for teams moving from prototype. A rolling deploy or OOM kill silently drops every in-flight run; users see a spinner forever. Any run longer than your p99 deploy-drain window must be checkpointed externally.</p>
 </div>
 </div>
-<h3 id="queues-103" class="doc-heading doc-h3"><a href="#queues-103" class="heading-anchor">#</a> Queues</h3>
+<h3 id="queues-105" class="doc-heading doc-h3"><a href="#queues-105" class="heading-anchor">#</a> Queues</h3>
 <p class="doc-paragraph">Queues decouple request acceptance from execution, absorb bursts, and provide retry semantics. Use them for long runs, batch jobs (evals, backfills, nightly report agents), and fan-out sub-agent work. Common choices: SQS, Pub/Sub, Kafka (when you also want the event log), Redis Streams, NATS JetStream, or Temporal task queues (which give you queue plus durable state together).</p>
-<h3 id="observability-107" class="doc-heading doc-h3"><a href="#observability-107" class="heading-anchor">#</a> Observability</h3>
+<h3 id="observability-109" class="doc-heading doc-h3"><a href="#observability-109" class="heading-anchor">#</a> Observability</h3>
 <p class="doc-paragraph">Every model call, tool call and agent step should be a span. The OpenTelemetry GenAI semantic conventions define attributes such as model name, token usage, and operation type; most agent frameworks and gateways now emit OTel or integrate with Langfuse, LangSmith, Arize Phoenix, Braintrust, Datadog LLM Observability, and similar. Beyond traces you need a <strong>cost ledger</strong> (per tenant, per feature, per model), and a <strong>trajectory warehouse</strong> that feeds evaluation and post-training.</p>
 <div class="callout callout-tip">
 <div class="callout-header"><span class="callout-icon">💡</span> <span class="callout-title">STAFF-LEVEL TIP</span></div>
@@ -595,7 +915,7 @@
 </div>
 </section>
 <section class="doc-section">
-<h2 id="request-lifecycle-walkthrough-114" class="doc-heading doc-h2"><a href="#request-lifecycle-walkthrough-114" class="heading-anchor">#</a> Request Lifecycle Walkthrough</h2>
+<h2 id="request-lifecycle-walkthrough-116" class="doc-heading doc-h2"><a href="#request-lifecycle-walkthrough-116" class="heading-anchor">#</a> Request Lifecycle Walkthrough</h2>
 <p class="doc-paragraph">Consider a user asking a support agent: &quot;Refund my last order and email me the receipt.&quot;</p>
 <ol class="doc-list-ordered">
 <li>The gateway authenticates the JWT, resolves tenant <code>acme</code>, checks the tenant's request-rate bucket, and upgrades to SSE.</li>
@@ -608,7 +928,7 @@
 </ol>
 </section>
 <section class="doc-section">
-<h2 id="control-plane-vs-data-plane-126" class="doc-heading doc-h2"><a href="#control-plane-vs-data-plane-126" class="heading-anchor">#</a> Control Plane vs Data Plane</h2>
+<h2 id="control-plane-vs-data-plane-128" class="doc-heading doc-h2"><a href="#control-plane-vs-data-plane-128" class="heading-anchor">#</a> Control Plane vs Data Plane</h2>
 <p class="doc-paragraph">Mature platforms split:</p>
 <ul class="doc-list">
 <li><strong>Control plane</strong>: agent definitions, prompt versions, tool registry, model catalogue, routing policies, tenant config, budgets, feature flags, eval results. Low QPS, strongly consistent, audited, changes go through review.</li>
@@ -622,10 +942,10 @@
 </div>
 </section>
 <section class="doc-section">
-<h1 id="execution-models-sync-async-and-event-driven-136" class="doc-heading doc-h1"><a href="#execution-models-sync-async-and-event-driven-136" class="heading-anchor">#</a> Execution Models: Sync, Async, and Event-Driven</h1>
+<h1 id="execution-models-sync-async-and-event-driven-138" class="doc-heading doc-h1"><a href="#execution-models-sync-async-and-event-driven-138" class="heading-anchor">#</a> Execution Models: Sync, Async, and Event-Driven</h1>
 </section>
 <section class="doc-section">
-<h2 id="the-spectrum-138" class="doc-heading doc-h2"><a href="#the-spectrum-138" class="heading-anchor">#</a> The Spectrum</h2>
+<h2 id="the-spectrum-140" class="doc-heading doc-h2"><a href="#the-spectrum-140" class="heading-anchor">#</a> The Spectrum</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Mode</th>
@@ -674,7 +994,7 @@
 <p class="doc-paragraph">The deciding question is not &quot;how long does it usually take&quot; but &quot;<strong>what is the p99 duration and what happens if the executing process dies halfway?</strong>&quot; If the answer involves side effects or more than one user-visible minute of lost work, use durable async execution.</p>
 </section>
 <section class="doc-section">
-<h2 id="synchronous-inline-150" class="doc-heading doc-h2"><a href="#synchronous-inline-150" class="heading-anchor">#</a> Synchronous Inline</h2>
+<h2 id="synchronous-inline-152" class="doc-heading doc-h2"><a href="#synchronous-inline-152" class="heading-anchor">#</a> Synchronous Inline</h2>
 <p class="doc-paragraph">Best for chat-like interactions. The runner holds the request open and streams tokens. Keep the loop bounded: maximum steps (e.g., 8–15), maximum wall-clock (e.g., 60 s), maximum tokens. If a run exceeds limits, hand off to async mode rather than failing — &quot;This is taking longer; I'll notify you when it's done.&quot;</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python"># Framework-agnostic pseudocode for a bounded inline loop
 async def run_inline(ctx, messages, tools, limits):
@@ -695,7 +1015,7 @@ async def run_inline(ctx, messages, tools, limits):
     return await ctx.escalate_to_async(messages)</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="async-job-pattern-174" class="doc-heading doc-h2"><a href="#async-job-pattern-174" class="heading-anchor">#</a> Async Job Pattern</h2>
+<h2 id="async-job-pattern-176" class="doc-heading doc-h2"><a href="#async-job-pattern-176" class="heading-anchor">#</a> Async Job Pattern</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Client --POST /runs--&gt; API --enqueue--&gt; Queue --&gt; Worker pool
    ^                     |                           |
    |                     +--201 {run_id}             +--&gt; checkpoints to DB
@@ -704,7 +1024,7 @@ async def run_inline(ctx, messages, tools, limits):
 <p class="doc-paragraph">The API returns a run id immediately. The client subscribes to an event stream keyed by run id. Workers publish events to a bus (Redis Streams, Kafka, NATS) and the streaming endpoint tails the bus. This decouples which pod runs the agent from which pod holds the client connection — essential once you have more than one replica.</p>
 </section>
 <section class="doc-section">
-<h2 id="event-driven-agents-186" class="doc-heading doc-h2"><a href="#event-driven-agents-186" class="heading-anchor">#</a> Event-Driven Agents</h2>
+<h2 id="event-driven-agents-188" class="doc-heading doc-h2"><a href="#event-driven-agents-188" class="heading-anchor">#</a> Event-Driven Agents</h2>
 <p class="doc-paragraph">Here agents are consumers of business events: <code>ticket.created</code>, <code>pr.opened</code>, <code>alert.fired</code>. Key design rules:</p>
 <ul class="doc-list">
 <li><strong>Partition by entity</strong> (ticket id, repo) so events for one entity are processed in order by one consumer at a time; otherwise two agent runs may act on the same ticket concurrently.</li>
@@ -742,15 +1062,15 @@ async def run_inline(ctx, messages, tools, limits):
 </div>
 </section>
 <section class="doc-section">
-<h1 id="long-running-agents-with-queues-workers-and-durable-execution-204" class="doc-heading doc-h1"><a href="#long-running-agents-with-queues-workers-and-durable-execution-204" class="heading-anchor">#</a> Long-Running Agents with Queues, Workers, and Durable Execution</h1>
+<h1 id="long-running-agents-with-queues-workers-and-durable-execution-206" class="doc-heading doc-h1"><a href="#long-running-agents-with-queues-workers-and-durable-execution-206" class="heading-anchor">#</a> Long-Running Agents with Queues, Workers, and Durable Execution</h1>
 </section>
 <section class="doc-section">
-<h2 id="the-core-problem-206" class="doc-heading doc-h2"><a href="#the-core-problem-206" class="heading-anchor">#</a> The Core Problem</h2>
+<h2 id="the-core-problem-208" class="doc-heading doc-h2"><a href="#the-core-problem-208" class="heading-anchor">#</a> The Core Problem</h2>
 <p class="doc-paragraph">An agent that researches for 40 minutes, calling 200 tools, will encounter: provider 529/overloaded errors, rate limits, pod restarts, network partitions, and tool timeouts. Each failure must resume from the last good step, not from scratch, and must never repeat a non-idempotent side effect.</p>
 </section>
 <section class="doc-section">
-<h2 id="three-implementation-approaches-210" class="doc-heading doc-h2"><a href="#three-implementation-approaches-210" class="heading-anchor">#</a> Three Implementation Approaches</h2>
-<h3 id="approach-a-queue-workers-checkpoints-diy-212" class="doc-heading doc-h3"><a href="#approach-a-queue-workers-checkpoints-diy-212" class="heading-anchor">#</a> Approach A: Queue + Workers + Checkpoints (DIY)</h3>
+<h2 id="three-implementation-approaches-212" class="doc-heading doc-h2"><a href="#three-implementation-approaches-212" class="heading-anchor">#</a> Three Implementation Approaches</h2>
+<h3 id="approach-a-queue-workers-checkpoints-diy-214" class="doc-heading doc-h3"><a href="#approach-a-queue-workers-checkpoints-diy-214" class="heading-anchor">#</a> Approach A: Queue + Workers + Checkpoints (DIY)</h3>
 <p class="doc-paragraph">Each agent step is a message. A worker pulls a message, loads the checkpoint, performs one step (one model call plus its tool calls), writes the new checkpoint transactionally with the next step message (outbox pattern), and acks.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python"># Pseudocode: one step per message with transactional outbox
 def handle_step(msg):
@@ -767,7 +1087,7 @@ def handle_step(msg):
             db.outbox_insert(topic=&quot;agent.completed&quot;, payload={&quot;run_id&quot;: run.id})
     ack(msg)</code></pre></div>
 <p class="doc-paragraph">Pros: simple infra, full control. Cons: you re-invent timers, signals, versioning, visibility, and heartbeat handling.</p>
-<h3 id="approach-b-durable-execution-temporal-and-peers-235" class="doc-heading doc-h3"><a href="#approach-b-durable-execution-temporal-and-peers-235" class="heading-anchor">#</a> Approach B: Durable Execution (Temporal and peers)</h3>
+<h3 id="approach-b-durable-execution-temporal-and-peers-237" class="doc-heading doc-h3"><a href="#approach-b-durable-execution-temporal-and-peers-237" class="heading-anchor">#</a> Approach B: Durable Execution (Temporal and peers)</h3>
 <p class="doc-paragraph">Temporal models a run as a <strong>workflow</strong> (deterministic code whose execution history is persisted as events) that calls <strong>activities</strong> (non-deterministic work: LLM calls, tool calls) with retry policies. If a worker dies, another replays the workflow history, skipping completed activities by reading their recorded results. This maps almost perfectly onto agent loops: the loop is workflow code, each LLM call and tool call is an activity. Temporal has published integrations for the OpenAI Agents SDK, and similar durable engines (Restate, DBOS, Inngest, AWS Step Functions, Azure Durable Functions) offer comparable semantics.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python"># Temporal Python SDK style (structure is real; activity bodies elided)
 from datetime import timedelta
@@ -821,7 +1141,7 @@ class AgentWorkflow:
 <p>Workflow code must be deterministic: no direct LLM calls, <code>random</code>, wall-clock time, or network I/O inside the workflow function — use activities and the SDK's deterministic time APIs. A subtle trap: message histories can grow to megabytes and Temporal enforces history and payload size limits. Store large tool outputs in object storage and pass references, and use continue-as-new for very long loops.</p>
 </div>
 </div>
-<h3 id="approach-c-graph-runtime-with-checkpointer-291" class="doc-heading doc-h3"><a href="#approach-c-graph-runtime-with-checkpointer-291" class="heading-anchor">#</a> Approach C: Graph Runtime with Checkpointer</h3>
+<h3 id="approach-c-graph-runtime-with-checkpointer-293" class="doc-heading doc-h3"><a href="#approach-c-graph-runtime-with-checkpointer-293" class="heading-anchor">#</a> Approach C: Graph Runtime with Checkpointer</h3>
 <p class="doc-paragraph">LangGraph persists graph state after every super-step through a checkpointer (Postgres, SQLite, Redis); <code>interrupt</code> pauses for human input and the run resumes from the thread id. Google ADK sessions and OpenAI Agents SDK sessions provide conversation persistence. These give resumability of <em>state</em> but generally not the full retry/timer/worker-lease semantics of a durable execution engine; LangGraph Platform adds a task queue and workers for that.</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -876,7 +1196,7 @@ class AgentWorkflow:
 </div>
 </section>
 <section class="doc-section">
-<h2 id="worker-design-307" class="doc-heading doc-h2"><a href="#worker-design-307" class="heading-anchor">#</a> Worker Design</h2>
+<h2 id="worker-design-309" class="doc-heading doc-h2"><a href="#worker-design-309" class="heading-anchor">#</a> Worker Design</h2>
 <ul class="doc-list">
 <li><strong>Separate worker pools by resource profile</strong>: LLM-call-heavy workers are I/O bound (high concurrency per process, async); code-execution or browser/computer-use workers are CPU/memory bound and need sandboxed isolation (gVisor, Firecracker microVMs, Kata).</li>
 <li><strong>Heartbeats and leases</strong>: a worker holding a 10-minute activity must heartbeat so the orchestrator can detect death quickly rather than waiting the full timeout.</li>
@@ -891,14 +1211,14 @@ class AgentWorkflow:
 </div>
 </section>
 <section class="doc-section">
-<h1 id="streaming-sse-websockets-and-event-protocols-317" class="doc-heading doc-h1"><a href="#streaming-sse-websockets-and-event-protocols-317" class="heading-anchor">#</a> Streaming: SSE, WebSockets, and Event Protocols</h1>
+<h1 id="streaming-sse-websockets-and-event-protocols-319" class="doc-heading doc-h1"><a href="#streaming-sse-websockets-and-event-protocols-319" class="heading-anchor">#</a> Streaming: SSE, WebSockets, and Event Protocols</h1>
 </section>
 <section class="doc-section">
-<h2 id="why-stream-319" class="doc-heading doc-h2"><a href="#why-stream-319" class="heading-anchor">#</a> Why Stream</h2>
+<h2 id="why-stream-321" class="doc-heading doc-h2"><a href="#why-stream-321" class="heading-anchor">#</a> Why Stream</h2>
 <p class="doc-paragraph">Perceived latency is dominated by time-to-first-visible-output. A 12-second answer that starts rendering at 700 ms feels faster than a 6-second answer delivered all at once. For agents, streaming also conveys <em>progress</em>: &quot;Searching orders…&quot;, &quot;Calling refund API…&quot;, which drastically reduces abandonment during multi-step runs.</p>
 </section>
 <section class="doc-section">
-<h2 id="transport-choices-323" class="doc-heading doc-h2"><a href="#transport-choices-323" class="heading-anchor">#</a> Transport Choices</h2>
+<h2 id="transport-choices-325" class="doc-heading doc-h2"><a href="#transport-choices-325" class="heading-anchor">#</a> Transport Choices</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Transport</th>
@@ -947,7 +1267,7 @@ class AgentWorkflow:
 <p class="doc-paragraph">Provider APIs themselves stream via SSE (OpenAI Responses API, Anthropic Messages API, Gemini), and realtime voice APIs use WebSocket or WebRTC. MCP's Streamable HTTP transport can upgrade responses to SSE for server-to-client messages. A2A supports SSE streaming of task updates.</p>
 </section>
 <section class="doc-section">
-<h2 id="designing-an-agent-event-schema-335" class="doc-heading doc-h2"><a href="#designing-an-agent-event-schema-335" class="heading-anchor">#</a> Designing an Agent Event Schema</h2>
+<h2 id="designing-an-agent-event-schema-337" class="doc-heading doc-h2"><a href="#designing-an-agent-event-schema-337" class="heading-anchor">#</a> Designing an Agent Event Schema</h2>
 <p class="doc-paragraph">Do not forward raw provider deltas to the browser. Define your own typed event stream, so you can switch providers and add agent-level events:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">json</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-json">{&quot;id&quot;:&quot;412&quot;,&quot;event&quot;:&quot;run.started&quot;,&quot;data&quot;:{&quot;run_id&quot;:&quot;r_9&quot;,&quot;agent&quot;:&quot;support@v31&quot;}}
 {&quot;id&quot;:&quot;413&quot;,&quot;event&quot;:&quot;step.started&quot;,&quot;data&quot;:{&quot;step&quot;:1,&quot;kind&quot;:&quot;model&quot;}}
@@ -960,7 +1280,7 @@ class AgentWorkflow:
 <p class="doc-paragraph">Open protocols such as AG-UI standardise this agent-to-frontend event layer; adopting one (or mirroring its shape) eases frontend reuse.</p>
 </section>
 <section class="doc-section">
-<h2 id="resumable-streams-352" class="doc-heading doc-h2"><a href="#resumable-streams-352" class="heading-anchor">#</a> Resumable Streams</h2>
+<h2 id="resumable-streams-354" class="doc-heading doc-h2"><a href="#resumable-streams-354" class="heading-anchor">#</a> Resumable Streams</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Worker --XADD run:r_9--&gt; Redis Stream &lt;--XREAD from last id-- SSE endpoint (any pod)
                                                      ^
                      Browser reconnects with Last-Event-ID: 421</code></pre></div>
@@ -1008,7 +1328,7 @@ async def events(run_id: str, request: Request):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="interruption-and-steering-400" class="doc-heading doc-h2"><a href="#interruption-and-steering-400" class="heading-anchor">#</a> Interruption and Steering</h2>
+<h2 id="interruption-and-steering-402" class="doc-heading doc-h2"><a href="#interruption-and-steering-402" class="heading-anchor">#</a> Interruption and Steering</h2>
 <p class="doc-paragraph">Users want to stop or redirect an agent mid-run. With WebSockets, the client sends <code>{&quot;type&quot;:&quot;cancel&quot;}</code> or <code>{&quot;type&quot;:&quot;steer&quot;,&quot;text&quot;:&quot;use EU region&quot;}</code>; with SSE, use a separate POST endpoint that sends a signal to the run (e.g., Temporal signal or a Redis key the loop checks between steps). Cancellation must propagate: abort the in-flight provider stream (saving tokens), cancel pending tool calls if safe, and record the partial state.</p>
 <div class="callout callout-tip">
 <div class="callout-header"><span class="callout-icon">💡</span> <span class="callout-title">STAFF-LEVEL TIP</span></div>
@@ -1018,14 +1338,14 @@ async def events(run_id: str, request: Request):
 </div>
 </section>
 <section class="doc-section">
-<h1 id="model-routing-and-cascading-408" class="doc-heading doc-h1"><a href="#model-routing-and-cascading-408" class="heading-anchor">#</a> Model Routing and Cascading</h1>
+<h1 id="model-routing-and-cascading-410" class="doc-heading doc-h1"><a href="#model-routing-and-cascading-410" class="heading-anchor">#</a> Model Routing and Cascading</h1>
 </section>
 <section class="doc-section">
-<h2 id="the-economic-premise-410" class="doc-heading doc-h2"><a href="#the-economic-premise-410" class="heading-anchor">#</a> The Economic Premise</h2>
+<h2 id="the-economic-premise-412" class="doc-heading doc-h2"><a href="#the-economic-premise-412" class="heading-anchor">#</a> The Economic Premise</h2>
 <p class="doc-paragraph">Model prices span roughly two orders of magnitude between small and frontier models, and latency spans one order. Yet in most agent workloads a large majority of calls — classification, extraction, routing decisions, simple tool-argument filling, summarisation of tool output — are well within the ability of small models. Routing sends each request to the cheapest model that meets its quality bar; cascading tries cheap first and escalates on low confidence.</p>
 </section>
 <section class="doc-section">
-<h2 id="routing-strategies-414" class="doc-heading doc-h2"><a href="#routing-strategies-414" class="heading-anchor">#</a> Routing Strategies</h2>
+<h2 id="routing-strategies-416" class="doc-heading doc-h2"><a href="#routing-strategies-416" class="heading-anchor">#</a> Routing Strategies</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Strategy</th>
@@ -1074,14 +1394,14 @@ async def events(run_id: str, request: Request):
 <p class="doc-paragraph">Most current frontier APIs expose a reasoning effort or thinking-budget parameter. Routing therefore has two axes: <em>which model</em> and <em>how much thinking</em>. A common production pattern is a fast non-reasoning model for conversational turns and a reasoning model (or high effort) only for planning, code generation, or when the cheap path fails verification.</p>
 </section>
 <section class="doc-section">
-<h2 id="cascade-mechanics-427" class="doc-heading doc-h2"><a href="#cascade-mechanics-427" class="heading-anchor">#</a> Cascade Mechanics</h2>
+<h2 id="cascade-mechanics-429" class="doc-heading doc-h2"><a href="#cascade-mechanics-429" class="heading-anchor">#</a> Cascade Mechanics</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">request --&gt; small model --&gt; verifier --&gt; pass? --yes--&gt; return
                                 |
                                 no
                                 v
                           large model --&gt; verifier --&gt; return (or human)</code></pre></div>
 <p class="doc-paragraph">The economics depend on the verifier. Good verifiers in agent systems are often <em>programmatic</em>: JSON schema validation, tool-argument validation against the API, unit tests passing, SQL that parses and returns rows, citations that exist in retrieved documents. LLM-as-judge verifiers work but add cost and their own error rate.</p>
-<h3 id="worked-cascade-math-439" class="doc-heading doc-h3"><a href="#worked-cascade-math-439" class="heading-anchor">#</a> Worked Cascade Math</h3>
+<h3 id="worked-cascade-math-441" class="doc-heading doc-h3"><a href="#worked-cascade-math-441" class="heading-anchor">#</a> Worked Cascade Math</h3>
 <p class="doc-paragraph">Let the small model cost <code>c_s</code> = 0.3 units per request, the large model <code>c_l</code> = 5 units, the verifier <code>c_v</code> = 0.05 units, and the small model passes verification with probability <code>p</code> = 0.75.</p>
 <p class="doc-paragraph">Expected cost per request with cascade:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">E[cost] = c_s + c_v + (1 - p) * (c_l + c_v)
@@ -1115,14 +1435,14 @@ async def cascade(req, tiers, verify):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="routing-in-multi-agent-systems-476" class="doc-heading doc-h2"><a href="#routing-in-multi-agent-systems-476" class="heading-anchor">#</a> Routing in Multi-Agent Systems</h2>
+<h2 id="routing-in-multi-agent-systems-478" class="doc-heading doc-h2"><a href="#routing-in-multi-agent-systems-478" class="heading-anchor">#</a> Routing in Multi-Agent Systems</h2>
 <p class="doc-paragraph">In orchestrator-worker architectures (an orchestrator plans and spawns sub-agents), the orchestrator is usually a frontier reasoning model and sub-agents can be smaller. Anthropic's published experience with multi-agent research systems noted token usage is the dominant driver of both performance and cost, with multi-agent runs consuming many times the tokens of single-agent chats. Routing sub-agents to cheaper models is often the single largest lever.</p>
 </section>
 <section class="doc-section">
-<h1 id="llm-gateways-480" class="doc-heading doc-h1"><a href="#llm-gateways-480" class="heading-anchor">#</a> LLM Gateways</h1>
+<h1 id="llm-gateways-482" class="doc-heading doc-h1"><a href="#llm-gateways-482" class="heading-anchor">#</a> LLM Gateways</h1>
 </section>
 <section class="doc-section">
-<h2 id="responsibilities-482" class="doc-heading doc-h2"><a href="#responsibilities-482" class="heading-anchor">#</a> Responsibilities</h2>
+<h2 id="responsibilities-484" class="doc-heading doc-h2"><a href="#responsibilities-484" class="heading-anchor">#</a> Responsibilities</h2>
 <p class="doc-paragraph">An LLM gateway is a reverse proxy specialised for model APIs. Open-source and commercial options include LiteLLM, Portkey, Kong AI Gateway, Envoy AI Gateway, Cloudflare AI Gateway, Azure API Management AI policies, and in-house builds. Core responsibilities:</p>
 <ol class="doc-list-ordered">
 <li><strong>Unified API</strong>: one schema (often OpenAI-compatible) mapped to many providers.</li>
@@ -1137,7 +1457,7 @@ async def cascade(req, tiers, verify):
 </ol>
 </section>
 <section class="doc-section">
-<h2 id="rate-limiting-with-token-buckets-496" class="doc-heading doc-h2"><a href="#rate-limiting-with-token-buckets-496" class="heading-anchor">#</a> Rate Limiting with Token Buckets</h2>
+<h2 id="rate-limiting-with-token-buckets-498" class="doc-heading doc-h2"><a href="#rate-limiting-with-token-buckets-498" class="heading-anchor">#</a> Rate Limiting with Token Buckets</h2>
 <p class="doc-paragraph">Providers limit both requests per minute (RPM) and tokens per minute (TPM), sometimes separately for input and output. The gateway must enforce your <em>internal</em> allocation of those limits so one tenant cannot starve others.</p>
 <p class="doc-paragraph">A token-bucket limiter per (tenant, model) key, with capacity <code>B</code> and refill rate <code>r</code> tokens/s, admits a request costing <code>k</code> tokens if bucket ≥ <code>k</code>. The difficulty: output tokens are unknown up front. Common approach — reserve <code>input_tokens + max_tokens</code> estimate at admission, then refund the unused portion after completion.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python"># Redis Lua-backed token bucket with reservation and refund (sketch)
@@ -1177,7 +1497,7 @@ async def settle(tenant, model, reserved, actual_in, actual_out):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="fallback-design-537" class="doc-heading doc-h2"><a href="#fallback-design-537" class="heading-anchor">#</a> Fallback Design</h2>
+<h2 id="fallback-design-539" class="doc-heading doc-h2"><a href="#fallback-design-539" class="heading-anchor">#</a> Fallback Design</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">primary: provider A, model X, region us-east
   on 429/5xx/timeout --&gt; provider A, model X, region us-west
   on failure         --&gt; provider B, model Y (equivalent tier)
@@ -1237,7 +1557,7 @@ async def settle(tenant, model, reserved, actual_in, actual_out):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="quotas-budgets-and-hierarchies-565" class="doc-heading doc-h2"><a href="#quotas-budgets-and-hierarchies-565" class="heading-anchor">#</a> Quotas, Budgets, and Hierarchies</h2>
+<h2 id="quotas-budgets-and-hierarchies-567" class="doc-heading doc-h2"><a href="#quotas-budgets-and-hierarchies-567" class="heading-anchor">#</a> Quotas, Budgets, and Hierarchies</h2>
 <p class="doc-paragraph">Quotas should be hierarchical: organisation → tenant → team/feature → user, each with soft (alert) and hard (block or degrade) limits on spend and tokens. Hard limits for end users should degrade gracefully (switch to cheaper model, reduce max steps) rather than error.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">yaml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-yaml"># Example gateway budget policy (illustrative schema)
 budgets:
@@ -1256,7 +1576,7 @@ budgets:
     on_hard_limit: block_with_message</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="caching-at-the-gateway-587" class="doc-heading doc-h2"><a href="#caching-at-the-gateway-587" class="heading-anchor">#</a> Caching at the Gateway</h2>
+<h2 id="caching-at-the-gateway-589" class="doc-heading doc-h2"><a href="#caching-at-the-gateway-589" class="heading-anchor">#</a> Caching at the Gateway</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Cache type</th>
@@ -1298,10 +1618,10 @@ budgets:
 </div>
 </section>
 <section class="doc-section">
-<h1 id="latency-engineering-599" class="doc-heading doc-h1"><a href="#latency-engineering-599" class="heading-anchor">#</a> Latency Engineering</h1>
+<h1 id="latency-engineering-601" class="doc-heading doc-h1"><a href="#latency-engineering-601" class="heading-anchor">#</a> Latency Engineering</h1>
 </section>
 <section class="doc-section">
-<h2 id="decomposing-agent-latency-601" class="doc-heading doc-h2"><a href="#decomposing-agent-latency-601" class="heading-anchor">#</a> Decomposing Agent Latency</h2>
+<h2 id="decomposing-agent-latency-603" class="doc-heading doc-h2"><a href="#decomposing-agent-latency-603" class="heading-anchor">#</a> Decomposing Agent Latency</h2>
 <p class="doc-paragraph">For a single model call:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">latency = network RTT + queueing + prefill(input_tokens) + [reasoning tokens decode] + visible output tokens decode
 TTFT  ≈ RTT + queue + prefill (+ reasoning time for reasoning models)
@@ -1312,7 +1632,7 @@ total ≈ TTFT + output_tokens * TPOT</code></pre></div>
 <p class="doc-paragraph">Key insight: <strong>output tokens and sequential steps dominate</strong>. Prefill is highly parallel on GPUs (thousands of tokens per second per request), decode is sequential (tens to low hundreds of tokens per second per stream). A 2,000-token output at 60 tokens/s is 33 seconds no matter how small the prompt.</p>
 </section>
 <section class="doc-section">
-<h2 id="the-latency-levers-620" class="doc-heading doc-h2"><a href="#the-latency-levers-620" class="heading-anchor">#</a> The Latency Levers</h2>
+<h2 id="the-latency-levers-622" class="doc-heading doc-h2"><a href="#the-latency-levers-622" class="heading-anchor">#</a> The Latency Levers</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Lever</th>
@@ -1384,7 +1704,7 @@ total ≈ TTFT + output_tokens * TPOT</code></pre></div>
 </tbody></table></div>
 </section>
 <section class="doc-section">
-<h2 id="parallelism-635" class="doc-heading doc-h2"><a href="#parallelism-635" class="heading-anchor">#</a> Parallelism</h2>
+<h2 id="parallelism-637" class="doc-heading doc-h2"><a href="#parallelism-637" class="heading-anchor">#</a> Parallelism</h2>
 <p class="doc-paragraph">Modern models emit multiple tool calls in one turn (parallel tool calling). Execute them concurrently with per-tool timeouts. At the architecture level, orchestrator-worker patterns fan out sub-agents in parallel — research agents commonly parallelise searches across sub-agents, trading tokens for wall-clock.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">async def exec_parallel(calls, timeout_s=15):
     async def one(c):
@@ -1401,7 +1721,7 @@ total ≈ TTFT + output_tokens * TPOT</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="speculative-execution-at-the-agent-level-652" class="doc-heading doc-h2"><a href="#speculative-execution-at-the-agent-level-652" class="heading-anchor">#</a> Speculative Execution at the Agent Level</h2>
+<h2 id="speculative-execution-at-the-agent-level-654" class="doc-heading doc-h2"><a href="#speculative-execution-at-the-agent-level-654" class="heading-anchor">#</a> Speculative Execution at the Agent Level</h2>
 <p class="doc-paragraph">Distinct from speculative <em>decoding</em> (an inference-engine technique covered later), agent-level speculation means starting work before you know you need it:</p>
 <ul class="doc-list">
 <li><strong>Speculative retrieval</strong>: kick off RAG retrieval on the user message in parallel with the router/planner call; most turns need it anyway.</li>
@@ -1411,7 +1731,7 @@ total ≈ TTFT + output_tokens * TPOT</code></pre></div>
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="prompt-caching-661" class="doc-heading doc-h2"><a href="#prompt-caching-661" class="heading-anchor">#</a> Prompt Caching</h2>
+<h2 id="prompt-caching-663" class="doc-heading doc-h2"><a href="#prompt-caching-663" class="heading-anchor">#</a> Prompt Caching</h2>
 <p class="doc-paragraph">Providers cache the KV state of prompt prefixes. Mechanics differ:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -1488,7 +1808,7 @@ log(cache_read=u.cache_read_input_tokens, cache_write=u.cache_creation_input_tok
 </div>
 </section>
 <section class="doc-section">
-<h2 id="latency-slos-for-agents-708" class="doc-heading doc-h2"><a href="#latency-slos-for-agents-708" class="heading-anchor">#</a> Latency SLOs for Agents</h2>
+<h2 id="latency-slos-for-agents-710" class="doc-heading doc-h2"><a href="#latency-slos-for-agents-710" class="heading-anchor">#</a> Latency SLOs for Agents</h2>
 <p class="doc-paragraph">Define SLOs per interaction class, not one global number:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -1521,10 +1841,10 @@ log(cache_read=u.cache_read_input_tokens, cache_write=u.cache_creation_input_tok
 <p class="doc-paragraph">Measure first <em>meaningful</em> event (a status or first token), not HTTP 200.</p>
 </section>
 <section class="doc-section">
-<h1 id="cost-engineering-and-token-budgets-721" class="doc-heading doc-h1"><a href="#cost-engineering-and-token-budgets-721" class="heading-anchor">#</a> Cost Engineering and Token Budgets</h1>
+<h1 id="cost-engineering-and-token-budgets-723" class="doc-heading doc-h1"><a href="#cost-engineering-and-token-budgets-723" class="heading-anchor">#</a> Cost Engineering and Token Budgets</h1>
 </section>
 <section class="doc-section">
-<h2 id="anatomy-of-agent-cost-723" class="doc-heading doc-h2"><a href="#anatomy-of-agent-cost-723" class="heading-anchor">#</a> Anatomy of Agent Cost</h2>
+<h2 id="anatomy-of-agent-cost-725" class="doc-heading doc-h2"><a href="#anatomy-of-agent-cost-725" class="heading-anchor">#</a> Anatomy of Agent Cost</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">cost_per_task = sum over model calls of [
      uncached_in * p_in + cached_in * p_cached + cache_write * p_write
    + (reasoning_out + visible_out) * p_out ]
@@ -1535,7 +1855,7 @@ log(cache_read=u.cache_read_input_tokens, cache_write=u.cache_creation_input_tok
 <p class="doc-paragraph">Unit economics should be expressed <strong>per successful task</strong>, not per token or per request: <code>cost_per_success = total_cost / successful_tasks</code>. An agent with a 60% success rate at 0.10 USD per attempt costs 0.167 USD per success, plus the cost of the failures handled by humans.</p>
 </section>
 <section class="doc-section">
-<h2 id="worked-finops-example-737" class="doc-heading doc-h2"><a href="#worked-finops-example-737" class="heading-anchor">#</a> Worked FinOps Example</h2>
+<h2 id="worked-finops-example-739" class="doc-heading doc-h2"><a href="#worked-finops-example-739" class="heading-anchor">#</a> Worked FinOps Example</h2>
 <p class="doc-paragraph">Scenario: customer-support agent, 1.2 million conversations/month, average 3 user turns per conversation, average 4 model calls per turn (planner + tool loops), hence 14.4 million model calls/month.</p>
 <p class="doc-paragraph">Per-call token profile (averages):</p>
 <ul class="doc-list">
@@ -1571,7 +1891,7 @@ total                                       ≈ 82,200 USD/month   (-87% vs A)</
 </div>
 </section>
 <section class="doc-section">
-<h2 id="token-budgets-in-the-agent-loop-786" class="doc-heading doc-h2"><a href="#token-budgets-in-the-agent-loop-786" class="heading-anchor">#</a> Token Budgets in the Agent Loop</h2>
+<h2 id="token-budgets-in-the-agent-loop-788" class="doc-heading doc-h2"><a href="#token-budgets-in-the-agent-loop-788" class="heading-anchor">#</a> Token Budgets in the Agent Loop</h2>
 <p class="doc-paragraph">Budgets should exist at several levels:</p>
 <ul class="doc-list">
 <li><strong>Per call</strong>: <code>max_output_tokens</code>, reasoning effort/budget.</li>
@@ -1597,7 +1917,7 @@ total                                       ≈ 82,200 USD/month   (-87% vs A)</
 <p class="doc-paragraph">On <code>BudgetExceeded</code>, do not just crash: ask the model to produce a best-effort final answer with what it has (one bounded call), or hand off to a human.</p>
 </section>
 <section class="doc-section">
-<h2 id="context-compaction-economics-815" class="doc-heading doc-h2"><a href="#context-compaction-economics-815" class="heading-anchor">#</a> Context Compaction Economics</h2>
+<h2 id="context-compaction-economics-817" class="doc-heading doc-h2"><a href="#context-compaction-economics-817" class="heading-anchor">#</a> Context Compaction Economics</h2>
 <p class="doc-paragraph">Long agent runs accumulate tool outputs. Strategies:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -1640,11 +1960,11 @@ total                                       ≈ 82,200 USD/month   (-87% vs A)</
 </div>
 </section>
 <section class="doc-section">
-<h2 id="batch-and-flex-tiers-829" class="doc-heading doc-h2"><a href="#batch-and-flex-tiers-829" class="heading-anchor">#</a> Batch and Flex Tiers</h2>
+<h2 id="batch-and-flex-tiers-831" class="doc-heading doc-h2"><a href="#batch-and-flex-tiers-831" class="heading-anchor">#</a> Batch and Flex Tiers</h2>
 <p class="doc-paragraph">Major providers offer batch APIs (asynchronous, typically within 24 hours) at around a 50% discount, and some offer flex/priority tiers trading latency for price. Route offline workloads — evals, backfills, nightly summarisation, synthetic data generation, trajectory labelling — to batch. A platform should make &quot;batch-eligible&quot; a property of the job, with the gateway choosing the API.</p>
 </section>
 <section class="doc-section">
-<h2 id="finops-operating-model-833" class="doc-heading doc-h2"><a href="#finops-operating-model-833" class="heading-anchor">#</a> FinOps Operating Model</h2>
+<h2 id="finops-operating-model-835" class="doc-heading doc-h2"><a href="#finops-operating-model-835" class="heading-anchor">#</a> FinOps Operating Model</h2>
 <ul class="doc-list">
 <li><strong>Showback/chargeback</strong> by tenant, team, feature via gateway tags.</li>
 <li><strong>Unit metrics dashboards</strong>: cost per successful task, cost per active user, cached-token ratio, reasoning-token share, retries share.</li>
@@ -1657,72 +1977,131 @@ total                                       ≈ 82,200 USD/month   (-87% vs A)</
 <p>Runaway loops are the costliest agent failure mode: a tool returns an error the model cannot fix, the model retries forever. Hard step limits, repeated-identical-call detection (same tool + same args three times → abort), and per-run spend caps are mandatory, not optional.</p>
 </div>
 </div>
+<hr class="doc-divider">
+</section>
+<section class="doc-section">
+<h1 id="further-reading-official-resources-847" class="doc-heading doc-h1"><a href="#further-reading-official-resources-847" class="heading-anchor">#</a> Further Reading &amp; Official Resources</h1>
+<div class="table-responsive"><table class="doc-table">
+<thead><tr>
+<th>Resource</th>
+<th>Maintainer / Org</th>
+<th>Core Focus</th>
+<th>Link</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>vLLM Documentation</strong></td>
+<td>vLLM Project</td>
+<td>PagedAttention, continuous batching, and structured decoding</td>
+<td><a href="https://docs.vllm.ai" target="_blank" rel="noopener">docs.vllm.ai</a></td>
+</tr>
+<tr>
+<td><strong>SGLang Documentation</strong></td>
+<td>SGLang Project</td>
+<td>RadixAttention prefix KV-cache reuse for multi-turn agents</td>
+<td><a href="https://docs.sglang.ai" target="_blank" rel="noopener">docs.sglang.ai</a></td>
+</tr>
+<tr>
+<td><strong>DeepSeek-R1 Paper (RLVR / GRPO)</strong></td>
+<td>DeepSeek-AI</td>
+<td>Critic-free Group Relative Policy Optimization and verifiable rewards</td>
+<td><a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">arxiv.org/abs/2501.12948</a></td>
+</tr>
+<tr>
+<td><strong>Temporal Durable Execution</strong></td>
+<td>Temporal Technologies</td>
+<td>Long-running async agent workers and failure recovery</td>
+<td><a href="https://docs.temporal.io/" target="_blank" rel="noopener">docs.temporal.io</a></td>
+</tr>
+</tbody></table></div>
 </section>
 
 
+            <div class="pager-grid">
+                <a href="06_Security_Guardrails_and_Enterprise_Governance.html" class="pager-card pager-prev"><span class="pager-label">← Previous Module</span><span class="pager-title">🛡️ 06. Security & Governance</span></a>
+                <a href="08_System_Design_Blueprints_and_Case_Studies.html" class="pager-card pager-next"><span class="pager-label">Next Module →</span><span class="pager-title">📐 08. System Design Case Studies</span></a>
+            </div>
+
             <div class="doc-footer">
-                <span>Agentic AI Study Material · Production Engineering</span>
+                <span>Agentic AI Mastery Suite · Production Engineering</span>
                 <a href="#top">↑ Back to top</a>
             </div>
         </article>
 
-        <!-- Right In-Page TOC Rail -->
         <aside class="toc-rail">
             <nav class="toc-nav"><div class="toc-header">On This Page</div><ul class="toc-list">
-<li class="toc-level-1"><a href="#reference-agent-platform-architecture-2">Reference Agent Platform Architecture</a></li>
-<li class="toc-level-2"><a href="#why-agents-need-a-platform-not-a-script-4">Why Agents Need a Platform, Not a Script</a></li>
-<li class="toc-level-2"><a href="#the-layered-reference-architecture-15">The Layered Reference Architecture</a></li>
-<li class="toc-level-2"><a href="#request-lifecycle-walkthrough-114">Request Lifecycle Walkthrough</a></li>
-<li class="toc-level-2"><a href="#control-plane-vs-data-plane-126">Control Plane vs Data Plane</a></li>
-<li class="toc-level-1"><a href="#execution-models-sync-async-and-event-driven-136">Execution Models: Sync, Async, and Event-Driven</a></li>
-<li class="toc-level-2"><a href="#the-spectrum-138">The Spectrum</a></li>
-<li class="toc-level-2"><a href="#synchronous-inline-150">Synchronous Inline</a></li>
-<li class="toc-level-2"><a href="#async-job-pattern-174">Async Job Pattern</a></li>
-<li class="toc-level-2"><a href="#event-driven-agents-186">Event-Driven Agents</a></li>
-<li class="toc-level-1"><a href="#long-running-agents-with-queues-workers-and-durable-execution-204">Long-Running Agents with Queues, Workers, and Durable Execution</a></li>
-<li class="toc-level-2"><a href="#the-core-problem-206">The Core Problem</a></li>
-<li class="toc-level-2"><a href="#three-implementation-approaches-210">Three Implementation Approaches</a></li>
-<li class="toc-level-2"><a href="#worker-design-307">Worker Design</a></li>
-<li class="toc-level-1"><a href="#streaming-sse-websockets-and-event-protocols-317">Streaming: SSE, WebSockets, and Event Protocols</a></li>
-<li class="toc-level-2"><a href="#why-stream-319">Why Stream</a></li>
-<li class="toc-level-2"><a href="#transport-choices-323">Transport Choices</a></li>
-<li class="toc-level-2"><a href="#designing-an-agent-event-schema-335">Designing an Agent Event Schema</a></li>
-<li class="toc-level-2"><a href="#resumable-streams-352">Resumable Streams</a></li>
-<li class="toc-level-2"><a href="#interruption-and-steering-400">Interruption and Steering</a></li>
-<li class="toc-level-1"><a href="#model-routing-and-cascading-408">Model Routing and Cascading</a></li>
-<li class="toc-level-2"><a href="#the-economic-premise-410">The Economic Premise</a></li>
-<li class="toc-level-2"><a href="#routing-strategies-414">Routing Strategies</a></li>
-<li class="toc-level-2"><a href="#cascade-mechanics-427">Cascade Mechanics</a></li>
-<li class="toc-level-2"><a href="#routing-in-multi-agent-systems-476">Routing in Multi-Agent Systems</a></li>
-<li class="toc-level-1"><a href="#llm-gateways-480">LLM Gateways</a></li>
-<li class="toc-level-2"><a href="#responsibilities-482">Responsibilities</a></li>
-<li class="toc-level-2"><a href="#rate-limiting-with-token-buckets-496">Rate Limiting with Token Buckets</a></li>
-<li class="toc-level-2"><a href="#fallback-design-537">Fallback Design</a></li>
-<li class="toc-level-2"><a href="#quotas-budgets-and-hierarchies-565">Quotas, Budgets, and Hierarchies</a></li>
-<li class="toc-level-2"><a href="#caching-at-the-gateway-587">Caching at the Gateway</a></li>
-<li class="toc-level-1"><a href="#latency-engineering-599">Latency Engineering</a></li>
-<li class="toc-level-2"><a href="#decomposing-agent-latency-601">Decomposing Agent Latency</a></li>
-<li class="toc-level-2"><a href="#the-latency-levers-620">The Latency Levers</a></li>
-<li class="toc-level-2"><a href="#parallelism-635">Parallelism</a></li>
-<li class="toc-level-2"><a href="#speculative-execution-at-the-agent-level-652">Speculative Execution at the Agent Level</a></li>
-<li class="toc-level-2"><a href="#prompt-caching-661">Prompt Caching</a></li>
-<li class="toc-level-2"><a href="#latency-slos-for-agents-708">Latency SLOs for Agents</a></li>
-<li class="toc-level-1"><a href="#cost-engineering-and-token-budgets-721">Cost Engineering and Token Budgets</a></li>
-<li class="toc-level-2"><a href="#anatomy-of-agent-cost-723">Anatomy of Agent Cost</a></li>
-<li class="toc-level-2"><a href="#worked-finops-example-737">Worked FinOps Example</a></li>
-<li class="toc-level-2"><a href="#token-budgets-in-the-agent-loop-786">Token Budgets in the Agent Loop</a></li>
-<li class="toc-level-2"><a href="#context-compaction-economics-815">Context Compaction Economics</a></li>
-<li class="toc-level-2"><a href="#batch-and-flex-tiers-829">Batch and Flex Tiers</a></li>
-<li class="toc-level-2"><a href="#finops-operating-model-833">FinOps Operating Model</a></li>
+<li class="toc-level-1"><a href="#reference-agent-platform-architecture-4" data-toc-id="reference-agent-platform-architecture-4">Reference Agent Platform Architecture</a></li>
+<li class="toc-level-2"><a href="#why-agents-need-a-platform-not-a-script-6" data-toc-id="why-agents-need-a-platform-not-a-script-6">Why Agents Need a Platform, Not a Script</a></li>
+<li class="toc-level-2"><a href="#the-layered-reference-architecture-17" data-toc-id="the-layered-reference-architecture-17">The Layered Reference Architecture</a></li>
+<li class="toc-level-2"><a href="#request-lifecycle-walkthrough-116" data-toc-id="request-lifecycle-walkthrough-116">Request Lifecycle Walkthrough</a></li>
+<li class="toc-level-2"><a href="#control-plane-vs-data-plane-128" data-toc-id="control-plane-vs-data-plane-128">Control Plane vs Data Plane</a></li>
+<li class="toc-level-1"><a href="#execution-models-sync-async-and-event-driven-138" data-toc-id="execution-models-sync-async-and-event-driven-138">Execution Models: Sync, Async, and Event-Driven</a></li>
+<li class="toc-level-2"><a href="#the-spectrum-140" data-toc-id="the-spectrum-140">The Spectrum</a></li>
+<li class="toc-level-2"><a href="#synchronous-inline-152" data-toc-id="synchronous-inline-152">Synchronous Inline</a></li>
+<li class="toc-level-2"><a href="#async-job-pattern-176" data-toc-id="async-job-pattern-176">Async Job Pattern</a></li>
+<li class="toc-level-2"><a href="#event-driven-agents-188" data-toc-id="event-driven-agents-188">Event-Driven Agents</a></li>
+<li class="toc-level-1"><a href="#long-running-agents-with-queues-workers-and-durable-execution-206" data-toc-id="long-running-agents-with-queues-workers-and-durable-execution-206">Long-Running Agents with Queues, Workers, and Durable Execution</a></li>
+<li class="toc-level-2"><a href="#the-core-problem-208" data-toc-id="the-core-problem-208">The Core Problem</a></li>
+<li class="toc-level-2"><a href="#three-implementation-approaches-212" data-toc-id="three-implementation-approaches-212">Three Implementation Approaches</a></li>
+<li class="toc-level-2"><a href="#worker-design-309" data-toc-id="worker-design-309">Worker Design</a></li>
+<li class="toc-level-1"><a href="#streaming-sse-websockets-and-event-protocols-319" data-toc-id="streaming-sse-websockets-and-event-protocols-319">Streaming: SSE, WebSockets, and Event Protocols</a></li>
+<li class="toc-level-2"><a href="#why-stream-321" data-toc-id="why-stream-321">Why Stream</a></li>
+<li class="toc-level-2"><a href="#transport-choices-325" data-toc-id="transport-choices-325">Transport Choices</a></li>
+<li class="toc-level-2"><a href="#designing-an-agent-event-schema-337" data-toc-id="designing-an-agent-event-schema-337">Designing an Agent Event Schema</a></li>
+<li class="toc-level-2"><a href="#resumable-streams-354" data-toc-id="resumable-streams-354">Resumable Streams</a></li>
+<li class="toc-level-2"><a href="#interruption-and-steering-402" data-toc-id="interruption-and-steering-402">Interruption and Steering</a></li>
+<li class="toc-level-1"><a href="#model-routing-and-cascading-410" data-toc-id="model-routing-and-cascading-410">Model Routing and Cascading</a></li>
+<li class="toc-level-2"><a href="#the-economic-premise-412" data-toc-id="the-economic-premise-412">The Economic Premise</a></li>
+<li class="toc-level-2"><a href="#routing-strategies-416" data-toc-id="routing-strategies-416">Routing Strategies</a></li>
+<li class="toc-level-2"><a href="#cascade-mechanics-429" data-toc-id="cascade-mechanics-429">Cascade Mechanics</a></li>
+<li class="toc-level-2"><a href="#routing-in-multi-agent-systems-478" data-toc-id="routing-in-multi-agent-systems-478">Routing in Multi-Agent Systems</a></li>
+<li class="toc-level-1"><a href="#llm-gateways-482" data-toc-id="llm-gateways-482">LLM Gateways</a></li>
+<li class="toc-level-2"><a href="#responsibilities-484" data-toc-id="responsibilities-484">Responsibilities</a></li>
+<li class="toc-level-2"><a href="#rate-limiting-with-token-buckets-498" data-toc-id="rate-limiting-with-token-buckets-498">Rate Limiting with Token Buckets</a></li>
+<li class="toc-level-2"><a href="#fallback-design-539" data-toc-id="fallback-design-539">Fallback Design</a></li>
+<li class="toc-level-2"><a href="#quotas-budgets-and-hierarchies-567" data-toc-id="quotas-budgets-and-hierarchies-567">Quotas, Budgets, and Hierarchies</a></li>
+<li class="toc-level-2"><a href="#caching-at-the-gateway-589" data-toc-id="caching-at-the-gateway-589">Caching at the Gateway</a></li>
+<li class="toc-level-1"><a href="#latency-engineering-601" data-toc-id="latency-engineering-601">Latency Engineering</a></li>
+<li class="toc-level-2"><a href="#decomposing-agent-latency-603" data-toc-id="decomposing-agent-latency-603">Decomposing Agent Latency</a></li>
+<li class="toc-level-2"><a href="#the-latency-levers-622" data-toc-id="the-latency-levers-622">The Latency Levers</a></li>
+<li class="toc-level-2"><a href="#parallelism-637" data-toc-id="parallelism-637">Parallelism</a></li>
+<li class="toc-level-2"><a href="#speculative-execution-at-the-agent-level-654" data-toc-id="speculative-execution-at-the-agent-level-654">Speculative Execution at the Agent Level</a></li>
+<li class="toc-level-2"><a href="#prompt-caching-663" data-toc-id="prompt-caching-663">Prompt Caching</a></li>
+<li class="toc-level-2"><a href="#latency-slos-for-agents-710" data-toc-id="latency-slos-for-agents-710">Latency SLOs for Agents</a></li>
+<li class="toc-level-1"><a href="#cost-engineering-and-token-budgets-723" data-toc-id="cost-engineering-and-token-budgets-723">Cost Engineering and Token Budgets</a></li>
+<li class="toc-level-2"><a href="#anatomy-of-agent-cost-725" data-toc-id="anatomy-of-agent-cost-725">Anatomy of Agent Cost</a></li>
+<li class="toc-level-2"><a href="#worked-finops-example-739" data-toc-id="worked-finops-example-739">Worked FinOps Example</a></li>
+<li class="toc-level-2"><a href="#token-budgets-in-the-agent-loop-788" data-toc-id="token-budgets-in-the-agent-loop-788">Token Budgets in the Agent Loop</a></li>
+<li class="toc-level-2"><a href="#context-compaction-economics-817" data-toc-id="context-compaction-economics-817">Context Compaction Economics</a></li>
+<li class="toc-level-2"><a href="#batch-and-flex-tiers-831" data-toc-id="batch-and-flex-tiers-831">Batch and Flex Tiers</a></li>
+<li class="toc-level-2"><a href="#finops-operating-model-835" data-toc-id="finops-operating-model-835">FinOps Operating Model</a></li>
+<li class="toc-level-1"><a href="#further-reading-official-resources-847" data-toc-id="further-reading-official-resources-847">Further Reading &amp; Official Resources</a></li>
 </ul></nav>
 
         </aside>
     </main>
 
-    <!-- KaTeX Scripts (deferred, lazy per-element rendering) -->
+    <!-- Lightbox Modal -->
+    <div id="imgLightbox" class="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
+        <img id="lightboxImg" src="" alt="">
+        <div id="lightboxCaption"></div>
+    </div>
+
+    <!-- Quick-Jump Modal -->
+    <div id="quickJumpModal" class="qk-modal" onclick="if(event.target===this)closeQuickJump()">
+        <div class="qk-panel">
+            <div class="qk-input-wrap">
+                <span>🔍</span>
+                <input type="text" id="qkInput" placeholder="Jump to any volume or heading on this page..." oninput="renderQuickJump()">
+                <span class="kbd-hint">ESC</span>
+            </div>
+            <div class="qk-results" id="qkResults"></div>
+        </div>
+    </div>
+
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-    <!-- Prism Syntax Highlighting (deferred + manual lazy highlighting) -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
@@ -1730,7 +2109,26 @@ total                                       ≈ 82,200 USD/month   (-87% vs A)</
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
 
     <script>
+        const CURRENT_DOC_ID = "07_Production_Architecture_Deployment_and_LLMOps";
+        const PAGE_HEADINGS = [{"id":"reference-agent-platform-architecture-4","title":"Reference Agent Platform Architecture"},{"id":"why-agents-need-a-platform-not-a-script-6","title":"Why Agents Need a Platform, Not a Script"},{"id":"the-layered-reference-architecture-17","title":"The Layered Reference Architecture"},{"id":"request-lifecycle-walkthrough-116","title":"Request Lifecycle Walkthrough"},{"id":"control-plane-vs-data-plane-128","title":"Control Plane vs Data Plane"},{"id":"execution-models-sync-async-and-event-driven-138","title":"Execution Models: Sync, Async, and Event-Driven"},{"id":"the-spectrum-140","title":"The Spectrum"},{"id":"synchronous-inline-152","title":"Synchronous Inline"},{"id":"async-job-pattern-176","title":"Async Job Pattern"},{"id":"event-driven-agents-188","title":"Event-Driven Agents"},{"id":"long-running-agents-with-queues-workers-and-durable-execution-206","title":"Long-Running Agents with Queues, Workers, and Durable Execution"},{"id":"the-core-problem-208","title":"The Core Problem"},{"id":"three-implementation-approaches-212","title":"Three Implementation Approaches"},{"id":"worker-design-309","title":"Worker Design"},{"id":"streaming-sse-websockets-and-event-protocols-319","title":"Streaming: SSE, WebSockets, and Event Protocols"},{"id":"why-stream-321","title":"Why Stream"},{"id":"transport-choices-325","title":"Transport Choices"},{"id":"designing-an-agent-event-schema-337","title":"Designing an Agent Event Schema"},{"id":"resumable-streams-354","title":"Resumable Streams"},{"id":"interruption-and-steering-402","title":"Interruption and Steering"},{"id":"model-routing-and-cascading-410","title":"Model Routing and Cascading"},{"id":"the-economic-premise-412","title":"The Economic Premise"},{"id":"routing-strategies-416","title":"Routing Strategies"},{"id":"cascade-mechanics-429","title":"Cascade Mechanics"},{"id":"routing-in-multi-agent-systems-478","title":"Routing in Multi-Agent Systems"},{"id":"llm-gateways-482","title":"LLM Gateways"},{"id":"responsibilities-484","title":"Responsibilities"},{"id":"rate-limiting-with-token-buckets-498","title":"Rate Limiting with Token Buckets"},{"id":"fallback-design-539","title":"Fallback Design"},{"id":"quotas-budgets-and-hierarchies-567","title":"Quotas, Budgets, and Hierarchies"},{"id":"caching-at-the-gateway-589","title":"Caching at the Gateway"},{"id":"latency-engineering-601","title":"Latency Engineering"},{"id":"decomposing-agent-latency-603","title":"Decomposing Agent Latency"},{"id":"the-latency-levers-622","title":"The Latency Levers"},{"id":"parallelism-637","title":"Parallelism"},{"id":"speculative-execution-at-the-agent-level-654","title":"Speculative Execution at the Agent Level"},{"id":"prompt-caching-663","title":"Prompt Caching"},{"id":"latency-slos-for-agents-710","title":"Latency SLOs for Agents"},{"id":"cost-engineering-and-token-budgets-723","title":"Cost Engineering and Token Budgets"},{"id":"anatomy-of-agent-cost-725","title":"Anatomy of Agent Cost"},{"id":"worked-finops-example-739","title":"Worked FinOps Example"},{"id":"token-budgets-in-the-agent-loop-788","title":"Token Budgets in the Agent Loop"},{"id":"context-compaction-economics-817","title":"Context Compaction Economics"},{"id":"batch-and-flex-tiers-831","title":"Batch and Flex Tiers"},{"id":"finops-operating-model-835","title":"FinOps Operating Model"},{"id":"further-reading-official-resources-847","title":"Further Reading & Official Resources"}];
+        const ALL_VOLUMES = [
+            { title: "Home Portal Dashboard", url: "../index.html", tag: "Portal" },
+            { title: "00. Market Analysis & Syllabus", url: "00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html", tag: "Volume" },
+            { title: "01. Foundations & Architectures", url: "01_Agent_Foundations_and_Cognitive_Architectures.html", tag: "Volume" },
+            { title: "02. Tool Use, MCP & Protocols", url: "02_Tool_Use_Function_Calling_and_Protocols.html", tag: "Volume" },
+            { title: "03. Memory & Agentic RAG", url: "03_Memory_Context_Engineering_and_Agentic_RAG.html", tag: "Volume" },
+            { title: "04. Multi-Agent Orchestration", url: "04_Multi_Agent_Systems_and_Orchestration.html", tag: "Volume" },
+            { title: "05. Evals & Observability", url: "05_Evaluation_Observability_and_Reliability.html", tag: "Volume" },
+            { title: "06. Security & Governance", url: "06_Security_Guardrails_and_Enterprise_Governance.html", tag: "Volume" },
+            { title: "07. Production & LLMOps", url: "07_Production_Architecture_Deployment_and_LLMOps.html", tag: "Volume" },
+            { title: "08. System Design Case Studies", url: "08_System_Design_Blueprints_and_Case_Studies.html", tag: "Volume" },
+            { title: "09. Hard Question Bank (120 Qs)", url: "09_Agentic_AI_Hard_Question_Bank_and_Solutions.html", tag: "Volume" }
+        ];
+
         document.addEventListener("DOMContentLoaded", function() {
+            syncProgressUI();
+
+            // Lazy KaTeX & Prism rendering via IntersectionObserver
             const katexOpts = {
                 delimiters: [
                     {left: '', right: '', display: true},
@@ -1740,84 +2138,191 @@ total                                       ≈ 82,200 USD/month   (-87% vs A)</
                 ],
                 throwOnError: false
             };
-
-            function renderMathEl(el) {
-                if (el.dataset.mathDone || typeof renderMathInElement === 'undefined') return;
-                el.dataset.mathDone = '1';
-                renderMathInElement(el, katexOpts);
-            }
-
-            function highlightCodeEl(el) {
-                if (el.dataset.prismDone || typeof Prism === 'undefined') return;
-                if (el.classList.contains('language-text')) return;
-                el.dataset.prismDone = '1';
-                Prism.highlightElement(el);
-            }
-
             const mathEls = document.querySelectorAll('.math-block, .math-display, .math-inline');
             const codeEls = document.querySelectorAll('pre code[class*="language-"]');
 
             if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries, obs) => {
+                const lazyObs = new IntersectionObserver((entries, obs) => {
                     entries.forEach(entry => {
                         if (!entry.isIntersecting) return;
                         const el = entry.target;
                         if (el.tagName === 'CODE') {
-                            highlightCodeEl(el);
+                            if (!el.dataset.prismDone && typeof Prism !== 'undefined' && !el.classList.contains('language-text')) {
+                                el.dataset.prismDone = '1';
+                                Prism.highlightElement(el);
+                            }
                         } else {
-                            renderMathEl(el);
+                            if (!el.dataset.mathDone && typeof renderMathInElement !== 'undefined') {
+                                el.dataset.mathDone = '1';
+                                renderMathInElement(el, katexOpts);
+                            }
                         }
                         obs.unobserve(el);
                     });
                 }, { rootMargin: '500px 0px' });
 
-                mathEls.forEach(el => observer.observe(el));
-                codeEls.forEach(el => {
-                    if (!el.classList.contains('language-text')) observer.observe(el);
-                });
-            } else {
-                mathEls.forEach(renderMathEl);
-                codeEls.forEach(highlightCodeEl);
+                mathEls.forEach(el => lazyObs.observe(el));
+                codeEls.forEach(el => { if (!el.classList.contains('language-text')) lazyObs.observe(el); });
+
+                // Scroll-Spy for Right-Rail TOC
+                const tocLinks = document.querySelectorAll('.toc-list a[data-toc-id]');
+                const tocMap = {};
+                tocLinks.forEach(a => { tocMap[a.dataset.tocId] = a; });
+                const spyObs = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            tocLinks.forEach(l => l.classList.remove('toc-active'));
+                            const active = tocMap[entry.target.id];
+                            if (active) active.classList.add('toc-active');
+                        }
+                    });
+                }, { rootMargin: '-80px 0px -75% 0px' });
+                document.querySelectorAll('.doc-h1, .doc-h2').forEach(h => spyObs.observe(h));
             }
+
+            // Reading Progress Bar (rAF throttled)
+            const progBar = document.getElementById('readingProgress');
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        const docH = document.documentElement.scrollHeight - window.innerHeight;
+                        const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+                        progBar.style.transform = 'scaleX(' + pct + ')';
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }, { passive: true });
         });
 
-        // Copy Code Functionality
+        // Progress Tracker
+        function getCompletedSet() {
+            try { return new Set(JSON.parse(localStorage.getItem('agentic_study_progress') || '[]')); }
+            catch { return new Set(); }
+        }
+        function toggleModuleComplete() {
+            const done = getCompletedSet();
+            if (done.has(CURRENT_DOC_ID)) done.delete(CURRENT_DOC_ID);
+            else done.add(CURRENT_DOC_ID);
+            localStorage.setItem('agentic_study_progress', JSON.stringify([...done]));
+            syncProgressUI();
+        }
+        function syncProgressUI() {
+            const done = getCompletedSet();
+            const btn = document.getElementById('markCompleteBtn');
+            if (btn) {
+                if (done.has(CURRENT_DOC_ID)) {
+                    btn.classList.add('is-done');
+                    btn.textContent = '✓ Completed';
+                } else {
+                    btn.classList.remove('is-done');
+                    btn.textContent = '○ Mark Complete';
+                }
+            }
+            document.querySelectorAll('#volumeNavList li[data-doc-id]').forEach(li => {
+                li.classList.toggle('completed', done.has(li.dataset.docId));
+            });
+            const txt = document.getElementById('sidebarProgressText');
+            if (txt) txt.textContent = done.size + '/10 Done';
+        }
+
+        // Mobile Drawer
+        function toggleMobileMenu() {
+            document.getElementById('mainSidebar').classList.toggle('open');
+            document.getElementById('sidebarBackdrop').classList.toggle('open');
+        }
+
+        // Lightbox
+        function openLightbox(img) {
+            document.getElementById('lightboxImg').src = img.src;
+            document.getElementById('lightboxCaption').textContent = img.alt || '';
+            document.getElementById('imgLightbox').classList.add('open');
+        }
+        function closeLightbox() {
+            document.getElementById('imgLightbox').classList.remove('open');
+        }
+
+        // Quick-Jump Modal
+        function openQuickJump() {
+            const modal = document.getElementById('quickJumpModal');
+            modal.classList.add('open');
+            const inp = document.getElementById('qkInput');
+            inp.value = '';
+            renderQuickJump();
+            setTimeout(() => inp.focus(), 40);
+        }
+        function closeQuickJump() {
+            document.getElementById('quickJumpModal').classList.remove('open');
+        }
+        function renderQuickJump() {
+            const q = document.getElementById('qkInput').value.toLowerCase().trim();
+            const resEl = document.getElementById('qkResults');
+            const items = [];
+            PAGE_HEADINGS.forEach(h => {
+                if (!q || h.title.toLowerCase().includes(q)) items.push({ title: h.title, url: '#' + h.id, tag: 'On This Page' });
+            });
+            ALL_VOLUMES.forEach(v => {
+                if (!q || v.title.toLowerCase().includes(q)) items.push(v);
+            });
+            resEl.innerHTML = items.slice(0, 25).map(it =>
+                '<a class="qk-item" href="' + it.url + '" onclick="closeQuickJump()"><span>' + it.title.replace(/</g,'&lt;') + '</span><span class="qk-item-tag">' + it.tag + '</span></a>'
+            ).join('') || '<div class="qk-item"><span>No matches found</span></div>';
+        }
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickJump(); }
+            else if (e.key === 'Escape') { closeQuickJump(); closeLightbox(); }
+        });
+
+        // Copy Code
         function copyCode(button) {
             const pre = button.parentElement.nextElementSibling;
             const code = pre.querySelector('code').innerText;
             navigator.clipboard.writeText(code).then(() => {
-                const originalText = button.innerText;
+                const orig = button.innerText;
                 button.innerText = 'Copied!';
                 button.style.background = '#10b981';
                 button.style.color = '#fff';
-                setTimeout(() => {
-                    button.innerText = originalText;
-                    button.style.background = '';
-                    button.style.color = '';
-                }, 2000);
+                setTimeout(() => { button.innerText = orig; button.style.background = ''; button.style.color = ''; }, 1800);
             });
         }
 
-        // Filter Nav Links in Sidebar
+        // Sidebar Filter
         function filterNav() {
-            const input = document.getElementById('searchInput');
-            const filter = input.value.toLowerCase();
-            const lis = document.querySelectorAll('.nav-links li');
-            lis.forEach(li => {
-                const text = li.innerText.toLowerCase();
-                if (text.includes(filter)) {
-                    li.style.display = '';
-                } else {
-                    li.style.display = 'none';
-                }
+            const filter = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#volumeNavList li').forEach(li => {
+                li.style.display = li.innerText.toLowerCase().includes(filter) ? '' : 'none';
             });
         }
 
-        // Theme Toggle (Dark/Light)
+        // Vol 09 Quiz Mode & Question Filter
+        function toggleQuizMode() {
+            document.body.classList.toggle('quiz-mode-on');
+            const btn = document.getElementById('quizModeBtn');
+            const isOn = document.body.classList.contains('quiz-mode-on');
+            btn.classList.toggle('active', isOn);
+            btn.textContent = isOn ? '🎯 Quiz Mode: ON (Answers Hidden)' : '🎯 Quiz Mode: OFF (Show All Answers)';
+        }
+        function toggleQuizAnswer(btn) {
+            const wrap = btn.parentElement;
+            const revealed = wrap.classList.toggle('revealed');
+            btn.textContent = revealed ? '🙈 Hide Model Answer' : '👁️ Reveal Staff-Level Model Answer';
+        }
+        function filterQuestions() {
+            const q = document.getElementById('quizSearchInput').value.toLowerCase().trim();
+            let shown = 0;
+            document.querySelectorAll('.question-card').forEach(card => {
+                const match = !q || card.innerText.toLowerCase().includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) shown++;
+            });
+            document.getElementById('quizCountBadge').textContent = shown + ' Questions Shown';
+        }
+
+        // Theme Toggle
         function toggleTheme() {
             document.body.classList.toggle('light-theme');
-            const isLight = document.body.classList.contains('light-theme');
-            localStorage.setItem('agentic_study_theme', isLight ? 'light' : 'dark');
+            localStorage.setItem('agentic_study_theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
         }
         if (localStorage.getItem('agentic_study_theme') === 'light') {
             document.body.classList.add('light-theme');

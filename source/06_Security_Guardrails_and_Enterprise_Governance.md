@@ -1,5 +1,7 @@
 [TOC]
 
+![Agent Security Defense-in-Depth: Breaking the Lethal Trifecta and Dual-LLM Isolation](../assets/vol06-security-defense.jpg)
+
 # 1. The Agentic Threat Model: Why Agents Change Security
 
 ## 1.1 From chatbots to actors
@@ -432,4 +434,14 @@ Specific threats:
 
 > [!WARNING]
 > "YOLO mode" / auto-approve-everything settings on a developer laptop collapse every boundary: the agent has the developer's SSH keys, cloud credentials, browser sessions and network. If you permit autonomous mode, enforce it only inside a devcontainer or remote sandbox with scoped credentials — never on the host.
+
+---
+
+# Further Reading & Official Resources
+
+| Resource | Author / Org | Core Focus | Link |
+|---|---|---|---|
+| **OWASP GenAI & Agentic Security Project** | OWASP | Top 10 risks and threat taxonomy for LLM & Agentic applications | [genai.owasp.org](https://genai.owasp.org/) |
+| **CaMeL: Defeating Prompt Injections by Design** | Google DeepMind / Researchers | Capability-based taint tracking and data-flow isolation | [arxiv.org/abs/2503.18813](https://arxiv.org/abs/2503.18813) |
+| **Firecracker MicroVMs** | AWS | Hardware-virtualized sandbox isolation for untrusted code execution | [firecracker-microvm.github.io](https://firecracker-microvm.github.io) |
 

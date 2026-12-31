@@ -1,5 +1,7 @@
 [TOC]
 
+![Production Agent Platform: Gateway, Model Cascading, vLLM/SGLang and FinOps Telemetry](../assets/vol07-prod-llmops.jpg)
+
 # Reference Agent Platform Architecture
 
 ## Why Agents Need a Platform, Not a Script
@@ -840,4 +842,15 @@ Major providers offer batch APIs (asynchronous, typically within 24 hours) at ar
 
 > [!WARNING]
 > Runaway loops are the costliest agent failure mode: a tool returns an error the model cannot fix, the model retries forever. Hard step limits, repeated-identical-call detection (same tool + same args three times → abort), and per-run spend caps are mandatory, not optional.
+
+---
+
+# Further Reading & Official Resources
+
+| Resource | Maintainer / Org | Core Focus | Link |
+|---|---|---|---|
+| **vLLM Documentation** | vLLM Project | PagedAttention, continuous batching, and structured decoding | [docs.vllm.ai](https://docs.vllm.ai) |
+| **SGLang Documentation** | SGLang Project | RadixAttention prefix KV-cache reuse for multi-turn agents | [docs.sglang.ai](https://docs.sglang.ai) |
+| **DeepSeek-R1 Paper (RLVR / GRPO)** | DeepSeek-AI | Critic-free Group Relative Policy Optimization and verifiable rewards | [arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948) |
+| **Temporal Durable Execution** | Temporal Technologies | Long-running async agent workers and failure recovery | [docs.temporal.io](https://docs.temporal.io/) |
 

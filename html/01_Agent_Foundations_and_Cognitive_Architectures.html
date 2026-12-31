@@ -4,33 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>01: Foundations &amp; Cognitive Architectures | Agentic AI Study Suite</title>
-    <!-- Fonts (lean weights, non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- KaTeX CSS for LaTeX Math Formulas (non-render-blocking) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" media="print" onload="this.media='all'">
-    <!-- Prism Syntax Highlighting (non-render-blocking) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" media="print" onload="this.media='all'">
     <style>
         :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-tertiary: #334155;
+            --bg-primary: #090d1a;
+            --bg-secondary: #111827;
+            --bg-elevated: #1e293b;
+            --bg-tertiary: #283548;
             --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
+            --text-secondary: #cbd5e1;
             --text-muted: #64748b;
             --accent: #38bdf8;
-            --accent-hover: #0ea5e9;
-            --border: #334155;
-            --code-bg: #090d16;
-            --callout-warn-bg: rgba(245, 158, 11, 0.12);
+            --accent-2: #a855f7;
+            --accent-glow: rgba(56, 189, 248, 0.22);
+            --border: #1e293b;
+            --border-strong: #334155;
+            --code-bg: #070b14;
+            --callout-warn-bg: rgba(245, 158, 11, 0.10);
             --callout-warn-border: #f59e0b;
-            --callout-tip-bg: rgba(16, 185, 129, 0.12);
+            --callout-tip-bg: rgba(16, 185, 129, 0.10);
             --callout-tip-border: #10b981;
-            --callout-imp-bg: rgba(168, 85, 247, 0.12);
+            --callout-imp-bg: rgba(168, 85, 247, 0.10);
             --callout-imp-border: #a855f7;
-            --callout-note-bg: rgba(56, 189, 248, 0.12);
+            --callout-note-bg: rgba(56, 189, 248, 0.10);
             --callout-note-border: #38bdf8;
             --sidebar-width: 290px;
             --toc-width: 250px;
@@ -39,14 +39,17 @@
         body.light-theme {
             --bg-primary: #ffffff;
             --bg-secondary: #f8fafc;
-            --bg-tertiary: #f1f5f9;
+            --bg-elevated: #f1f5f9;
+            --bg-tertiary: #e2e8f0;
             --text-primary: #0f172a;
             --text-secondary: #334155;
             --text-muted: #64748b;
             --accent: #0284c7;
-            --accent-hover: #0369a1;
+            --accent-2: #7e22ce;
+            --accent-glow: rgba(2, 132, 199, 0.15);
             --border: #e2e8f0;
-            --code-bg: #1e293b;
+            --border-strong: #cbd5e1;
+            --code-bg: #0f172a;
             --callout-warn-bg: #fffbeb;
             --callout-tip-bg: #ecfdf5;
             --callout-imp-bg: #faf5ff;
@@ -54,21 +57,88 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-primary);
             color: var(--text-primary);
-            line-height: 1.68;
-            font-size: 15px;
+            line-height: 1.7;
+            font-size: 15.5px;
             display: flex;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        /* Sidebar */
+        /* Top Reading Progress Bar */
+        #readingProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transform-origin: left center;
+            transform: scaleX(0);
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        /* Mobile Top Bar */
+        .mobile-topbar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: rgba(17, 24, 39, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-strong);
+            padding: 0 14px;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 150;
+        }
+        body.light-theme .mobile-topbar {
+            background: rgba(248, 250, 252, 0.92);
+        }
+        .mobile-menu-btn, .mobile-search-btn {
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .mobile-brand {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 10px;
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 190;
+        }
+        .sidebar-backdrop.open { display: block; }
+
+        /* Left Sidebar */
         aside.sidebar {
             width: var(--sidebar-width);
             background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border);
+            border-right: 1px solid var(--border-strong);
             height: 100vh;
             position: fixed;
             top: 0;
@@ -76,26 +146,23 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            z-index: 100;
+            z-index: 200;
             contain: layout style paint;
-        }
-        /* Virtualize off-screen sections for 60fps scrolling */
-        .doc-section {
-            content-visibility: auto;
-            contain-intrinsic-size: auto 500px;
+            transition: transform 0.25s ease;
         }
         .sidebar-header {
-            padding: 20px 18px;
-            border-bottom: 1px solid var(--border);
+            padding: 18px;
+            border-bottom: 1px solid var(--border-strong);
         }
         .sidebar-header h2 {
             font-size: 15px;
-            font-weight: 700;
-            color: var(--accent);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             display: flex;
             align-items: center;
             gap: 8px;
-            letter-spacing: -0.3px;
         }
         .sidebar-header p {
             font-size: 11px;
@@ -106,52 +173,78 @@
             font-weight: 600;
         }
         .sidebar-search {
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .quick-jump-trigger {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .quick-jump-trigger:hover { border-color: var(--accent); color: var(--text-primary); }
+        .kbd-hint {
+            font-family: 'Fira Code', monospace;
+            font-size: 10.5px;
+            background: var(--bg-elevated);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border-strong);
         }
         .sidebar-search input {
             width: 100%;
-            padding: 7px 12px;
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
+            padding: 7px 11px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             border-radius: 6px;
             color: var(--text-primary);
-            font-size: 13px;
+            font-size: 12.5px;
             outline: none;
         }
-        .sidebar-search input:focus {
-            border-color: var(--accent);
-        }
-        nav.nav-container {
-            padding: 12px 8px;
-            flex: 1;
-        }
+        .sidebar-search input:focus { border-color: var(--accent); }
+        nav.nav-container { padding: 10px 8px; flex: 1; }
         .nav-links { list-style: none; }
         .nav-links li { margin-bottom: 3px; }
         .nav-links a {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
+            gap: 9px;
+            padding: 8px 11px;
             color: var(--text-secondary);
             text-decoration: none;
-            border-radius: 6px;
+            border-radius: 7px;
             font-size: 13px;
             font-weight: 500;
-            transition: all 0.15s ease;
+            transition: background-color 0.15s, color 0.15s;
         }
-        .nav-links a:hover {
-            background-color: var(--bg-tertiary);
-            color: var(--text-primary);
-        }
+        .nav-links a:hover { background-color: var(--bg-elevated); color: var(--text-primary); text-decoration: none; }
         .nav-links li.active a {
-            background-color: rgba(56, 189, 248, 0.15);
+            background-color: var(--accent-glow);
             color: var(--accent);
             font-weight: 600;
         }
+        .nav-title { flex: 1; }
+        .nav-done-dot {
+            display: none;
+            font-size: 11px;
+            color: #10b981;
+            font-weight: 700;
+        }
+        .nav-links li.completed .nav-done-dot { display: inline; }
         .sidebar-footer {
-            padding: 14px 18px;
-            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-strong);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -159,51 +252,118 @@
             color: var(--text-muted);
         }
         .theme-toggle {
-            background: none;
-            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             color: var(--text-secondary);
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 5px 10px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 12px;
+            font-weight: 600;
         }
+        .theme-toggle:hover { border-color: var(--accent); color: var(--text-primary); }
 
-        /* Main Content Layout */
+        /* Main Layout */
         main.main-wrapper {
             margin-left: var(--sidebar-width);
             flex: 1;
             display: flex;
             justify-content: center;
-            padding: 40px 48px 80px 48px;
-            max-width: 1500px;
+            padding: 36px 48px 80px 48px;
+            max-width: 1520px;
+            width: 100%;
         }
         article.content-area {
             flex: 1;
             max-width: 860px;
             min-width: 0;
         }
+        .doc-section {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 500px;
+        }
 
-        /* In-Page TOC (Right rail) */
+        /* Document Header */
+        .doc-header {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-strong);
+        }
+        .doc-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .doc-subtitle {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        .doc-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .meta-pill {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .meta-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+        .complete-btn {
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .complete-btn.is-done {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        h1.doc-title {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.22;
+            letter-spacing: -0.8px;
+            color: var(--text-primary);
+        }
+
+        /* Right TOC Rail */
         aside.toc-rail {
             width: var(--toc-width);
             margin-left: 40px;
             position: sticky;
-            top: 40px;
-            max-height: calc(100vh - 80px);
+            top: 36px;
+            max-height: calc(100vh - 72px);
             overflow-y: auto;
             font-size: 12px;
-            border-left: 1px solid var(--border);
+            border-left: 1px solid var(--border-strong);
             padding-left: 16px;
             display: none;
             contain: layout style paint;
         }
-        @media (min-width: 1240px) {
-            aside.toc-rail { display: block; }
-        }
+        @media (min-width: 1240px) { aside.toc-rail { display: block; } }
         .toc-header {
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             color: var(--text-muted);
             margin-bottom: 12px;
             font-size: 11px;
@@ -215,76 +375,125 @@
             text-decoration: none;
             display: block;
             line-height: 1.4;
+            padding: 2px 0;
             transition: color 0.15s;
         }
-        .toc-list a:hover { color: var(--accent); }
+        .toc-list a:hover, .toc-list a.toc-active { color: var(--accent); text-decoration: none; }
+        .toc-list a.toc-active { font-weight: 600; }
         .toc-level-1 { font-weight: 600; color: var(--text-secondary); }
         .toc-level-2 { padding-left: 10px; }
-        .toc-level-3 { padding-left: 20px; font-size: 11px; }
 
-        /* Typography */
-        h1.doc-title {
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1.25;
-            letter-spacing: -0.7px;
-            margin-bottom: 12px;
-            color: var(--text-primary);
-        }
-        .doc-subtitle {
-            font-size: 14px;
-            color: var(--accent);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border);
-        }
-        .doc-heading {
-            color: var(--text-primary);
-            font-weight: 700;
-            letter-spacing: -0.4px;
-            position: relative;
-        }
-        .doc-h1 { font-size: 24px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-        .doc-h2 { font-size: 19px; margin-top: 36px; margin-bottom: 14px; color: var(--accent); }
-        .doc-h3 { font-size: 16px; margin-top: 26px; margin-bottom: 10px; }
-        .doc-h4 { font-size: 14px; margin-top: 20px; margin-bottom: 8px; color: var(--text-secondary); }
-        .heading-anchor {
-            position: absolute;
-            left: -18px;
-            color: var(--text-muted);
-            opacity: 0;
-            text-decoration: none;
-            font-weight: 400;
-        }
+        /* Typography & Elements */
+        .doc-heading { color: var(--text-primary); font-weight: 700; letter-spacing: -0.4px; position: relative; scroll-margin-top: 70px; }
+        .doc-h1 { font-size: 24px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border-strong); }
+        .doc-h2 { font-size: 19px; margin-top: 34px; margin-bottom: 14px; color: var(--accent); }
+        .doc-h3 { font-size: 16px; margin-top: 24px; margin-bottom: 10px; }
+        .doc-h4 { font-size: 14px; margin-top: 18px; margin-bottom: 8px; color: var(--text-secondary); }
+        .heading-anchor { position: absolute; left: -18px; color: var(--text-muted); opacity: 0; text-decoration: none; font-weight: 400; }
         .doc-heading:hover .heading-anchor { opacity: 0.8; }
         p.doc-paragraph { margin-bottom: 16px; color: var(--text-secondary); }
         strong { color: var(--text-primary); font-weight: 600; }
         a { color: var(--accent); text-decoration: none; }
         a:hover { text-decoration: underline; }
-        hr.doc-divider { border: 0; border-top: 1px solid var(--border); margin: 36px 0; }
-
-        /* Lists */
-        ul.doc-list, ol.doc-list-ordered {
-            margin-bottom: 18px;
-            padding-left: 24px;
-            color: var(--text-secondary);
-        }
+        hr.doc-divider { border: 0; border-top: 1px solid var(--border-strong); margin: 36px 0; }
+        ul.doc-list, ol.doc-list-ordered { margin-bottom: 18px; padding-left: 24px; color: var(--text-secondary); }
         ul.doc-list li, ol.doc-list-ordered li { margin-bottom: 6px; }
+
+        /* Figures & Lightbox */
+        .doc-figure {
+            margin: 26px 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
+        }
+        .figure-frame {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+        .figure-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: zoom-in;
+            transition: transform 0.25s ease;
+        }
+        .figure-frame:hover img { transform: scale(1.015); }
+        .figure-zoom-hint {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            background: rgba(9, 13, 26, 0.8);
+            color: #f8fafc;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.15);
+            pointer-events: none;
+        }
+        .doc-figure figcaption {
+            padding: 10px 16px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 24px;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img {
+            max-width: 94vw;
+            max-height: 82vh;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+        }
+        #lightboxCaption {
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-top: 14px;
+            text-align: center;
+            max-width: 720px;
+        }
+        .lightbox-close {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            background: var(--bg-elevated);
+            color: #fff;
+            border: 1px solid var(--border-strong);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+        }
 
         /* Code Blocks */
         .code-container {
             background-color: var(--code-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
             margin: 20px 0;
             overflow: hidden;
         }
         .code-header {
             background-color: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--border-strong);
             padding: 6px 14px;
             display: flex;
             justify-content: space-between;
@@ -297,55 +506,28 @@
         }
         .copy-btn {
             background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-strong);
             border-radius: 4px;
             color: var(--text-secondary);
             font-size: 11px;
-            padding: 2px 8px;
+            padding: 3px 10px;
             cursor: pointer;
-            transition: all 0.15s;
         }
-        .copy-btn:hover {
-            background: var(--accent);
-            color: #000;
-            border-color: var(--accent);
-        }
-        pre {
-            padding: 16px;
-            overflow-x: auto;
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-        code {
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 13px;
-        }
+        .copy-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+        pre { padding: 16px; overflow-x: auto; font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+        code { font-family: 'Fira Code', Consolas, Monaco, monospace; font-size: 13px; }
         p code, li code, td code {
-            background-color: var(--bg-tertiary);
-            color: #f43f5e;
+            background-color: var(--bg-elevated);
+            color: #fb7185;
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 12.5px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-strong);
         }
 
         /* Callouts */
-        .callout {
-            border-left: 4px solid;
-            border-radius: 6px;
-            padding: 16px 18px;
-            margin: 22px 0;
-            font-size: 14px;
-        }
-        .callout-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            letter-spacing: 0.3px;
-        }
+        .callout { border-left: 4px solid; border-radius: 8px; padding: 16px 18px; margin: 22px 0; font-size: 14px; }
+        .callout-header { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
         .callout-warning { background-color: var(--callout-warn-bg); border-color: var(--callout-warn-border); }
         .callout-warning .callout-title { color: var(--callout-warn-border); }
         .callout-tip { background-color: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
@@ -358,113 +540,251 @@
         .callout-content p:last-child { margin-bottom: 0; }
 
         /* Tables */
-        .table-responsive {
-            overflow-x: auto;
-            margin: 24px 0;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
-        table.doc-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13.5px;
-            text-align: left;
-        }
-        table.doc-table th {
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            font-weight: 600;
-            padding: 11px 14px;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-        table.doc-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--border);
-            color: var(--text-secondary);
-            line-height: 1.5;
-        }
+        .table-responsive { overflow-x: auto; margin: 24px 0; border: 1px solid var(--border-strong); border-radius: 9px; }
+        table.doc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+        table.doc-table th { background-color: var(--bg-secondary); color: var(--text-primary); font-weight: 600; padding: 11px 14px; border-bottom: 1px solid var(--border-strong); }
+        table.doc-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); line-height: 1.5; }
         table.doc-table tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.015); }
-        table.doc-table tr:hover { background-color: rgba(255, 255, 255, 0.03); }
+        table.doc-table tr:hover { background-color: rgba(56, 189, 248, 0.04); }
 
-        /* Math Styling */
-        .math-block {
-            overflow-x: auto;
-            padding: 14px 18px;
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border);
+        /* Math */
+        .math-block { overflow-x: auto; padding: 14px 18px; background-color: var(--bg-secondary); border: 1px solid var(--border-strong); border-radius: 8px; margin: 20px 0; text-align: center; }
+        .math-display { display: block; margin: 12px 0; overflow-x: auto; }
+
+        /* Quiz Mode (Vol 09) */
+        .quiz-toolbar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .quiz-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .quiz-mode-toggle {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .quiz-mode-toggle.active {
+            background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22));
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .quiz-count-badge { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .quiz-filter-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 7px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+        .quiz-filter-input:focus { border-color: var(--accent); }
+        .quiz-reveal-btn {
+            display: none;
+            width: 100%;
+            text-align: left;
+            padding: 11px 16px;
+            margin: 14px 0;
+            background: var(--bg-elevated);
+            border: 1px dashed var(--accent);
+            color: var(--accent);
             border-radius: 8px;
-            margin: 20px 0;
-            text-align: center;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
         }
-        .math-display {
-            display: block;
-            margin: 12px 0;
-            overflow-x: auto;
-        }
+        body.quiz-mode-on .quiz-reveal-btn { display: block; }
+        body.quiz-mode-on .quiz-answer-body { display: none; }
+        body.quiz-mode-on .quiz-answer-wrap.revealed .quiz-answer-body { display: block; }
 
-        /* Footer */
+        /* Quick-Jump Modal (Ctrl+K) */
+        .qk-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 950;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh;
+        }
+        .qk-modal.open { display: flex; }
+        .qk-panel {
+            width: 92%;
+            max-width: 620px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+        .qk-input-wrap {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qk-input-wrap input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+        .qk-results {
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .qk-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 7px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+        }
+        .qk-item:hover { background: var(--bg-elevated); color: var(--accent); text-decoration: none; }
+        .qk-item-tag { font-size: 11px; color: var(--text-muted); }
+
+        /* Footer & Prev/Next Pager */
+        .pager-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 48px;
+        }
+        .pager-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-decoration: none;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .pager-card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+        .pager-next { text-align: right; }
+        .pager-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .pager-title { font-size: 14.5px; color: var(--text-primary); font-weight: 700; }
         .doc-footer {
-            margin-top: 60px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-strong);
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-size: 13px;
             color: var(--text-muted);
         }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .mobile-topbar { display: flex; }
+            aside.sidebar { transform: translateX(-100%); }
+            aside.sidebar.open { transform: translateX(0); }
+            main.main-wrapper {
+                margin-left: 0;
+                padding: 76px 20px 64px 20px;
+            }
+            h1.doc-title { font-size: 26px; }
+            .pager-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
-<body>
+<body id="top">
+    <div id="readingProgress"></div>
+
+    <!-- Mobile Header -->
+    <header class="mobile-topbar">
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+        <div class="mobile-brand">01: Foundations &amp; Cognitive Architectures</div>
+        <button class="mobile-search-btn" onclick="openQuickJump()" aria-label="Search">🔍</button>
+    </header>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileMenu()"></div>
+
     <!-- Left Navigation Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="mainSidebar">
         <div class="sidebar-header">
             <a href="../index.html" style="text-decoration:none; color:inherit;">
                 <h2>⚡ Agentic AI Suite</h2>
-                <p>Senior · Staff · Lead Mastery &larr; Home</p>
+                <p>Senior · Staff · Lead &larr; Home</p>
             </a>
         </div>
         <div class="sidebar-search">
+            <button class="quick-jump-trigger" onclick="openQuickJump()">
+                <span>🔍 Quick Jump...</span>
+                <span class="kbd-hint">Ctrl+K</span>
+            </button>
             <input type="text" id="searchInput" placeholder="Filter volumes..." onkeyup="filterNav()">
         </div>
         <nav class="nav-container">
             <ul class="nav-links">
                 <li><a href="../index.html"><span class="nav-icon">🏠</span> <span class="nav-title">Home Portal</span></a></li>
             </ul>
-            <ul class="nav-links">
-<li class=""><a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html"><span class="nav-icon">📊</span> <span class="nav-title">00. Market Analysis & Syllabus</span></a></li>
-<li class="active"><a href="01_Agent_Foundations_and_Cognitive_Architectures.html"><span class="nav-icon">🧠</span> <span class="nav-title">01. Foundations & Architectures</span></a></li>
-<li class=""><a href="02_Tool_Use_Function_Calling_and_Protocols.html"><span class="nav-icon">🔌</span> <span class="nav-title">02. Tool Use, MCP & Protocols</span></a></li>
-<li class=""><a href="03_Memory_Context_Engineering_and_Agentic_RAG.html"><span class="nav-icon">💾</span> <span class="nav-title">03. Memory & Agentic RAG</span></a></li>
-<li class=""><a href="04_Multi_Agent_Systems_and_Orchestration.html"><span class="nav-icon">🤖</span> <span class="nav-title">04. Multi-Agent Orchestration</span></a></li>
-<li class=""><a href="05_Evaluation_Observability_and_Reliability.html"><span class="nav-icon">📈</span> <span class="nav-title">05. Evals & Observability</span></a></li>
-<li class=""><a href="06_Security_Guardrails_and_Enterprise_Governance.html"><span class="nav-icon">🛡️</span> <span class="nav-title">06. Security & Governance</span></a></li>
-<li class=""><a href="07_Production_Architecture_Deployment_and_LLMOps.html"><span class="nav-icon">⚙️</span> <span class="nav-title">07. Production & LLMOps</span></a></li>
-<li class=""><a href="08_System_Design_Blueprints_and_Case_Studies.html"><span class="nav-icon">📐</span> <span class="nav-title">08. System Design Case Studies</span></a></li>
-<li class=""><a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html"><span class="nav-icon">🎯</span> <span class="nav-title">09. Hard Question Bank (120 Qs)</span></a></li>
+            <ul class="nav-links" id="volumeNavList">
+<li class="" data-doc-id="00_Job_Market_Analysis_and_Master_Syllabus"><a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html"><span class="nav-icon">📊</span> <span class="nav-title">00. Market Analysis & Syllabus</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="active" data-doc-id="01_Agent_Foundations_and_Cognitive_Architectures"><a href="01_Agent_Foundations_and_Cognitive_Architectures.html"><span class="nav-icon">🧠</span> <span class="nav-title">01. Foundations & Architectures</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="02_Tool_Use_Function_Calling_and_Protocols"><a href="02_Tool_Use_Function_Calling_and_Protocols.html"><span class="nav-icon">🔌</span> <span class="nav-title">02. Tool Use, MCP & Protocols</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="03_Memory_Context_Engineering_and_Agentic_RAG"><a href="03_Memory_Context_Engineering_and_Agentic_RAG.html"><span class="nav-icon">💾</span> <span class="nav-title">03. Memory & Agentic RAG</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="04_Multi_Agent_Systems_and_Orchestration"><a href="04_Multi_Agent_Systems_and_Orchestration.html"><span class="nav-icon">🤖</span> <span class="nav-title">04. Multi-Agent Orchestration</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="05_Evaluation_Observability_and_Reliability"><a href="05_Evaluation_Observability_and_Reliability.html"><span class="nav-icon">📈</span> <span class="nav-title">05. Evals & Observability</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="06_Security_Guardrails_and_Enterprise_Governance"><a href="06_Security_Guardrails_and_Enterprise_Governance.html"><span class="nav-icon">🛡️</span> <span class="nav-title">06. Security & Governance</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="07_Production_Architecture_Deployment_and_LLMOps"><a href="07_Production_Architecture_Deployment_and_LLMOps.html"><span class="nav-icon">⚙️</span> <span class="nav-title">07. Production & LLMOps</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="08_System_Design_Blueprints_and_Case_Studies"><a href="08_System_Design_Blueprints_and_Case_Studies.html"><span class="nav-icon">📐</span> <span class="nav-title">08. System Design Case Studies</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
+<li class="" data-doc-id="09_Agentic_AI_Hard_Question_Bank_and_Solutions"><a href="09_Agentic_AI_Hard_Question_Bank_and_Solutions.html"><span class="nav-icon">🎯</span> <span class="nav-title">09. Hard Question Bank (120 Qs)</span><span class="nav-done-dot" title="Completed">✓</span></a></li>
 </ul>
 
         </nav>
         <div class="sidebar-footer">
-            <span>Suite v2.5</span>
+            <span id="sidebarProgressText">0/10 Done</span>
             <button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
         </div>
     </aside>
 
-    <!-- Main Content Area -->
+    <!-- Main Content -->
     <main class="main-wrapper">
         <article class="content-area">
             <div class="doc-header">
-                <div class="doc-subtitle">Senior / Staff / Lead Agentic AI Engineer Study Suite</div>
+                <div class="doc-meta-row">
+                    <div class="doc-subtitle">Senior / Staff / Lead Agentic AI Engineer Study Suite</div>
+                    <div class="doc-badges">
+                        <span class="meta-pill">⏱️ ~34 min read</span>
+                        <a class="meta-pill" href="../out/01_Agent_Foundations_and_Cognitive_Architectures.docx">📄 Download .docx</a>
+                        <button class="complete-btn" id="markCompleteBtn" onclick="toggleModuleComplete()">○ Mark Complete</button>
+                    </div>
+                </div>
                 <h1 class="doc-title">01: Foundations &amp; Cognitive Architectures</h1>
             </div>
 
-            <section class="doc-section">
-<h1 id="1-what-makes-a-system-agentic-2" class="doc-heading doc-h1"><a href="#1-what-makes-a-system-agentic-2" class="heading-anchor">#</a> 1. What Makes a System Agentic</h1>
+            
+            <figure class="doc-figure"><div class="figure-frame"><img src="../assets/vol01-cognitive-loop.jpg" alt="Agent Cognitive Loop: ReAct, Plan-and-Execute, Reflection and Test-Time Reasoning" loading="lazy" decoding="async" onclick="openLightbox(this)"><span class="figure-zoom-hint">Click to zoom</span></div><figcaption>Agent Cognitive Loop: ReAct, Plan-and-Execute, Reflection and Test-Time Reasoning</figcaption></figure>
+<section class="doc-section">
+<h1 id="1-what-makes-a-system-agentic-4" class="doc-heading doc-h1"><a href="#1-what-makes-a-system-agentic-4" class="heading-anchor">#</a> 1. What Makes a System Agentic</h1>
 </section>
 <section class="doc-section">
-<h2 id="11-a-first-principles-definition-4" class="doc-heading doc-h2"><a href="#11-a-first-principles-definition-4" class="heading-anchor">#</a> 1.1 A First-Principles Definition</h2>
+<h2 id="11-a-first-principles-definition-6" class="doc-heading doc-h2"><a href="#11-a-first-principles-definition-6" class="heading-anchor">#</a> 1.1 A First-Principles Definition</h2>
 <p class="doc-paragraph">An <strong>agent</strong> is a system in which a language model <em>decides the control flow</em> of a program at runtime: which action to take next, which tool to call, with which arguments, and when to stop. Everything else (memory, tools, planning, reflection) is an elaboration of that one property. A program where the developer hard-codes the sequence of LLM calls is a <strong>workflow</strong>, however sophisticated its prompts are.</p>
 <p class="doc-paragraph">This framing comes directly from Anthropic's <em>Building Effective Agents</em> (December 2024), which remains the most widely cited taxonomy in industry:</p>
 <ul class="doc-list">
@@ -475,7 +795,7 @@
 <p class="doc-paragraph">A useful formalism: treat the agent as a policy <code>π(a_t | s_t)</code> where the state <code>s_t</code> is the context window (system prompt + history + tool results) and the action <code>a_t</code> is either a tool call, a message to the user, or a terminate signal. The environment executes the action and returns an observation <code>o_t</code>, and <code>s_{t+1} = f(s_t, a_t, o_t)</code>. The function <code>f</code> is <strong>context engineering</strong>: what you keep, summarise, drop or retrieve. Most production quality problems live in <code>f</code>, not in <code>π</code>.</p>
 </section>
 <section class="doc-section">
-<h2 id="12-the-autonomy-spectrum-17" class="doc-heading doc-h2"><a href="#12-the-autonomy-spectrum-17" class="heading-anchor">#</a> 1.2 The Autonomy Spectrum</h2>
+<h2 id="12-the-autonomy-spectrum-19" class="doc-heading doc-h2"><a href="#12-the-autonomy-spectrum-19" class="heading-anchor">#</a> 1.2 The Autonomy Spectrum</h2>
 <p class="doc-paragraph">Agency is not binary. Think of it as a ladder where each rung hands one more decision to the model.</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -542,7 +862,7 @@
 </div>
 </section>
 <section class="doc-section">
-<h2 id="13-workflows-vs-agents-when-to-choose-which-38" class="doc-heading doc-h2"><a href="#13-workflows-vs-agents-when-to-choose-which-38" class="heading-anchor">#</a> 1.3 Workflows vs Agents: When to Choose Which</h2>
+<h2 id="13-workflows-vs-agents-when-to-choose-which-40" class="doc-heading doc-h2"><a href="#13-workflows-vs-agents-when-to-choose-which-40" class="heading-anchor">#</a> 1.3 Workflows vs Agents: When to Choose Which</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Criterion</th>
@@ -595,7 +915,7 @@
 </div>
 </section>
 <section class="doc-section">
-<h2 id="14-the-building-blocks-the-augmented-llm-55" class="doc-heading doc-h2"><a href="#14-the-building-blocks-the-augmented-llm-55" class="heading-anchor">#</a> 1.4 The Building Blocks: The Augmented LLM</h2>
+<h2 id="14-the-building-blocks-the-augmented-llm-57" class="doc-heading doc-h2"><a href="#14-the-building-blocks-the-augmented-llm-57" class="heading-anchor">#</a> 1.4 The Building Blocks: The Augmented LLM</h2>
 <p class="doc-paragraph">Anthropic's taxonomy starts with the <strong>augmented LLM</strong>: a model with access to retrieval, tools and memory. Every pattern in this document composes augmented LLM calls.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">                +----------------------------------+
    input  ---&gt;  |           Augmented LLM          | ---&gt; output
@@ -609,10 +929,10 @@
 <p class="doc-paragraph">In 2026 the tool interface is largely standardised by the <strong>Model Context Protocol (MCP)</strong>, which exposes tools, resources and prompts from servers to any compliant client; agent-to-agent delegation across organisational boundaries increasingly uses <strong>A2A</strong> (Agent2Agent, now under the Linux Foundation). Those protocols are covered in a later part of this suite; here the important point is that the <em>cognitive architecture</em> (how the model decides) is independent of the <em>transport</em> (how tools are reached).</p>
 </section>
 <section class="doc-section">
-<h1 id="2-the-agent-loop-73" class="doc-heading doc-h1"><a href="#2-the-agent-loop-73" class="heading-anchor">#</a> 2. The Agent Loop</h1>
+<h1 id="2-the-agent-loop-75" class="doc-heading doc-h1"><a href="#2-the-agent-loop-75" class="heading-anchor">#</a> 2. The Agent Loop</h1>
 </section>
 <section class="doc-section">
-<h2 id="21-mechanics-75" class="doc-heading doc-h2"><a href="#21-mechanics-75" class="heading-anchor">#</a> 2.1 Mechanics</h2>
+<h2 id="21-mechanics-77" class="doc-heading doc-h2"><a href="#21-mechanics-77" class="heading-anchor">#</a> 2.1 Mechanics</h2>
 <p class="doc-paragraph">Every tool-using agent, whatever the framework, reduces to this loop:</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">messages = [system, user_goal]
 loop:
@@ -628,7 +948,7 @@ loop:
 <p class="doc-paragraph">The model &quot;stops&quot; by emitting a turn with no tool calls (in Anthropic's Messages API, <code>stop_reason == &quot;end_turn&quot;</code> vs <code>&quot;tool_use&quot;</code>; in OpenAI's APIs, absence of function calls in the output). Frameworks such as the <strong>OpenAI Agents SDK</strong> (<code>Runner.run</code>), <strong>Claude Agent SDK</strong> (the harness behind Claude Code), <strong>Google ADK</strong> (<code>LlmAgent</code> executed by a <code>Runner</code>), <strong>LangGraph</strong> (<code>create_react_agent</code> or a hand-built graph) and <strong>CrewAI/AG2</strong> all wrap exactly this loop, adding tracing, guardrails, handoffs and persistence.</p>
 </section>
 <section class="doc-section">
-<h2 id="22-a-minimal-production-shaped-implementation-95" class="doc-heading doc-h2"><a href="#22-a-minimal-production-shaped-implementation-95" class="heading-anchor">#</a> 2.2 A Minimal, Production-Shaped Implementation</h2>
+<h2 id="22-a-minimal-production-shaped-implementation-97" class="doc-heading doc-h2"><a href="#22-a-minimal-production-shaped-implementation-97" class="heading-anchor">#</a> 2.2 A Minimal, Production-Shaped Implementation</h2>
 <p class="doc-paragraph">The following uses the Anthropic Python SDK's Messages API, which is stable and well documented. Note the explicit budgets and error-as-observation handling.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import json, time
 import anthropic
@@ -684,7 +1004,7 @@ def run_agent(goal: str, max_steps=12, max_seconds=90, max_output_tokens_total=2
     return {&quot;status&quot;: &quot;max_steps&quot;, &quot;messages&quot;: messages}</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="23-anatomy-of-one-iteration-where-time-and-money-go-154" class="doc-heading doc-h2"><a href="#23-anatomy-of-one-iteration-where-time-and-money-go-154" class="heading-anchor">#</a> 2.3 Anatomy of One Iteration: Where Time and Money Go</h2>
+<h2 id="23-anatomy-of-one-iteration-where-time-and-money-go-156" class="doc-heading doc-h2"><a href="#23-anatomy-of-one-iteration-where-time-and-money-go-156" class="heading-anchor">#</a> 2.3 Anatomy of One Iteration: Where Time and Money Go</h2>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text"> t0 ----- prefill (input tokens, cache-able) ----- t1 -- decode (output tokens) -- t2 -- tool exec -- t3
           cost ~ input_tokens * p_in                     cost ~ out * p_out             latency of tool
           latency ~ input/prefill_speed (fast)           latency ~ out/decode_speed (slow)</code></pre></div>
@@ -702,7 +1022,7 @@ def run_agent(goal: str, max_steps=12, max_seconds=90, max_output_tokens_total=2
 </div>
 </section>
 <section class="doc-section">
-<h2 id="24-tool-results-as-the-primary-context-pollutant-171" class="doc-heading doc-h2"><a href="#24-tool-results-as-the-primary-context-pollutant-171" class="heading-anchor">#</a> 2.4 Tool Results as the Primary Context Pollutant</h2>
+<h2 id="24-tool-results-as-the-primary-context-pollutant-173" class="doc-heading doc-h2"><a href="#24-tool-results-as-the-primary-context-pollutant-173" class="heading-anchor">#</a> 2.4 Tool Results as the Primary Context Pollutant</h2>
 <p class="doc-paragraph">In real traces, tool outputs typically account for 60-90% of context tokens. A web page, a log file or a SQL result set is far larger than the model's reasoning. Design tools to return <strong>decision-relevant, bounded</strong> output:</p>
 <ul class="doc-list">
 <li>Paginate and cap (<code>limit</code>, <code>cursor</code>), and say so in the description.</li>
@@ -718,15 +1038,15 @@ def run_agent(goal: str, max_steps=12, max_seconds=90, max_output_tokens_total=2
 </div>
 </section>
 <section class="doc-section">
-<h1 id="3-reasoning-and-acting-architectures-183" class="doc-heading doc-h1"><a href="#3-reasoning-and-acting-architectures-183" class="heading-anchor">#</a> 3. Reasoning-and-Acting Architectures</h1>
+<h1 id="3-reasoning-and-acting-architectures-185" class="doc-heading doc-h1"><a href="#3-reasoning-and-acting-architectures-185" class="heading-anchor">#</a> 3. Reasoning-and-Acting Architectures</h1>
 <p class="doc-paragraph">This section covers the canonical cognitive architectures from the research literature, what each actually changes in the loop, and where each earns its keep in production. Many were invented for 2022-2023 models that could not reliably reason without scaffolding; reasoning models have absorbed some of their benefits, and knowing <em>which</em> is a staff-level skill.</p>
 </section>
 <section class="doc-section">
-<h2 id="31-chain-of-thought-background-187" class="doc-heading doc-h2"><a href="#31-chain-of-thought-background-187" class="heading-anchor">#</a> 3.1 Chain-of-Thought (Background)</h2>
+<h2 id="31-chain-of-thought-background-189" class="doc-heading doc-h2"><a href="#31-chain-of-thought-background-189" class="heading-anchor">#</a> 3.1 Chain-of-Thought (Background)</h2>
 <p class="doc-paragraph">Chain-of-Thought (Wei et al., 2022) showed that eliciting intermediate reasoning tokens improves multi-step problem solving. Mechanically, CoT gives the transformer more serial computation: each generated token is another forward pass that can condition on prior intermediate results. Every architecture below is a way to structure, branch, verify or ground that serial computation.</p>
 </section>
 <section class="doc-section">
-<h2 id="32-react-reason-act-191" class="doc-heading doc-h2"><a href="#32-react-reason-act-191" class="heading-anchor">#</a> 3.2 ReAct (Reason + Act)</h2>
+<h2 id="32-react-reason-act-193" class="doc-heading doc-h2"><a href="#32-react-reason-act-193" class="heading-anchor">#</a> 3.2 ReAct (Reason + Act)</h2>
 <p class="doc-paragraph"><strong>Paper</strong>: Yao et al., 2022, <em>ReAct: Synergizing Reasoning and Acting in Language Models</em>.</p>
 <p class="doc-paragraph"><strong>Mechanics</strong>: interleave <code>Thought -&gt; Action -&gt; Observation</code> steps. The thought lets the model plan and track progress; the action grounds it in external information; the observation corrects hallucination.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Thought: I need the user's latest order before I can check the refund policy.
@@ -748,7 +1068,7 @@ Final Answer: ...</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="33-plan-and-execute-217" class="doc-heading doc-h2"><a href="#33-plan-and-execute-217" class="heading-anchor">#</a> 3.3 Plan-and-Execute</h2>
+<h2 id="33-plan-and-execute-219" class="doc-heading doc-h2"><a href="#33-plan-and-execute-219" class="heading-anchor">#</a> 3.3 Plan-and-Execute</h2>
 <p class="doc-paragraph"><strong>Mechanics</strong>: separate a <strong>planner</strong> (one call producing a multi-step plan) from an <strong>executor</strong> (which carries out each step, often with a cheaper model or a small ReAct loop), plus an optional <strong>replanner</strong> that revises the remaining plan after each step or on failure. Popularised by BabyAGI-style systems and the <em>Plan-and-Solve</em> prompting paper (Wang et al., 2023), and by LangGraph's plan-and-execute tutorials.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">           +---------+   plan[1..n]   +-----------+  result_i  +-----------+
  goal ---&gt; | Planner | -------------&gt; | Executor  | ---------&gt; | Replanner | --+
@@ -801,7 +1121,7 @@ def plan_and_execute(goal, llm_big, llm_small, max_replans=3):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="34-rewoo-reasoning-without-observation-275" class="doc-heading doc-h2"><a href="#34-rewoo-reasoning-without-observation-275" class="heading-anchor">#</a> 3.4 ReWOO (Reasoning WithOut Observation)</h2>
+<h2 id="34-rewoo-reasoning-without-observation-277" class="doc-heading doc-h2"><a href="#34-rewoo-reasoning-without-observation-277" class="heading-anchor">#</a> 3.4 ReWOO (Reasoning WithOut Observation)</h2>
 <p class="doc-paragraph"><strong>Paper</strong>: Xu et al., 2023.</p>
 <p class="doc-paragraph"><strong>Mechanics</strong>: the planner writes the <em>entire</em> plan up front, including tool calls with <strong>variable placeholders</strong> referencing earlier results (<code>#E1</code>, <code>#E2</code>). A <strong>worker</strong> executes tool calls without any LLM involvement, substituting variables. A <strong>solver</strong> LLM gets the plan plus all evidence and writes the answer. Exactly two LLM calls regardless of number of tools.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Plan: Find the CEO of the company that acquired Figma's rival.
@@ -814,7 +1134,7 @@ Solver: given #E1..#E3, answer.</code></pre></div>
 <p class="doc-paragraph"><strong>Weaknesses</strong>: brittle when an early result invalidates the plan; no adaptivity mid-execution.</p>
 </section>
 <section class="doc-section">
-<h2 id="35-llm-compiler-294" class="doc-heading doc-h2"><a href="#35-llm-compiler-294" class="heading-anchor">#</a> 3.5 LLM Compiler</h2>
+<h2 id="35-llm-compiler-296" class="doc-heading doc-h2"><a href="#35-llm-compiler-296" class="heading-anchor">#</a> 3.5 LLM Compiler</h2>
 <p class="doc-paragraph"><strong>Paper</strong>: Kim et al., 2023, <em>An LLM Compiler for Parallel Function Calling</em>.</p>
 <p class="doc-paragraph"><strong>Mechanics</strong>: generalises ReWOO into a <strong>DAG</strong> of tool calls. Three components: a <strong>Function Calling Planner</strong> that streams a task DAG with dependencies; a <strong>Task Fetching Unit</strong> that dispatches tasks as soon as their dependencies resolve (like an out-of-order CPU); an <strong>Executor</strong>. A <strong>Joiner</strong> decides whether to answer or replan.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">planner streams:   1. search(&quot;A&quot;)   2. search(&quot;B&quot;)   3. compare($1, $2)   4. join()
@@ -824,7 +1144,7 @@ scheduler:         [1]---+
 <p class="doc-paragraph"><strong>Today</strong>: native <em>parallel tool calling</em> (multiple tool calls in one model turn, supported by OpenAI, Anthropic and Gemini) captures much of the benefit for flat fan-out. LLM Compiler remains valuable when there are <em>dependent</em> chains of tool calls that can be planned in advance and executed without round-tripping to the model.</p>
 </section>
 <section class="doc-section">
-<h2 id="36-comparison-react-vs-plan-and-execute-vs-rewoo-vs-llm-compiler-310" class="doc-heading doc-h2"><a href="#36-comparison-react-vs-plan-and-execute-vs-rewoo-vs-llm-compiler-310" class="heading-anchor">#</a> 3.6 Comparison: ReAct vs Plan-and-Execute vs ReWOO vs LLM Compiler</h2>
+<h2 id="36-comparison-react-vs-plan-and-execute-vs-rewoo-vs-llm-compiler-312" class="doc-heading doc-h2"><a href="#36-comparison-react-vs-plan-and-execute-vs-rewoo-vs-llm-compiler-312" class="heading-anchor">#</a> 3.6 Comparison: ReAct vs Plan-and-Execute vs ReWOO vs LLM Compiler</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Property</th>
@@ -886,7 +1206,7 @@ scheduler:         [1]---+
 </tbody></table></div>
 </section>
 <section class="doc-section">
-<h2 id="37-self-refine-322" class="doc-heading doc-h2"><a href="#37-self-refine-322" class="heading-anchor">#</a> 3.7 Self-Refine</h2>
+<h2 id="37-self-refine-324" class="doc-heading doc-h2"><a href="#37-self-refine-324" class="heading-anchor">#</a> 3.7 Self-Refine</h2>
 <p class="doc-paragraph"><strong>Paper</strong>: Madaan et al., 2023.</p>
 <p class="doc-paragraph"><strong>Mechanics</strong>: the same model generates output, critiques it with feedback, then refines using the feedback, iterating until a stop condition. No training, no external signal.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def self_refine(task, llm, max_iters=3):
@@ -907,7 +1227,7 @@ scheduler:         [1]---+
 </div>
 </section>
 <section class="doc-section">
-<h2 id="38-reflexion-344" class="doc-heading doc-h2"><a href="#38-reflexion-344" class="heading-anchor">#</a> 3.8 Reflexion</h2>
+<h2 id="38-reflexion-346" class="doc-heading doc-h2"><a href="#38-reflexion-346" class="heading-anchor">#</a> 3.8 Reflexion</h2>
 <p class="doc-paragraph"><strong>Paper</strong>: Shinn et al., 2023, <em>Reflexion: Language Agents with Verbal Reinforcement Learning</em>.</p>
 <p class="doc-paragraph"><strong>Mechanics</strong>: across <em>trials</em>, an agent attempts a task, an <strong>evaluator</strong> (unit tests, exact-match, heuristic or LLM judge) scores it, and a <strong>self-reflection</strong> model writes a natural-language lesson (&quot;I failed because I assumed the list was sorted; next time check&quot;). Lessons are stored in <strong>episodic memory</strong> and prepended to the next trial. This is &quot;RL&quot; with the gradient replaced by text in the context window.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">trial 1 -&gt; evaluator: FAIL (test_empty_input) -&gt; reflection: &quot;handle empty input before indexing&quot;
@@ -922,7 +1242,7 @@ trial 2 (memory: [reflection_1]) -&gt; evaluator: PASS</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="39-tree-of-thoughts-tot-362" class="doc-heading doc-h2"><a href="#39-tree-of-thoughts-tot-362" class="heading-anchor">#</a> 3.9 Tree-of-Thoughts (ToT)</h2>
+<h2 id="39-tree-of-thoughts-tot-364" class="doc-heading doc-h2"><a href="#39-tree-of-thoughts-tot-364" class="heading-anchor">#</a> 3.9 Tree-of-Thoughts (ToT)</h2>
 <p class="doc-paragraph"><strong>Paper</strong>: Yao et al., 2023.</p>
 <p class="doc-paragraph"><strong>Mechanics</strong>: treat reasoning as search over a tree whose nodes are partial solutions (&quot;thoughts&quot;). At each node: <strong>generate</strong> k candidate next thoughts; <strong>evaluate</strong> each (LLM value estimate: &quot;sure/likely/impossible&quot;, or a vote); <strong>search</strong> with BFS (keep top-b per level, beam search) or DFS with backtracking.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">                     root
@@ -948,7 +1268,7 @@ trial 2 (memory: [reflection_1]) -&gt; evaluator: PASS</code></pre></div>
 <p class="doc-paragraph"><strong>Today</strong>: reasoning models internalise much of this search in their hidden chain of thought (they backtrack, verify and try alternatives), so explicit ToT over a reasoning model rarely pays off for pure reasoning tasks. Explicit search remains valuable when <strong>evaluation is external</strong> (a compiler, a simulator, a proof checker, a test suite) or when you need <strong>diversity</strong> across candidates.</p>
 </section>
 <section class="doc-section">
-<h2 id="310-graph-of-thoughts-got-397" class="doc-heading doc-h2"><a href="#310-graph-of-thoughts-got-397" class="heading-anchor">#</a> 3.10 Graph-of-Thoughts (GoT)</h2>
+<h2 id="310-graph-of-thoughts-got-399" class="doc-heading doc-h2"><a href="#310-graph-of-thoughts-got-399" class="heading-anchor">#</a> 3.10 Graph-of-Thoughts (GoT)</h2>
 <p class="doc-paragraph"><strong>Paper</strong>: Besta et al., 2023.</p>
 <p class="doc-paragraph"><strong>Mechanics</strong>: generalises ToT from a tree to an arbitrary graph. Thoughts can be <strong>aggregated</strong> (merge several partial solutions into one), <strong>refined</strong> (self-loops) and <strong>generated</strong>. This models divide-and-conquer: e.g., sort subarrays independently, then merge them; summarise document chunks, then merge summaries.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text"> chunk1 -&gt; summary1 \
@@ -957,7 +1277,7 @@ trial 2 (memory: [reflection_1]) -&gt; evaluator: PASS</code></pre></div>
 <p class="doc-paragraph">In practice, GoT's practical descendant is the <strong>map-reduce / orchestrator-workers</strong> pattern with explicit merge steps, which you will implement as a graph in LangGraph or as fan-out/fan-in in Temporal far more often than via the GoT framework itself.</p>
 </section>
 <section class="doc-section">
-<h2 id="311-lats-language-agent-tree-search-411" class="doc-heading doc-h2"><a href="#311-lats-language-agent-tree-search-411" class="heading-anchor">#</a> 3.11 LATS (Language Agent Tree Search)</h2>
+<h2 id="311-lats-language-agent-tree-search-413" class="doc-heading doc-h2"><a href="#311-lats-language-agent-tree-search-413" class="heading-anchor">#</a> 3.11 LATS (Language Agent Tree Search)</h2>
 <p class="doc-paragraph"><strong>Paper</strong>: Zhou et al., 2023, <em>Language Agent Tree Search Unifies Reasoning, Acting, and Planning</em>.</p>
 <p class="doc-paragraph"><strong>Mechanics</strong>: combines ReAct (acting in an environment), ToT (search), Reflexion (self-reflection on failures) and <strong>Monte Carlo Tree Search</strong>. Each node is an agent state (trajectory so far). The algorithm loops:</p>
 <ol class="doc-list-ordered">
@@ -977,7 +1297,7 @@ trial 2 (memory: [reflection_1]) -&gt; evaluator: PASS</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="312-comparison-of-search-and-reflection-architectures-429" class="doc-heading doc-h2"><a href="#312-comparison-of-search-and-reflection-architectures-429" class="heading-anchor">#</a> 3.12 Comparison of Search and Reflection Architectures</h2>
+<h2 id="312-comparison-of-search-and-reflection-architectures-431" class="doc-heading doc-h2"><a href="#312-comparison-of-search-and-reflection-architectures-431" class="heading-anchor">#</a> 3.12 Comparison of Search and Reflection Architectures</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Architecture</th>
@@ -1045,7 +1365,7 @@ trial 2 (memory: [reflection_1]) -&gt; evaluator: PASS</code></pre></div>
 </div>
 </section>
 <section class="doc-section">
-<h2 id="313-best-of-n-and-self-consistency-the-underrated-baseline-444" class="doc-heading doc-h2"><a href="#313-best-of-n-and-self-consistency-the-underrated-baseline-444" class="heading-anchor">#</a> 3.13 Best-of-N and Self-Consistency: The Underrated Baseline</h2>
+<h2 id="313-best-of-n-and-self-consistency-the-underrated-baseline-446" class="doc-heading doc-h2"><a href="#313-best-of-n-and-self-consistency-the-underrated-baseline-446" class="heading-anchor">#</a> 3.13 Best-of-N and Self-Consistency: The Underrated Baseline</h2>
 <p class="doc-paragraph">Before building elaborate trees, try sampling N independent full solutions in parallel and choosing via majority vote (self-consistency, Wang et al., 2022) or a verifier. It is embarrassingly parallel, so wall-clock latency barely increases, and it is often within a few points of complex search at a fraction of the engineering cost.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import asyncio, collections
 
@@ -1058,11 +1378,11 @@ async def best_of_n(prompt, llm, n=5, verifier=None):
     return collections.Counter(answers).most_common(1)[0][0]</code></pre></div>
 </section>
 <section class="doc-section">
-<h1 id="4-composable-workflow-patterns-461" class="doc-heading doc-h1"><a href="#4-composable-workflow-patterns-461" class="heading-anchor">#</a> 4. Composable Workflow Patterns</h1>
+<h1 id="4-composable-workflow-patterns-463" class="doc-heading doc-h1"><a href="#4-composable-workflow-patterns-463" class="heading-anchor">#</a> 4. Composable Workflow Patterns</h1>
 <p class="doc-paragraph">Anthropic's <em>Building Effective Agents</em> identifies five workflow patterns that, combined with the autonomous agent loop, cover the vast majority of production systems. They are composable: an orchestrator's worker can itself be an evaluator-optimizer loop containing a router.</p>
 </section>
 <section class="doc-section">
-<h2 id="41-prompt-chaining-465" class="doc-heading doc-h2"><a href="#41-prompt-chaining-465" class="heading-anchor">#</a> 4.1 Prompt Chaining</h2>
+<h2 id="41-prompt-chaining-467" class="doc-heading doc-h2"><a href="#41-prompt-chaining-467" class="heading-anchor">#</a> 4.1 Prompt Chaining</h2>
 <p class="doc-paragraph"><strong>Mechanics</strong>: decompose a task into a fixed sequence of LLM calls, each consuming the previous output. Insert programmatic <strong>gates</strong> (validation checks) between steps.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">input -&gt; [LLM: outline] -&gt; gate(outline valid?) -&gt; [LLM: draft] -&gt; [LLM: translate] -&gt; output
                                | fail
@@ -1079,7 +1399,7 @@ async def best_of_n(prompt, llm, n=5, verifier=None):
 <p class="doc-paragraph"><strong>Why it works</strong>: each call has a narrower job, so it is easier to prompt, test and swap models per step. You trade latency for accuracy.</p>
 </section>
 <section class="doc-section">
-<h2 id="42-routing-489" class="doc-heading doc-h2"><a href="#42-routing-489" class="heading-anchor">#</a> 4.2 Routing</h2>
+<h2 id="42-routing-491" class="doc-heading doc-h2"><a href="#42-routing-491" class="heading-anchor">#</a> 4.2 Routing</h2>
 <p class="doc-paragraph"><strong>Mechanics</strong>: classify the input and dispatch to a specialised downstream prompt, tool set or model. Separation of concerns: optimising one route does not regress others.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from typing import Literal
 from pydantic import BaseModel
@@ -1104,7 +1424,7 @@ def route(query: str):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="43-parallelization-515" class="doc-heading doc-h2"><a href="#43-parallelization-515" class="heading-anchor">#</a> 4.3 Parallelization</h2>
+<h2 id="43-parallelization-517" class="doc-heading doc-h2"><a href="#43-parallelization-517" class="heading-anchor">#</a> 4.3 Parallelization</h2>
 <p class="doc-paragraph">Two variants:</p>
 <ul class="doc-list">
 <li><strong>Sectioning</strong>: split a task into independent subtasks run in parallel (e.g., one call screens for policy violations while another answers the query; guardrails in parallel with generation).</li>
@@ -1121,7 +1441,7 @@ def route(query: str):
 <p class="doc-paragraph">The OpenAI Agents SDK's <strong>input guardrails</strong> follow this pattern: they run concurrently with the agent and raise a tripwire exception that halts the run if violated.</p>
 </section>
 <section class="doc-section">
-<h2 id="44-orchestrator-workers-535" class="doc-heading doc-h2"><a href="#44-orchestrator-workers-535" class="heading-anchor">#</a> 4.4 Orchestrator-Workers</h2>
+<h2 id="44-orchestrator-workers-537" class="doc-heading doc-h2"><a href="#44-orchestrator-workers-537" class="heading-anchor">#</a> 4.4 Orchestrator-Workers</h2>
 <p class="doc-paragraph"><strong>Mechanics</strong>: a central LLM dynamically decomposes the task, delegates subtasks to worker LLMs (often with their own tools and fresh contexts), and synthesises results. Unlike parallelization, subtasks are <em>not predefined</em>; the orchestrator decides them per input.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">                 +--------------+
      goal -----&gt; | Orchestrator | ---- synthesize ----&gt; answer
@@ -1140,7 +1460,7 @@ def route(query: str):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="45-evaluator-optimizer-556" class="doc-heading doc-h2"><a href="#45-evaluator-optimizer-556" class="heading-anchor">#</a> 4.5 Evaluator-Optimizer</h2>
+<h2 id="45-evaluator-optimizer-558" class="doc-heading doc-h2"><a href="#45-evaluator-optimizer-558" class="heading-anchor">#</a> 4.5 Evaluator-Optimizer</h2>
 <p class="doc-paragraph"><strong>Mechanics</strong>: one LLM generates; another evaluates against explicit criteria and returns feedback; loop until accepted or budget exhausted. This is Self-Refine with a separated (often differently prompted or different-model) critic, ideally augmented with deterministic checks.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">class Verdict(BaseModel):
     accept: bool
@@ -1162,7 +1482,7 @@ def evaluator_optimizer(task, gen, judge, max_rounds=4, threshold=8):
 <p class="doc-paragraph"><strong>When it fits</strong>: clear evaluation criteria exist, and iterative refinement measurably helps (literary translation, code that must pass tests, SQL that must execute, documents with compliance rubrics).</p>
 </section>
 <section class="doc-section">
-<h2 id="46-pattern-selection-matrix-582" class="doc-heading doc-h2"><a href="#46-pattern-selection-matrix-582" class="heading-anchor">#</a> 4.6 Pattern Selection Matrix</h2>
+<h2 id="46-pattern-selection-matrix-584" class="doc-heading doc-h2"><a href="#46-pattern-selection-matrix-584" class="heading-anchor">#</a> 4.6 Pattern Selection Matrix</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Pattern</th>
@@ -1217,10 +1537,10 @@ def evaluator_optimizer(task, gen, judge, max_rounds=4, threshold=8):
 </tbody></table></div>
 </section>
 <section class="doc-section">
-<h1 id="5-state-machine-and-graph-based-control-593" class="doc-heading doc-h1"><a href="#5-state-machine-and-graph-based-control-593" class="heading-anchor">#</a> 5. State-Machine and Graph-Based Control</h1>
+<h1 id="5-state-machine-and-graph-based-control-595" class="doc-heading doc-h1"><a href="#5-state-machine-and-graph-based-control-595" class="heading-anchor">#</a> 5. State-Machine and Graph-Based Control</h1>
 </section>
 <section class="doc-section">
-<h2 id="51-why-graphs-595" class="doc-heading doc-h2"><a href="#51-why-graphs-595" class="heading-anchor">#</a> 5.1 Why Graphs</h2>
+<h2 id="51-why-graphs-597" class="doc-heading doc-h2"><a href="#51-why-graphs-597" class="heading-anchor">#</a> 5.1 Why Graphs</h2>
 <p class="doc-paragraph">Once an agentic system has more than one loop, conditional branches, human approvals and retries, ad-hoc <code>while</code> loops become unmaintainable. The industry converged on modelling agents as <strong>explicit state machines / graphs</strong>:</p>
 <ul class="doc-list">
 <li><strong>Nodes</strong> are units of work (an LLM call, a tool execution, a sub-agent, a human approval).</li>
@@ -1231,7 +1551,7 @@ def evaluator_optimizer(task, gen, judge, max_rounds=4, threshold=8):
 <p class="doc-paragraph">LangGraph is the most prominent library built on this model (inspired by Pregel/BSP: nodes run in &quot;super-steps&quot;, writing to state channels with reducer functions). Google ADK offers <code>SequentialAgent</code>, <code>ParallelAgent</code> and <code>LoopAgent</code> workflow agents composed with <code>LlmAgent</code>s. The OpenAI Agents SDK takes a lighter approach (agents plus <strong>handoffs</strong> plus agents-as-tools) with control flow emerging from the model; you write graph logic in plain Python around it. Temporal provides durable execution for the same structures at the infrastructure level.</p>
 </section>
 <section class="doc-section">
-<h2 id="52-a-langgraph-example-606" class="doc-heading doc-h2"><a href="#52-a-langgraph-example-606" class="heading-anchor">#</a> 5.2 A LangGraph Example</h2>
+<h2 id="52-a-langgraph-example-608" class="doc-heading doc-h2"><a href="#52-a-langgraph-example-608" class="heading-anchor">#</a> 5.2 A LangGraph Example</h2>
 <p class="doc-paragraph">The following uses LangGraph's <code>StateGraph</code> API (stable since 1.0). It implements a ReAct agent with a human-approval gate before sensitive tools.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from typing import Annotated, TypedDict
 from langgraph.graph import StateGraph, START, END
@@ -1285,7 +1605,7 @@ app.invoke({&quot;messages&quot;: [(&quot;user&quot;, &quot;Refund order O-9&quo
 # ...later, after human review: app.invoke(Command(resume=&quot;approve&quot;), config)</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="53-explicit-fsm-without-a-framework-663" class="doc-heading doc-h2"><a href="#53-explicit-fsm-without-a-framework-663" class="heading-anchor">#</a> 5.3 Explicit FSM Without a Framework</h2>
+<h2 id="53-explicit-fsm-without-a-framework-665" class="doc-heading doc-h2"><a href="#53-explicit-fsm-without-a-framework-665" class="heading-anchor">#</a> 5.3 Explicit FSM Without a Framework</h2>
 <p class="doc-paragraph">For many teams, a small typed state machine in plain code is clearer than a framework and easier to run inside Temporal activities or a queue worker.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from enum import Enum, auto
 
@@ -1314,7 +1634,7 @@ def step(ctx):
 <p class="doc-paragraph">The key property: the LLM chooses <em>among allowed transitions</em>; the graph encodes the invariants (no execution without proposal; verify after every execute). This is &quot;constrained agency&quot; and is how regulated industries deploy agents.</p>
 </section>
 <section class="doc-section">
-<h2 id="54-durable-execution-696" class="doc-heading doc-h2"><a href="#54-durable-execution-696" class="heading-anchor">#</a> 5.4 Durable Execution</h2>
+<h2 id="54-durable-execution-698" class="doc-heading doc-h2"><a href="#54-durable-execution-698" class="heading-anchor">#</a> 5.4 Durable Execution</h2>
 <p class="doc-paragraph">Agent runs that last minutes to days, wait for humans, or call flaky APIs need <strong>durable execution</strong>: if the process dies, the run resumes from the last completed step without re-executing side effects. Options:</p>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
@@ -1363,10 +1683,10 @@ def step(ctx):
 </div>
 </section>
 <section class="doc-section">
-<h1 id="6-reasoning-models-vs-non-reasoning-models-713" class="doc-heading doc-h1"><a href="#6-reasoning-models-vs-non-reasoning-models-713" class="heading-anchor">#</a> 6. Reasoning Models vs Non-Reasoning Models</h1>
+<h1 id="6-reasoning-models-vs-non-reasoning-models-715" class="doc-heading doc-h1"><a href="#6-reasoning-models-vs-non-reasoning-models-715" class="heading-anchor">#</a> 6. Reasoning Models vs Non-Reasoning Models</h1>
 </section>
 <section class="doc-section">
-<h2 id="61-what-a-reasoning-model-is-715" class="doc-heading doc-h2"><a href="#61-what-a-reasoning-model-is-715" class="heading-anchor">#</a> 6.1 What a Reasoning Model Is</h2>
+<h2 id="61-what-a-reasoning-model-is-717" class="doc-heading doc-h2"><a href="#61-what-a-reasoning-model-is-717" class="heading-anchor">#</a> 6.1 What a Reasoning Model Is</h2>
 <p class="doc-paragraph">A <strong>reasoning model</strong> is trained, typically with large-scale reinforcement learning on verifiable rewards, to produce an extended internal chain of thought before its answer, and to use that chain productively: decomposing, checking, backtracking and trying alternatives. Lineage:</p>
 <ul class="doc-list">
 <li><strong>OpenAI o-series</strong> (o1 in late 2024, then o3, o4-mini) and the GPT-5 family, where reasoning is controlled with a <code>reasoning.effort</code> parameter (<code>minimal</code>/<code>low</code>/<code>medium</code>/<code>high</code> in the Responses API, with the exact enum varying by model). Raw reasoning tokens are hidden; summaries can be requested.</li>
@@ -1376,7 +1696,7 @@ def step(ctx):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="62-how-they-are-trained-why-they-behave-as-they-do-724" class="doc-heading doc-h2"><a href="#62-how-they-are-trained-why-they-behave-as-they-do-724" class="heading-anchor">#</a> 6.2 How They Are Trained (Why They Behave as They Do)</h2>
+<h2 id="62-how-they-are-trained-why-they-behave-as-they-do-726" class="doc-heading doc-h2"><a href="#62-how-they-are-trained-why-they-behave-as-they-do-726" class="heading-anchor">#</a> 6.2 How They Are Trained (Why They Behave as They Do)</h2>
 <p class="doc-paragraph">The core recipe, popularised by DeepSeek-R1 and widely replicated:</p>
 <ol class="doc-list-ordered">
 <li>Start from a strong pretrained base (optionally a cold-start SFT on long CoT examples for readability).</li>
@@ -1393,7 +1713,7 @@ def step(ctx):
 </ul>
 </section>
 <section class="doc-section">
-<h2 id="63-test-time-compute-and-scaling-740" class="doc-heading doc-h2"><a href="#63-test-time-compute-and-scaling-740" class="heading-anchor">#</a> 6.3 Test-Time Compute and Scaling</h2>
+<h2 id="63-test-time-compute-and-scaling-742" class="doc-heading doc-h2"><a href="#63-test-time-compute-and-scaling-742" class="heading-anchor">#</a> 6.3 Test-Time Compute and Scaling</h2>
 <p class="doc-paragraph">The central idea: accuracy can be bought at inference time, not only at training time. There are two orthogonal axes:</p>
 <ul class="doc-list">
 <li><strong>Sequential (depth)</strong>: longer single reasoning chains (thinking budget, effort level). Improves with roughly log-linear returns on hard problems, then plateaus.</li>
@@ -1410,7 +1730,7 @@ def step(ctx):
       cheap tasks saturate here ^         hard tasks still gaining ^</code></pre></div>
 </section>
 <section class="doc-section">
-<h2 id="64-choosing-reasoning-vs-non-reasoning-760" class="doc-heading doc-h2"><a href="#64-choosing-reasoning-vs-non-reasoning-760" class="heading-anchor">#</a> 6.4 Choosing: Reasoning vs Non-Reasoning</h2>
+<h2 id="64-choosing-reasoning-vs-non-reasoning-762" class="doc-heading doc-h2"><a href="#64-choosing-reasoning-vs-non-reasoning-762" class="heading-anchor">#</a> 6.4 Choosing: Reasoning vs Non-Reasoning</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Dimension</th>
@@ -1467,7 +1787,7 @@ def step(ctx):
 </div>
 </section>
 <section class="doc-section">
-<h2 id="65-thinking-budgets-776" class="doc-heading doc-h2"><a href="#65-thinking-budgets-776" class="heading-anchor">#</a> 6.5 Thinking Budgets</h2>
+<h2 id="65-thinking-budgets-778" class="doc-heading doc-h2"><a href="#65-thinking-budgets-778" class="heading-anchor">#</a> 6.5 Thinking Budgets</h2>
 <p class="doc-paragraph">Budgets cap reasoning tokens. Mechanics differ by provider and must be checked against current docs, but the patterns are stable.</p>
 <p class="doc-paragraph"><strong>Anthropic</strong> (extended thinking, Messages API):</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">resp = client.messages.create(
@@ -1513,7 +1833,7 @@ resp = genai_client.models.generate_content(
 </div>
 </section>
 <section class="doc-section">
-<h2 id="66-interleaved-thinking-with-tool-use-831" class="doc-heading doc-h2"><a href="#66-interleaved-thinking-with-tool-use-831" class="heading-anchor">#</a> 6.6 Interleaved Thinking with Tool Use</h2>
+<h2 id="66-interleaved-thinking-with-tool-use-833" class="doc-heading doc-h2"><a href="#66-interleaved-thinking-with-tool-use-833" class="heading-anchor">#</a> 6.6 Interleaved Thinking with Tool Use</h2>
 <p class="doc-paragraph">Early reasoning models thought once, then answered. Agentic use requires <strong>interleaved thinking</strong>: reasoning <em>between</em> tool calls, about each observation.</p>
 <div class="code-container"><div class="code-header"><span class="code-lang">text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">user goal
   -&gt; [think] plan: need A and B
@@ -1538,7 +1858,7 @@ resp = genai_client.models.generate_content(
 </div>
 </section>
 <section class="doc-section">
-<h2 id="67-reasoning-models-change-which-scaffolds-pay-off-856" class="doc-heading doc-h2"><a href="#67-reasoning-models-change-which-scaffolds-pay-off-856" class="heading-anchor">#</a> 6.7 Reasoning Models Change Which Scaffolds Pay Off</h2>
+<h2 id="67-reasoning-models-change-which-scaffolds-pay-off-858" class="doc-heading doc-h2"><a href="#67-reasoning-models-change-which-scaffolds-pay-off-858" class="heading-anchor">#</a> 6.7 Reasoning Models Change Which Scaffolds Pay Off</h2>
 <div class="table-responsive"><table class="doc-table">
 <thead><tr>
 <th>Scaffold</th>
@@ -1588,71 +1908,130 @@ resp = genai_client.models.generate_content(
 </tr>
 </tbody></table></div>
 <p class="doc-paragraph">The general lesson, consistent with Sutton's &quot;bitter lesson&quot;: scaffolds that substitute for model capability decay as models improve; scaffolds that add <strong>information</strong> (tools, retrieval, verifiers, environment feedback) or <strong>control</strong> (budgets, permissions, approvals) remain valuable. Design accordingly, and re-evaluate your scaffolds with every model upgrade.</p>
+<hr class="doc-divider">
+</section>
+<section class="doc-section">
+<h1 id="7-further-reading-official-resources-875" class="doc-heading doc-h1"><a href="#7-further-reading-official-resources-875" class="heading-anchor">#</a> 7. Further Reading &amp; Official Resources</h1>
+<div class="table-responsive"><table class="doc-table">
+<thead><tr>
+<th>Resource</th>
+<th>Authors / Org</th>
+<th>Core Contribution</th>
+<th>Link</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Building Effective Agents</strong></td>
+<td>Anthropic Engineering</td>
+<td>Taxonomy of workflows vs. autonomous agents and minimal scaffolding</td>
+<td><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">anthropic.com/research/building-effective-agents</a></td>
+</tr>
+<tr>
+<td><strong>ReAct: Synergizing Reasoning and Acting</strong></td>
+<td>Yao et al. (2022)</td>
+<td>Interleaving chain-of-thought reasoning traces with tool actions</td>
+<td><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">arxiv.org/abs/2210.03629</a></td>
+</tr>
+<tr>
+<td><strong>Reflexion: Verbal Reinforcement Learning</strong></td>
+<td>Shinn et al. (2023)</td>
+<td>Episodic self-reflection memory without weight updates</td>
+<td><a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">arxiv.org/abs/2303.11366</a></td>
+</tr>
+<tr>
+<td><strong>DeepSeek-R1: Incentivizing Reasoning via RL</strong></td>
+<td>DeepSeek-AI (2025)</td>
+<td>Test-time compute scaling and RLVR/GRPO reasoning emergent behavior</td>
+<td><a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">arxiv.org/abs/2501.12948</a></td>
+</tr>
+</tbody></table></div>
 </section>
 
 
+            <div class="pager-grid">
+                <a href="00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html" class="pager-card pager-prev"><span class="pager-label">← Previous Module</span><span class="pager-title">📊 00. Market Analysis & Syllabus</span></a>
+                <a href="02_Tool_Use_Function_Calling_and_Protocols.html" class="pager-card pager-next"><span class="pager-label">Next Module →</span><span class="pager-title">🔌 02. Tool Use, MCP & Protocols</span></a>
+            </div>
+
             <div class="doc-footer">
-                <span>Agentic AI Study Material · Production Engineering</span>
+                <span>Agentic AI Mastery Suite · Production Engineering</span>
                 <a href="#top">↑ Back to top</a>
             </div>
         </article>
 
-        <!-- Right In-Page TOC Rail -->
         <aside class="toc-rail">
             <nav class="toc-nav"><div class="toc-header">On This Page</div><ul class="toc-list">
-<li class="toc-level-1"><a href="#1-what-makes-a-system-agentic-2">1. What Makes a System Agentic</a></li>
-<li class="toc-level-2"><a href="#11-a-first-principles-definition-4">1.1 A First-Principles Definition</a></li>
-<li class="toc-level-2"><a href="#12-the-autonomy-spectrum-17">1.2 The Autonomy Spectrum</a></li>
-<li class="toc-level-2"><a href="#13-workflows-vs-agents-when-to-choose-which-38">1.3 Workflows vs Agents: When to Choose Which</a></li>
-<li class="toc-level-2"><a href="#14-the-building-blocks-the-augmented-llm-55">1.4 The Building Blocks: The Augmented LLM</a></li>
-<li class="toc-level-1"><a href="#2-the-agent-loop-73">2. The Agent Loop</a></li>
-<li class="toc-level-2"><a href="#21-mechanics-75">2.1 Mechanics</a></li>
-<li class="toc-level-2"><a href="#22-a-minimal-production-shaped-implementation-95">2.2 A Minimal, Production-Shaped Implementation</a></li>
-<li class="toc-level-2"><a href="#23-anatomy-of-one-iteration-where-time-and-money-go-154">2.3 Anatomy of One Iteration: Where Time and Money Go</a></li>
-<li class="toc-level-2"><a href="#24-tool-results-as-the-primary-context-pollutant-171">2.4 Tool Results as the Primary Context Pollutant</a></li>
-<li class="toc-level-1"><a href="#3-reasoning-and-acting-architectures-183">3. Reasoning-and-Acting Architectures</a></li>
-<li class="toc-level-2"><a href="#31-chain-of-thought-background-187">3.1 Chain-of-Thought (Background)</a></li>
-<li class="toc-level-2"><a href="#32-react-reason-act-191">3.2 ReAct (Reason + Act)</a></li>
-<li class="toc-level-2"><a href="#33-plan-and-execute-217">3.3 Plan-and-Execute</a></li>
-<li class="toc-level-2"><a href="#34-rewoo-reasoning-without-observation-275">3.4 ReWOO (Reasoning WithOut Observation)</a></li>
-<li class="toc-level-2"><a href="#35-llm-compiler-294">3.5 LLM Compiler</a></li>
-<li class="toc-level-2"><a href="#36-comparison-react-vs-plan-and-execute-vs-rewoo-vs-llm-compiler-310">3.6 Comparison: ReAct vs Plan-and-Execute vs ReWOO vs LLM Compiler</a></li>
-<li class="toc-level-2"><a href="#37-self-refine-322">3.7 Self-Refine</a></li>
-<li class="toc-level-2"><a href="#38-reflexion-344">3.8 Reflexion</a></li>
-<li class="toc-level-2"><a href="#39-tree-of-thoughts-tot-362">3.9 Tree-of-Thoughts (ToT)</a></li>
-<li class="toc-level-2"><a href="#310-graph-of-thoughts-got-397">3.10 Graph-of-Thoughts (GoT)</a></li>
-<li class="toc-level-2"><a href="#311-lats-language-agent-tree-search-411">3.11 LATS (Language Agent Tree Search)</a></li>
-<li class="toc-level-2"><a href="#312-comparison-of-search-and-reflection-architectures-429">3.12 Comparison of Search and Reflection Architectures</a></li>
-<li class="toc-level-2"><a href="#313-best-of-n-and-self-consistency-the-underrated-baseline-444">3.13 Best-of-N and Self-Consistency: The Underrated Baseline</a></li>
-<li class="toc-level-1"><a href="#4-composable-workflow-patterns-461">4. Composable Workflow Patterns</a></li>
-<li class="toc-level-2"><a href="#41-prompt-chaining-465">4.1 Prompt Chaining</a></li>
-<li class="toc-level-2"><a href="#42-routing-489">4.2 Routing</a></li>
-<li class="toc-level-2"><a href="#43-parallelization-515">4.3 Parallelization</a></li>
-<li class="toc-level-2"><a href="#44-orchestrator-workers-535">4.4 Orchestrator-Workers</a></li>
-<li class="toc-level-2"><a href="#45-evaluator-optimizer-556">4.5 Evaluator-Optimizer</a></li>
-<li class="toc-level-2"><a href="#46-pattern-selection-matrix-582">4.6 Pattern Selection Matrix</a></li>
-<li class="toc-level-1"><a href="#5-state-machine-and-graph-based-control-593">5. State-Machine and Graph-Based Control</a></li>
-<li class="toc-level-2"><a href="#51-why-graphs-595">5.1 Why Graphs</a></li>
-<li class="toc-level-2"><a href="#52-a-langgraph-example-606">5.2 A LangGraph Example</a></li>
-<li class="toc-level-2"><a href="#53-explicit-fsm-without-a-framework-663">5.3 Explicit FSM Without a Framework</a></li>
-<li class="toc-level-2"><a href="#54-durable-execution-696">5.4 Durable Execution</a></li>
-<li class="toc-level-1"><a href="#6-reasoning-models-vs-non-reasoning-models-713">6. Reasoning Models vs Non-Reasoning Models</a></li>
-<li class="toc-level-2"><a href="#61-what-a-reasoning-model-is-715">6.1 What a Reasoning Model Is</a></li>
-<li class="toc-level-2"><a href="#62-how-they-are-trained-why-they-behave-as-they-do-724">6.2 How They Are Trained (Why They Behave as They Do)</a></li>
-<li class="toc-level-2"><a href="#63-test-time-compute-and-scaling-740">6.3 Test-Time Compute and Scaling</a></li>
-<li class="toc-level-2"><a href="#64-choosing-reasoning-vs-non-reasoning-760">6.4 Choosing: Reasoning vs Non-Reasoning</a></li>
-<li class="toc-level-2"><a href="#65-thinking-budgets-776">6.5 Thinking Budgets</a></li>
-<li class="toc-level-2"><a href="#66-interleaved-thinking-with-tool-use-831">6.6 Interleaved Thinking with Tool Use</a></li>
-<li class="toc-level-2"><a href="#67-reasoning-models-change-which-scaffolds-pay-off-856">6.7 Reasoning Models Change Which Scaffolds Pay Off</a></li>
+<li class="toc-level-1"><a href="#1-what-makes-a-system-agentic-4" data-toc-id="1-what-makes-a-system-agentic-4">1. What Makes a System Agentic</a></li>
+<li class="toc-level-2"><a href="#11-a-first-principles-definition-6" data-toc-id="11-a-first-principles-definition-6">1.1 A First-Principles Definition</a></li>
+<li class="toc-level-2"><a href="#12-the-autonomy-spectrum-19" data-toc-id="12-the-autonomy-spectrum-19">1.2 The Autonomy Spectrum</a></li>
+<li class="toc-level-2"><a href="#13-workflows-vs-agents-when-to-choose-which-40" data-toc-id="13-workflows-vs-agents-when-to-choose-which-40">1.3 Workflows vs Agents: When to Choose Which</a></li>
+<li class="toc-level-2"><a href="#14-the-building-blocks-the-augmented-llm-57" data-toc-id="14-the-building-blocks-the-augmented-llm-57">1.4 The Building Blocks: The Augmented LLM</a></li>
+<li class="toc-level-1"><a href="#2-the-agent-loop-75" data-toc-id="2-the-agent-loop-75">2. The Agent Loop</a></li>
+<li class="toc-level-2"><a href="#21-mechanics-77" data-toc-id="21-mechanics-77">2.1 Mechanics</a></li>
+<li class="toc-level-2"><a href="#22-a-minimal-production-shaped-implementation-97" data-toc-id="22-a-minimal-production-shaped-implementation-97">2.2 A Minimal, Production-Shaped Implementation</a></li>
+<li class="toc-level-2"><a href="#23-anatomy-of-one-iteration-where-time-and-money-go-156" data-toc-id="23-anatomy-of-one-iteration-where-time-and-money-go-156">2.3 Anatomy of One Iteration: Where Time and Money Go</a></li>
+<li class="toc-level-2"><a href="#24-tool-results-as-the-primary-context-pollutant-173" data-toc-id="24-tool-results-as-the-primary-context-pollutant-173">2.4 Tool Results as the Primary Context Pollutant</a></li>
+<li class="toc-level-1"><a href="#3-reasoning-and-acting-architectures-185" data-toc-id="3-reasoning-and-acting-architectures-185">3. Reasoning-and-Acting Architectures</a></li>
+<li class="toc-level-2"><a href="#31-chain-of-thought-background-189" data-toc-id="31-chain-of-thought-background-189">3.1 Chain-of-Thought (Background)</a></li>
+<li class="toc-level-2"><a href="#32-react-reason-act-193" data-toc-id="32-react-reason-act-193">3.2 ReAct (Reason + Act)</a></li>
+<li class="toc-level-2"><a href="#33-plan-and-execute-219" data-toc-id="33-plan-and-execute-219">3.3 Plan-and-Execute</a></li>
+<li class="toc-level-2"><a href="#34-rewoo-reasoning-without-observation-277" data-toc-id="34-rewoo-reasoning-without-observation-277">3.4 ReWOO (Reasoning WithOut Observation)</a></li>
+<li class="toc-level-2"><a href="#35-llm-compiler-296" data-toc-id="35-llm-compiler-296">3.5 LLM Compiler</a></li>
+<li class="toc-level-2"><a href="#36-comparison-react-vs-plan-and-execute-vs-rewoo-vs-llm-compiler-312" data-toc-id="36-comparison-react-vs-plan-and-execute-vs-rewoo-vs-llm-compiler-312">3.6 Comparison: ReAct vs Plan-and-Execute vs ReWOO vs LLM Compiler</a></li>
+<li class="toc-level-2"><a href="#37-self-refine-324" data-toc-id="37-self-refine-324">3.7 Self-Refine</a></li>
+<li class="toc-level-2"><a href="#38-reflexion-346" data-toc-id="38-reflexion-346">3.8 Reflexion</a></li>
+<li class="toc-level-2"><a href="#39-tree-of-thoughts-tot-364" data-toc-id="39-tree-of-thoughts-tot-364">3.9 Tree-of-Thoughts (ToT)</a></li>
+<li class="toc-level-2"><a href="#310-graph-of-thoughts-got-399" data-toc-id="310-graph-of-thoughts-got-399">3.10 Graph-of-Thoughts (GoT)</a></li>
+<li class="toc-level-2"><a href="#311-lats-language-agent-tree-search-413" data-toc-id="311-lats-language-agent-tree-search-413">3.11 LATS (Language Agent Tree Search)</a></li>
+<li class="toc-level-2"><a href="#312-comparison-of-search-and-reflection-architectures-431" data-toc-id="312-comparison-of-search-and-reflection-architectures-431">3.12 Comparison of Search and Reflection Architectures</a></li>
+<li class="toc-level-2"><a href="#313-best-of-n-and-self-consistency-the-underrated-baseline-446" data-toc-id="313-best-of-n-and-self-consistency-the-underrated-baseline-446">3.13 Best-of-N and Self-Consistency: The Underrated Baseline</a></li>
+<li class="toc-level-1"><a href="#4-composable-workflow-patterns-463" data-toc-id="4-composable-workflow-patterns-463">4. Composable Workflow Patterns</a></li>
+<li class="toc-level-2"><a href="#41-prompt-chaining-467" data-toc-id="41-prompt-chaining-467">4.1 Prompt Chaining</a></li>
+<li class="toc-level-2"><a href="#42-routing-491" data-toc-id="42-routing-491">4.2 Routing</a></li>
+<li class="toc-level-2"><a href="#43-parallelization-517" data-toc-id="43-parallelization-517">4.3 Parallelization</a></li>
+<li class="toc-level-2"><a href="#44-orchestrator-workers-537" data-toc-id="44-orchestrator-workers-537">4.4 Orchestrator-Workers</a></li>
+<li class="toc-level-2"><a href="#45-evaluator-optimizer-558" data-toc-id="45-evaluator-optimizer-558">4.5 Evaluator-Optimizer</a></li>
+<li class="toc-level-2"><a href="#46-pattern-selection-matrix-584" data-toc-id="46-pattern-selection-matrix-584">4.6 Pattern Selection Matrix</a></li>
+<li class="toc-level-1"><a href="#5-state-machine-and-graph-based-control-595" data-toc-id="5-state-machine-and-graph-based-control-595">5. State-Machine and Graph-Based Control</a></li>
+<li class="toc-level-2"><a href="#51-why-graphs-597" data-toc-id="51-why-graphs-597">5.1 Why Graphs</a></li>
+<li class="toc-level-2"><a href="#52-a-langgraph-example-608" data-toc-id="52-a-langgraph-example-608">5.2 A LangGraph Example</a></li>
+<li class="toc-level-2"><a href="#53-explicit-fsm-without-a-framework-665" data-toc-id="53-explicit-fsm-without-a-framework-665">5.3 Explicit FSM Without a Framework</a></li>
+<li class="toc-level-2"><a href="#54-durable-execution-698" data-toc-id="54-durable-execution-698">5.4 Durable Execution</a></li>
+<li class="toc-level-1"><a href="#6-reasoning-models-vs-non-reasoning-models-715" data-toc-id="6-reasoning-models-vs-non-reasoning-models-715">6. Reasoning Models vs Non-Reasoning Models</a></li>
+<li class="toc-level-2"><a href="#61-what-a-reasoning-model-is-717" data-toc-id="61-what-a-reasoning-model-is-717">6.1 What a Reasoning Model Is</a></li>
+<li class="toc-level-2"><a href="#62-how-they-are-trained-why-they-behave-as-they-do-726" data-toc-id="62-how-they-are-trained-why-they-behave-as-they-do-726">6.2 How They Are Trained (Why They Behave as They Do)</a></li>
+<li class="toc-level-2"><a href="#63-test-time-compute-and-scaling-742" data-toc-id="63-test-time-compute-and-scaling-742">6.3 Test-Time Compute and Scaling</a></li>
+<li class="toc-level-2"><a href="#64-choosing-reasoning-vs-non-reasoning-762" data-toc-id="64-choosing-reasoning-vs-non-reasoning-762">6.4 Choosing: Reasoning vs Non-Reasoning</a></li>
+<li class="toc-level-2"><a href="#65-thinking-budgets-778" data-toc-id="65-thinking-budgets-778">6.5 Thinking Budgets</a></li>
+<li class="toc-level-2"><a href="#66-interleaved-thinking-with-tool-use-833" data-toc-id="66-interleaved-thinking-with-tool-use-833">6.6 Interleaved Thinking with Tool Use</a></li>
+<li class="toc-level-2"><a href="#67-reasoning-models-change-which-scaffolds-pay-off-858" data-toc-id="67-reasoning-models-change-which-scaffolds-pay-off-858">6.7 Reasoning Models Change Which Scaffolds Pay Off</a></li>
+<li class="toc-level-1"><a href="#7-further-reading-official-resources-875" data-toc-id="7-further-reading-official-resources-875">7. Further Reading &amp; Official Resources</a></li>
 </ul></nav>
 
         </aside>
     </main>
 
-    <!-- KaTeX Scripts (deferred, lazy per-element rendering) -->
+    <!-- Lightbox Modal -->
+    <div id="imgLightbox" class="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
+        <img id="lightboxImg" src="" alt="">
+        <div id="lightboxCaption"></div>
+    </div>
+
+    <!-- Quick-Jump Modal -->
+    <div id="quickJumpModal" class="qk-modal" onclick="if(event.target===this)closeQuickJump()">
+        <div class="qk-panel">
+            <div class="qk-input-wrap">
+                <span>🔍</span>
+                <input type="text" id="qkInput" placeholder="Jump to any volume or heading on this page..." oninput="renderQuickJump()">
+                <span class="kbd-hint">ESC</span>
+            </div>
+            <div class="qk-results" id="qkResults"></div>
+        </div>
+    </div>
+
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-    <!-- Prism Syntax Highlighting (deferred + manual lazy highlighting) -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
@@ -1660,7 +2039,26 @@ resp = genai_client.models.generate_content(
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
 
     <script>
+        const CURRENT_DOC_ID = "01_Agent_Foundations_and_Cognitive_Architectures";
+        const PAGE_HEADINGS = [{"id":"1-what-makes-a-system-agentic-4","title":"1. What Makes a System Agentic"},{"id":"11-a-first-principles-definition-6","title":"1.1 A First-Principles Definition"},{"id":"12-the-autonomy-spectrum-19","title":"1.2 The Autonomy Spectrum"},{"id":"13-workflows-vs-agents-when-to-choose-which-40","title":"1.3 Workflows vs Agents: When to Choose Which"},{"id":"14-the-building-blocks-the-augmented-llm-57","title":"1.4 The Building Blocks: The Augmented LLM"},{"id":"2-the-agent-loop-75","title":"2. The Agent Loop"},{"id":"21-mechanics-77","title":"2.1 Mechanics"},{"id":"22-a-minimal-production-shaped-implementation-97","title":"2.2 A Minimal, Production-Shaped Implementation"},{"id":"23-anatomy-of-one-iteration-where-time-and-money-go-156","title":"2.3 Anatomy of One Iteration: Where Time and Money Go"},{"id":"24-tool-results-as-the-primary-context-pollutant-173","title":"2.4 Tool Results as the Primary Context Pollutant"},{"id":"3-reasoning-and-acting-architectures-185","title":"3. Reasoning-and-Acting Architectures"},{"id":"31-chain-of-thought-background-189","title":"3.1 Chain-of-Thought (Background)"},{"id":"32-react-reason-act-193","title":"3.2 ReAct (Reason + Act)"},{"id":"33-plan-and-execute-219","title":"3.3 Plan-and-Execute"},{"id":"34-rewoo-reasoning-without-observation-277","title":"3.4 ReWOO (Reasoning WithOut Observation)"},{"id":"35-llm-compiler-296","title":"3.5 LLM Compiler"},{"id":"36-comparison-react-vs-plan-and-execute-vs-rewoo-vs-llm-compiler-312","title":"3.6 Comparison: ReAct vs Plan-and-Execute vs ReWOO vs LLM Compiler"},{"id":"37-self-refine-324","title":"3.7 Self-Refine"},{"id":"38-reflexion-346","title":"3.8 Reflexion"},{"id":"39-tree-of-thoughts-tot-364","title":"3.9 Tree-of-Thoughts (ToT)"},{"id":"310-graph-of-thoughts-got-399","title":"3.10 Graph-of-Thoughts (GoT)"},{"id":"311-lats-language-agent-tree-search-413","title":"3.11 LATS (Language Agent Tree Search)"},{"id":"312-comparison-of-search-and-reflection-architectures-431","title":"3.12 Comparison of Search and Reflection Architectures"},{"id":"313-best-of-n-and-self-consistency-the-underrated-baseline-446","title":"3.13 Best-of-N and Self-Consistency: The Underrated Baseline"},{"id":"4-composable-workflow-patterns-463","title":"4. Composable Workflow Patterns"},{"id":"41-prompt-chaining-467","title":"4.1 Prompt Chaining"},{"id":"42-routing-491","title":"4.2 Routing"},{"id":"43-parallelization-517","title":"4.3 Parallelization"},{"id":"44-orchestrator-workers-537","title":"4.4 Orchestrator-Workers"},{"id":"45-evaluator-optimizer-558","title":"4.5 Evaluator-Optimizer"},{"id":"46-pattern-selection-matrix-584","title":"4.6 Pattern Selection Matrix"},{"id":"5-state-machine-and-graph-based-control-595","title":"5. State-Machine and Graph-Based Control"},{"id":"51-why-graphs-597","title":"5.1 Why Graphs"},{"id":"52-a-langgraph-example-608","title":"5.2 A LangGraph Example"},{"id":"53-explicit-fsm-without-a-framework-665","title":"5.3 Explicit FSM Without a Framework"},{"id":"54-durable-execution-698","title":"5.4 Durable Execution"},{"id":"6-reasoning-models-vs-non-reasoning-models-715","title":"6. Reasoning Models vs Non-Reasoning Models"},{"id":"61-what-a-reasoning-model-is-717","title":"6.1 What a Reasoning Model Is"},{"id":"62-how-they-are-trained-why-they-behave-as-they-do-726","title":"6.2 How They Are Trained (Why They Behave as They Do)"},{"id":"63-test-time-compute-and-scaling-742","title":"6.3 Test-Time Compute and Scaling"},{"id":"64-choosing-reasoning-vs-non-reasoning-762","title":"6.4 Choosing: Reasoning vs Non-Reasoning"},{"id":"65-thinking-budgets-778","title":"6.5 Thinking Budgets"},{"id":"66-interleaved-thinking-with-tool-use-833","title":"6.6 Interleaved Thinking with Tool Use"},{"id":"67-reasoning-models-change-which-scaffolds-pay-off-858","title":"6.7 Reasoning Models Change Which Scaffolds Pay Off"},{"id":"7-further-reading-official-resources-875","title":"7. Further Reading & Official Resources"}];
+        const ALL_VOLUMES = [
+            { title: "Home Portal Dashboard", url: "../index.html", tag: "Portal" },
+            { title: "00. Market Analysis & Syllabus", url: "00_Agentic_AI_Job_Market_Analysis_and_Master_Syllabus.html", tag: "Volume" },
+            { title: "01. Foundations & Architectures", url: "01_Agent_Foundations_and_Cognitive_Architectures.html", tag: "Volume" },
+            { title: "02. Tool Use, MCP & Protocols", url: "02_Tool_Use_Function_Calling_and_Protocols.html", tag: "Volume" },
+            { title: "03. Memory & Agentic RAG", url: "03_Memory_Context_Engineering_and_Agentic_RAG.html", tag: "Volume" },
+            { title: "04. Multi-Agent Orchestration", url: "04_Multi_Agent_Systems_and_Orchestration.html", tag: "Volume" },
+            { title: "05. Evals & Observability", url: "05_Evaluation_Observability_and_Reliability.html", tag: "Volume" },
+            { title: "06. Security & Governance", url: "06_Security_Guardrails_and_Enterprise_Governance.html", tag: "Volume" },
+            { title: "07. Production & LLMOps", url: "07_Production_Architecture_Deployment_and_LLMOps.html", tag: "Volume" },
+            { title: "08. System Design Case Studies", url: "08_System_Design_Blueprints_and_Case_Studies.html", tag: "Volume" },
+            { title: "09. Hard Question Bank (120 Qs)", url: "09_Agentic_AI_Hard_Question_Bank_and_Solutions.html", tag: "Volume" }
+        ];
+
         document.addEventListener("DOMContentLoaded", function() {
+            syncProgressUI();
+
+            // Lazy KaTeX & Prism rendering via IntersectionObserver
             const katexOpts = {
                 delimiters: [
                     {left: '', right: '', display: true},
@@ -1670,84 +2068,191 @@ resp = genai_client.models.generate_content(
                 ],
                 throwOnError: false
             };
-
-            function renderMathEl(el) {
-                if (el.dataset.mathDone || typeof renderMathInElement === 'undefined') return;
-                el.dataset.mathDone = '1';
-                renderMathInElement(el, katexOpts);
-            }
-
-            function highlightCodeEl(el) {
-                if (el.dataset.prismDone || typeof Prism === 'undefined') return;
-                if (el.classList.contains('language-text')) return;
-                el.dataset.prismDone = '1';
-                Prism.highlightElement(el);
-            }
-
             const mathEls = document.querySelectorAll('.math-block, .math-display, .math-inline');
             const codeEls = document.querySelectorAll('pre code[class*="language-"]');
 
             if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries, obs) => {
+                const lazyObs = new IntersectionObserver((entries, obs) => {
                     entries.forEach(entry => {
                         if (!entry.isIntersecting) return;
                         const el = entry.target;
                         if (el.tagName === 'CODE') {
-                            highlightCodeEl(el);
+                            if (!el.dataset.prismDone && typeof Prism !== 'undefined' && !el.classList.contains('language-text')) {
+                                el.dataset.prismDone = '1';
+                                Prism.highlightElement(el);
+                            }
                         } else {
-                            renderMathEl(el);
+                            if (!el.dataset.mathDone && typeof renderMathInElement !== 'undefined') {
+                                el.dataset.mathDone = '1';
+                                renderMathInElement(el, katexOpts);
+                            }
                         }
                         obs.unobserve(el);
                     });
                 }, { rootMargin: '500px 0px' });
 
-                mathEls.forEach(el => observer.observe(el));
-                codeEls.forEach(el => {
-                    if (!el.classList.contains('language-text')) observer.observe(el);
-                });
-            } else {
-                mathEls.forEach(renderMathEl);
-                codeEls.forEach(highlightCodeEl);
+                mathEls.forEach(el => lazyObs.observe(el));
+                codeEls.forEach(el => { if (!el.classList.contains('language-text')) lazyObs.observe(el); });
+
+                // Scroll-Spy for Right-Rail TOC
+                const tocLinks = document.querySelectorAll('.toc-list a[data-toc-id]');
+                const tocMap = {};
+                tocLinks.forEach(a => { tocMap[a.dataset.tocId] = a; });
+                const spyObs = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            tocLinks.forEach(l => l.classList.remove('toc-active'));
+                            const active = tocMap[entry.target.id];
+                            if (active) active.classList.add('toc-active');
+                        }
+                    });
+                }, { rootMargin: '-80px 0px -75% 0px' });
+                document.querySelectorAll('.doc-h1, .doc-h2').forEach(h => spyObs.observe(h));
             }
+
+            // Reading Progress Bar (rAF throttled)
+            const progBar = document.getElementById('readingProgress');
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        const docH = document.documentElement.scrollHeight - window.innerHeight;
+                        const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+                        progBar.style.transform = 'scaleX(' + pct + ')';
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }, { passive: true });
         });
 
-        // Copy Code Functionality
+        // Progress Tracker
+        function getCompletedSet() {
+            try { return new Set(JSON.parse(localStorage.getItem('agentic_study_progress') || '[]')); }
+            catch { return new Set(); }
+        }
+        function toggleModuleComplete() {
+            const done = getCompletedSet();
+            if (done.has(CURRENT_DOC_ID)) done.delete(CURRENT_DOC_ID);
+            else done.add(CURRENT_DOC_ID);
+            localStorage.setItem('agentic_study_progress', JSON.stringify([...done]));
+            syncProgressUI();
+        }
+        function syncProgressUI() {
+            const done = getCompletedSet();
+            const btn = document.getElementById('markCompleteBtn');
+            if (btn) {
+                if (done.has(CURRENT_DOC_ID)) {
+                    btn.classList.add('is-done');
+                    btn.textContent = '✓ Completed';
+                } else {
+                    btn.classList.remove('is-done');
+                    btn.textContent = '○ Mark Complete';
+                }
+            }
+            document.querySelectorAll('#volumeNavList li[data-doc-id]').forEach(li => {
+                li.classList.toggle('completed', done.has(li.dataset.docId));
+            });
+            const txt = document.getElementById('sidebarProgressText');
+            if (txt) txt.textContent = done.size + '/10 Done';
+        }
+
+        // Mobile Drawer
+        function toggleMobileMenu() {
+            document.getElementById('mainSidebar').classList.toggle('open');
+            document.getElementById('sidebarBackdrop').classList.toggle('open');
+        }
+
+        // Lightbox
+        function openLightbox(img) {
+            document.getElementById('lightboxImg').src = img.src;
+            document.getElementById('lightboxCaption').textContent = img.alt || '';
+            document.getElementById('imgLightbox').classList.add('open');
+        }
+        function closeLightbox() {
+            document.getElementById('imgLightbox').classList.remove('open');
+        }
+
+        // Quick-Jump Modal
+        function openQuickJump() {
+            const modal = document.getElementById('quickJumpModal');
+            modal.classList.add('open');
+            const inp = document.getElementById('qkInput');
+            inp.value = '';
+            renderQuickJump();
+            setTimeout(() => inp.focus(), 40);
+        }
+        function closeQuickJump() {
+            document.getElementById('quickJumpModal').classList.remove('open');
+        }
+        function renderQuickJump() {
+            const q = document.getElementById('qkInput').value.toLowerCase().trim();
+            const resEl = document.getElementById('qkResults');
+            const items = [];
+            PAGE_HEADINGS.forEach(h => {
+                if (!q || h.title.toLowerCase().includes(q)) items.push({ title: h.title, url: '#' + h.id, tag: 'On This Page' });
+            });
+            ALL_VOLUMES.forEach(v => {
+                if (!q || v.title.toLowerCase().includes(q)) items.push(v);
+            });
+            resEl.innerHTML = items.slice(0, 25).map(it =>
+                '<a class="qk-item" href="' + it.url + '" onclick="closeQuickJump()"><span>' + it.title.replace(/</g,'&lt;') + '</span><span class="qk-item-tag">' + it.tag + '</span></a>'
+            ).join('') || '<div class="qk-item"><span>No matches found</span></div>';
+        }
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickJump(); }
+            else if (e.key === 'Escape') { closeQuickJump(); closeLightbox(); }
+        });
+
+        // Copy Code
         function copyCode(button) {
             const pre = button.parentElement.nextElementSibling;
             const code = pre.querySelector('code').innerText;
             navigator.clipboard.writeText(code).then(() => {
-                const originalText = button.innerText;
+                const orig = button.innerText;
                 button.innerText = 'Copied!';
                 button.style.background = '#10b981';
                 button.style.color = '#fff';
-                setTimeout(() => {
-                    button.innerText = originalText;
-                    button.style.background = '';
-                    button.style.color = '';
-                }, 2000);
+                setTimeout(() => { button.innerText = orig; button.style.background = ''; button.style.color = ''; }, 1800);
             });
         }
 
-        // Filter Nav Links in Sidebar
+        // Sidebar Filter
         function filterNav() {
-            const input = document.getElementById('searchInput');
-            const filter = input.value.toLowerCase();
-            const lis = document.querySelectorAll('.nav-links li');
-            lis.forEach(li => {
-                const text = li.innerText.toLowerCase();
-                if (text.includes(filter)) {
-                    li.style.display = '';
-                } else {
-                    li.style.display = 'none';
-                }
+            const filter = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#volumeNavList li').forEach(li => {
+                li.style.display = li.innerText.toLowerCase().includes(filter) ? '' : 'none';
             });
         }
 
-        // Theme Toggle (Dark/Light)
+        // Vol 09 Quiz Mode & Question Filter
+        function toggleQuizMode() {
+            document.body.classList.toggle('quiz-mode-on');
+            const btn = document.getElementById('quizModeBtn');
+            const isOn = document.body.classList.contains('quiz-mode-on');
+            btn.classList.toggle('active', isOn);
+            btn.textContent = isOn ? '🎯 Quiz Mode: ON (Answers Hidden)' : '🎯 Quiz Mode: OFF (Show All Answers)';
+        }
+        function toggleQuizAnswer(btn) {
+            const wrap = btn.parentElement;
+            const revealed = wrap.classList.toggle('revealed');
+            btn.textContent = revealed ? '🙈 Hide Model Answer' : '👁️ Reveal Staff-Level Model Answer';
+        }
+        function filterQuestions() {
+            const q = document.getElementById('quizSearchInput').value.toLowerCase().trim();
+            let shown = 0;
+            document.querySelectorAll('.question-card').forEach(card => {
+                const match = !q || card.innerText.toLowerCase().includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) shown++;
+            });
+            document.getElementById('quizCountBadge').textContent = shown + ' Questions Shown';
+        }
+
+        // Theme Toggle
         function toggleTheme() {
             document.body.classList.toggle('light-theme');
-            const isLight = document.body.classList.contains('light-theme');
-            localStorage.setItem('agentic_study_theme', isLight ? 'light' : 'dark');
+            localStorage.setItem('agentic_study_theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
         }
         if (localStorage.getItem('agentic_study_theme') === 'light') {
             document.body.classList.add('light-theme');

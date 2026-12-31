@@ -1,5 +1,7 @@
 [TOC]
 
+![Hierarchical Agent Memory and Hybrid Agentic RAG Retrieval Pipeline](../assets/vol03-memory-rag.jpg)
+
 # Context Window Economics and Failure Modes
 
 ## Why Context Is the Scarcest Resource in an Agent
@@ -870,4 +872,15 @@ at layer 0 do a beam search of width ef_search.
 
 > [!TIP]
 > Vector database choice is rarely the bottleneck. pgvector (with HNSW and iterative index scans) inside an existing Postgres often wins on operational simplicity, transactional consistency with ACL tables, and joins up to tens of millions of vectors. Dedicated engines (Qdrant, Weaviate, Milvus, Pinecone, Vespa, Elasticsearch/OpenSearch, Turbopuffer) win at larger scale, with heavy hybrid/filtering requirements, or serverless economics. Choose by filtering, hybrid support, update patterns, and ops model, not by ANN benchmark charts.
+
+---
+
+# Further Reading & Official Resources
+
+| Resource | Authors / Org | Core Contribution | Link |
+|---|---|---|---|
+| **MemGPT: Towards LLMs as Operating Systems** | Packer et al. (2023) | Hierarchical RAM/Disk memory paging for unbounded agent context | [arxiv.org/abs/2310.08560](https://arxiv.org/abs/2310.08560) |
+| **Self-RAG: Learning to Retrieve, Generate, Critique** | Asai et al. (2023) | Reflection tokens for adaptive retrieval and factual grounding | [arxiv.org/abs/2310.11511](https://arxiv.org/abs/2310.11511) |
+| **Corrective Retrieval Augmented Generation (CRAG)** | Yan et al. (2024) | Retrieval quality evaluator with web fallback and knowledge stripping | [arxiv.org/abs/2401.15884](https://arxiv.org/abs/2401.15884) |
+| **GraphRAG: Local to Global Query Focused Summarization** | Edge et al. / Microsoft (2024) | Entity knowledge graphs and Leiden community summaries | [arxiv.org/abs/2404.16130](https://arxiv.org/abs/2404.16130) |
 
